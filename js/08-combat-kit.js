@@ -259,10 +259,10 @@
 
       if (cls === 'KENSEI') {
         // 1. KENSEI RONIN: Super Quick Dash that triggers a Slash Attack at the end with Chase timing (5s CD)
-        if (f.slot === 0) {
-          const mv = getMoveVector(0);
-          const dx = mouse.worldX - f.x;
-          const dy = mouse.worldY - f.y;
+        if (isHuman(f)) {
+          const mv = getMoveVector(f.slot);
+          const dx = simInputs[f.slot].ax - f.x;
+          const dy = simInputs[f.slot].ay - f.y;
           if (mv.active) {
             f.facing = Math.atan2(mv.y, mv.x);
           } else if (Math.hypot(dx, dy) > 12) {
@@ -338,8 +338,8 @@
       } else if (cls === 'MAGE') {
         // 5. ASTRAL ARCHMAGE: Instant Teleport to Mouse Cursor (6s CD)
         f.specialCooldown = 360;
-        let destX = f.slot === 0 ? mouse.worldX : (opp.x - Math.cos(f.facing) * 140);
-        let destY = f.slot === 0 ? mouse.worldY : (opp.y - Math.sin(f.facing) * 140);
+        let destX = isHuman(f) ? simInputs[f.slot].ax : (opp.x - Math.cos(f.facing) * 140);
+        let destY = isHuman(f) ? simInputs[f.slot].ay : (opp.y - Math.sin(f.facing) * 140);
 
         // Clamp teleport destination inside arena perimeter & outside obstacles
         const tpRect = arenaRectHalf();
@@ -398,9 +398,9 @@
         // 7. SERPENT LASHER: Throw out a long whip (390 range) with Soft Aim Assist that pulls the enemy to your position! (8s CD)
         const toOppAng = Math.atan2(opp.y - f.y, opp.x - f.x);
         let rawAim = toOppAng;
-        if (f.slot === 0) {
-          const dx = mouse.worldX - f.x;
-          const dy = mouse.worldY - f.y;
+        if (isHuman(f)) {
+          const dx = simInputs[f.slot].ax - f.x;
+          const dy = simInputs[f.slot].ay - f.y;
           if (Math.hypot(dx, dy) > 10) {
             rawAim = Math.atan2(dy, dx);
           }
@@ -446,9 +446,9 @@
     function startAttackSwing(f, step) {
       const opp = oppOf(f);
       // Aim toward mouse cursor for P1 (or toward opponent if close)
-      if (f.slot === 0) {
-        const dx = mouse.worldX - f.x;
-        const dy = mouse.worldY - f.y;
+      if (isHuman(f)) {
+        const dx = simInputs[f.slot].ax - f.x;
+        const dy = simInputs[f.slot].ay - f.y;
         if (Math.hypot(dx, dy) > 12) f.facing = Math.atan2(dy, dx);
       } else {
         f.facing = Math.atan2(opp.y - f.y, opp.x - f.x);
@@ -478,8 +478,8 @@
       if (isMage && step >= 1 && step <= 4) {
         const autoAim = f.ultMageTimer > 0; // Astral Ascension ultimate: basics lock onto the enemy
         const maxMeteorRange = autoAim ? 560 : 280; // Astral Ascension: LMB reach doubled
-        const rawTx = (f.slot === 0 && !autoAim) ? mouse.worldX : opp.x;
-        const rawTy = (f.slot === 0 && !autoAim) ? mouse.worldY : opp.y;
+        const rawTx = (isHuman(f) && !autoAim) ? simInputs[f.slot].ax : opp.x;
+        const rawTy = (isHuman(f) && !autoAim) ? simInputs[f.slot].ay : opp.y;
         const tdx = rawTx - f.x;
         const tdy = rawTy - f.y;
         const tDist = Math.hypot(tdx, tdy);
@@ -495,10 +495,10 @@
       // Divine Cleric Basic 1-4 & Heavy (step 5): Limited-Range Ground-Coming Holy AoE (heals self for 2% Max HP on Basic 1 & 2 / Heavy!)
       if (isCleric && step >= 1 && step <= 5) {
         const maxClericRange = 260;
-        let rawTx = f.slot === 0 ? mouse.worldX : opp.x;
-        let rawTy = f.slot === 0 ? mouse.worldY : opp.y;
+        let rawTx = isHuman(f) ? simInputs[f.slot].ax : opp.x;
+        let rawTy = isHuman(f) ? simInputs[f.slot].ay : opp.y;
         // AI Bot occasionally aims Basic 1-2 at its own feet when hurt to self-heal 2% HP
-        if (f.slot !== 0 && step <= 2 && f.hp < f.maxHp * 0.65 && Math.random() < 0.35) {
+        if (f.slot !== 0 && step <= 2 && f.hp < f.maxHp * 0.65 && simRand() < 0.35) {
           rawTx = f.x;
           rawTy = f.y;
         }

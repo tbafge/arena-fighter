@@ -494,9 +494,9 @@
       if (!isFan(bot) || !['IDLE', 'MOVE'].includes(bot.state)) return false;
       const aggro = aiDifficulty === 'NOVICE' ? 0.02 : (aiDifficulty === 'ADEPT' ? 0.05 : 0.1);
       // recast the Gale Scar while the window is open
-      if (bot.ultRecastTimer > 0 && bot.ultRecastTimer < 100 && dist < FAN_ULT_RANGE && Math.random() < 0.15) { triggerPlayerAction(bot.slot, 'ULTIMATE'); return true; }
+      if (bot.ultRecastTimer > 0 && bot.ultRecastTimer < 100 && dist < FAN_ULT_RANGE && simRand() < 0.15) { triggerPlayerAction(bot.slot, 'ULTIMATE'); return true; }
       // Whirlwind when crowded or being pressured
-      if (bot.specialCooldown <= 0 && dist < FAN_Q_REACH - 20 && (['ATTACK1', 'ATTACK2', 'ATTACK3'].includes(target.state) || Math.random() < aggro)) {
+      if (bot.specialCooldown <= 0 && dist < FAN_Q_REACH - 20 && (['ATTACK1', 'ATTACK2', 'ATTACK3'].includes(target.state) || simRand() < aggro)) {
         triggerPlayerAction(bot.slot, 'SPECIAL'); return true;
       }
       return false;

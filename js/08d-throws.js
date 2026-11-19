@@ -22,8 +22,8 @@
       // Face the current target when close, otherwise the aim (cursor for you, target for bots)
       if (opp && Math.hypot(opp.x - f.x, opp.y - f.y) < 220) {
         f.facing = Math.atan2(opp.y - f.y, opp.x - f.x);
-      } else if (f.slot === 0) {
-        const dx = mouse.worldX - f.x, dy = mouse.worldY - f.y;
+      } else if (isHuman(f)) {
+        const dx = simInputs[f.slot].ax - f.x, dy = simInputs[f.slot].ay - f.y;
         if (Math.hypot(dx, dy) > 12) f.facing = Math.atan2(dy, dx);
       }
       f.state = 'THROW';

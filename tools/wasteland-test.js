@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
       while (gameState !== 'MATCH_OVER' && frames < 60 * 60 * 6) {
         updateAiBot(fighters[0], oppOf(fighters[0])); updateGamePhysics(); frames++;
         if (frames % 30 === 0) renderArenaAndScene(canvas.getContext('2d'), canvas.width, canvas.height);
-        if (gameState === 'ROUND_OVER') { for (let k = 0; k < 10; k++) await new Promise(r => setTimeout(r, 250)); }
+        // (the between-round pause is counted in frames now)
       }
       sims.push((two ? '2v2 ' : '1v1 ') + tod + ':' + gameState + '@' + frames);
     }

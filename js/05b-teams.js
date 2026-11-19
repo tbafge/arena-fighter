@@ -55,11 +55,11 @@
         if (targetLocked(f) && isAliveF(cur)) { f.target = cur; continue; }
         const alive = enemiesOf(f).filter(isAliveF);
         if (alive.length <= 1) { f.target = alive[0] || cur; continue; }
-        if (f.slot === 0) {
+        if (isHuman(f)) {
           // You: the enemy closest to your aim cursor
           let best = alive[0], bd = Infinity;
           for (const e of alive) {
-            const d = Math.hypot(e.x - mouse.worldX, e.y - mouse.worldY);
+            const d = Math.hypot(e.x - simInputs[f.slot].ax, e.y - simInputs[f.slot].ay);
             if (d < bd) { bd = d; best = e; }
           }
           f.target = best;
@@ -72,12 +72,12 @@
     // AI target choice: stick with a target for a while, peel for a pressured ally, otherwise the nearest enemy
     function aiChooseTarget(bot, alive, cur) {
       if (bot.aiRetarget > 0 && isAliveF(cur)) { bot.aiRetarget--; bot.target = cur; return; }
-      bot.aiRetarget = 25 + Math.floor(Math.random() * 20);
+      bot.aiRetarget = 25 + Math.floor(simRand() * 20);
       const peelChance = aiDifficulty === 'NOVICE' ? 0.25 : (aiDifficulty === 'ADEPT' ? 0.55 : 0.85);
       for (const ally of alliesOf(bot)) {
         if (!isAliveF(ally)) continue;
         const attacker = alive.find(e => isPressuring(e, ally));
-        if (attacker && Math.random() < peelChance) { bot.target = attacker; return; }
+        if (attacker && simRand() < peelChance) { bot.target = attacker; return; }
       }
       let best = alive[0], bd = Infinity;
       for (const e of alive) {

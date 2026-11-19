@@ -495,3 +495,22 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - js/00v-version.js: GAME_VERSION = '0.82' (loaded first). Shown bottom-right of the title screen (#gameVersion,
   .title-version, also on the splash). BUMP IT ON EVERY LIVE PUSH; the lobby will refuse different versions.
   "v0.82" has no 2-letter word, so i18n leaves it alone (coverage still 0 misses).
+
+## Online step 1: determinism (game v0.83) — details in ONLINE_PLAN.md section 4 "Step 1 result"
+- New files: js/00m-det-math.js (bit-exact sin/cos/atan2/hypot, swapped in only during sim steps), js/00s-sim-core.js
+  (simRand / fxRand / seedMatch / simFrame / simChecksum + SIM_STATE roots), js/14z-sim-wrap.js (loaded LAST:
+  wraps updateGamePhysics, startMatch, resetRoundState, startPveStage with withDetMath).
+- RULES FOR NEW CODE (keep the game deterministic):
+  - gameplay randomness -> simRand(); visual randomness (particles, sparks, ambience) -> fxRand(). Never Math.random()
+    in sim files (04-11, 13d). Render files (12*) may keep Math.random.
+  - the sim never reads keys / mouse: use simInputs[f.slot] (move / held / press / ax, ay) and isHuman(f).
+    New key = new bit in IN_PRESS_ACTIONS or IN_HELD_* (js/07-input.js).
+  - no setTimeout / Date.now / performance.now for anything that changes the match: count frames.
+  - render code must not write sim state (fighters / projectiles...). Render-captured data (like muzzleOff) is
+    visual only and goes in SIM_HASH_SKIP.
+  - new sim state (a new global array of hazards, etc.) -> add it to SIM_STATE in js/00s-sim-core.js.
+- Between-round pause = ROUND_OVER_FRAMES (138) counted in updateGamePhysics (was a 2.3 s setTimeout); tests no
+  longer wait for it, they just keep stepping.
+- Test: `node tools/twin-sim-test.js [frames] [scenarios]` (quick: 1500 9; full matches:
+  `RENDER_EVERY=6 node tools/twin-sim-test.js 21600 15`). Must print PASS. Debug a divergence with
+  `SCEN=k DUMP_AT=frame DUMP_PART=projectiles node tools/twin-sim-test.js ...` (prints both pages' state).

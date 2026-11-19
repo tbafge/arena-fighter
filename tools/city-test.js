@@ -74,7 +74,7 @@ const { chromium } = require('playwright');
       let frames = 0;
       while (gameState !== 'MATCH_OVER' && frames < 60 * 60 * 5) {
         updateAiBot(fighters[0], oppOf(fighters[0])); updateGamePhysics(); frames++;
-        if (gameState === 'ROUND_OVER') { for (let k = 0; k < 10; k++) await new Promise(r => setTimeout(r, 250)); }
+        // (the between-round pause is counted in frames now)
         for (const f of fighters) for (const ob of CITY_OBSTACLES) if (pointInObstacle(f.x, f.y, 10, ob)) sims.inside = (sims.inside || 0) + 1;
       }
       sims.push(cls.join('v') + ':' + gameState + '@' + frames + ' ' + fighters[0].roundsWon + '-' + fighters[1].roundsWon);

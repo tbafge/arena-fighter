@@ -25,7 +25,7 @@
     // ---------- Q: Reaper's Step ----------
     // target: the enemy nearest your aim (cursor for you, current target for bots), within reach
     function _reapPickTarget(f, opp) {
-      const ax = f.slot === 0 ? mouse.worldX : opp.x, ay = f.slot === 0 ? mouse.worldY : opp.y;
+      const ax = isHuman(f) ? simInputs[f.slot].ax : opp.x, ay = isHuman(f) ? simInputs[f.slot].ay : opp.y;
       let target = null, best = Infinity;
       for (const e of enemiesOf(f)) {
         if (!isAliveF(e)) continue;
@@ -79,8 +79,8 @@
         spawnShockwave(x, y, 30, '#1e1b2e', 80, true);
         spawnShockwave(x, y, 30, f.config.glowColor, 60, true);
         for (let k = 0; k < 10; k++) {
-          const a = Math.random() * Math.PI * 2;
-          particles.push({ x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, z: 10 + Math.random() * 60, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: 1.5,
+          const a = fxRand() * Math.PI * 2;
+          particles.push({ x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, z: 10 + fxRand() * 60, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: 1.5,
             color: k % 2 ? '#1e1b2e' : f.config.glowColor, size: 3, life: 18, maxLife: 18 });
         }
       }
@@ -243,7 +243,7 @@
         f.vz = 0;
         f.vx *= 0.8; f.vy *= 0.8;
         if (f.animTime % 5 === 0) {
-          const a = Math.random() * Math.PI * 2;
+          const a = fxRand() * Math.PI * 2;
           particles.push({ x: f.x + Math.cos(a) * 20, y: f.y + Math.sin(a) * 20, z: f.z + 10, vx: 0, vy: 0, vz: -1.2,
             color: '#a78bfa', size: 2.4, life: 16, maxLife: 16 });
         }
@@ -285,9 +285,9 @@
       if (f.state === 'SPECIAL_REAP') {
         f.vx = 0; f.vy = 0;
         if (f.stateTimer < REAPER_Q_WINDUP && f.animTime % 3 === 0) {   // windup: dark energy gathering
-          const ang = Math.random() * Math.PI * 2;
-          particles.push({ x: f.x + Math.cos(ang) * 40, y: f.y + Math.sin(ang) * 40, z: f.z + 20 + Math.random() * 50,
-            vx: -Math.cos(ang) * 2.6, vy: -Math.sin(ang) * 2.6, vz: 0, color: Math.random() < 0.5 ? '#1e1b2e' : f.config.glowColor, size: 3, life: 14, maxLife: 14 });
+          const ang = fxRand() * Math.PI * 2;
+          particles.push({ x: f.x + Math.cos(ang) * 40, y: f.y + Math.sin(ang) * 40, z: f.z + 20 + fxRand() * 50,
+            vx: -Math.cos(ang) * 2.6, vy: -Math.sin(ang) * 2.6, vz: 0, color: fxRand() < 0.5 ? '#1e1b2e' : f.config.glowColor, size: 3, life: 14, maxLife: 14 });
         }
         if (f.stateTimer === REAPER_Q_WINDUP) reaperStepTeleport(f);
         if (f.state === 'SPECIAL_REAP' && f.stateTimer === REAPER_Q_WINDUP + REAPER_Q_DELAY) reaperStepStrike(f);
@@ -296,9 +296,9 @@
       if (f.reaperEmpowered > 0) {
         f.reaperEmpowered--;
         if (f.animTime % 4 === 0) {
-          const a = Math.random() * Math.PI * 2;
-          particles.push({ x: f.x + Math.cos(a) * 24, y: f.y + Math.sin(a) * 24, z: f.z + 8 + Math.random() * 60,
-            vx: 0, vy: 0, vz: 1.8, color: Math.random() < 0.5 ? f.config.glowColor : '#e9d5ff', size: 2.6, life: 18, maxLife: 18 });
+          const a = fxRand() * Math.PI * 2;
+          particles.push({ x: f.x + Math.cos(a) * 24, y: f.y + Math.sin(a) * 24, z: f.z + 8 + fxRand() * 60,
+            vx: 0, vy: 0, vz: 1.8, color: fxRand() < 0.5 ? f.config.glowColor : '#e9d5ff', size: 2.6, life: 18, maxLife: 18 });
         }
         if (f.reaperEmpowered === 0) {
           spawnCallout(f.x, f.y, f.z + 30, '🌙 HARVEST MOON FADED', '#94a3b8', 0.9);
@@ -488,8 +488,8 @@
       if (!isReaper(bot) || !['IDLE', 'MOVE'].includes(bot.state)) return false;
       const aggro = aiDifficulty === 'NOVICE' ? 0.02 : (aiDifficulty === 'ADEPT' ? 0.05 : 0.1);
       // empowered: open the ranged chain from distance
-      if (reaperEmpowered(bot) && dist < 380 && Math.random() < aggro * 3) { triggerPlayerAction(bot.slot, 'ATTACK'); return true; }
-      if (bot.specialCooldown <= 0 && dist > 150 && dist < REAPER_Q_RANGE - 50 && target.state !== 'KO' && Math.random() < aggro * 1.3) {
+      if (reaperEmpowered(bot) && dist < 380 && simRand() < aggro * 3) { triggerPlayerAction(bot.slot, 'ATTACK'); return true; }
+      if (bot.specialCooldown <= 0 && dist > 150 && dist < REAPER_Q_RANGE - 50 && target.state !== 'KO' && simRand() < aggro * 1.3) {
         triggerPlayerAction(bot.slot, 'SPECIAL'); return true;
       }
       return false;

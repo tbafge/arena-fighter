@@ -80,7 +80,7 @@
       for (let k = 0; k < (heavy ? 10 : 5); k++) {
         particles.push({
           x, y, z,
-          vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, vz: Math.random() * 3,
+          vx: (fxRand() - 0.5) * 5, vy: (fxRand() - 0.5) * 5, vz: fxRand() * 3,
           color: k % 2 ? col : f.config.trimColor,
           size: heavy ? 3.4 : 2.4, life: 7, maxLife: 7
         });
@@ -101,7 +101,7 @@
       const ex = f.x + Math.cos(ang) * (30 + range), ey = f.y + Math.sin(ang) * (30 + range), ez = f.z + 50;
       const { x: mx, y: my, z: mz } = gunMuzzleWorld(f, ang);
       const tracer = {
-        kind: 'tracer', ownerSlot: f.slot, heavy, launcher: heavy, phase: Math.random() * 6.28,
+        kind: 'tracer', ownerSlot: f.slot, heavy, launcher: heavy, phase: simRand() * 6.28,
         x: mx, y: my, z: mz, ox: mx, oy: my, oz: mz,
         vx: (ex - mx) / life, vy: (ey - my) / life, vz: (ez - mz) / life,
         speed, life, maxLife: life,
@@ -161,8 +161,8 @@
         const a = f.gunAim !== undefined ? f.gunAim : f.facing;
         const { x: mx, y: my, z: mz } = gunMuzzleWorld(f, a);
         for (let k = 0; k < 3; k++) {
-          const ra = Math.random() * Math.PI * 2, rr = 26 + Math.random() * 10;
-          const px = mx + Math.cos(ra) * rr, py = my + Math.sin(ra) * rr, pz = mz + (Math.random() - 0.5) * 30;
+          const ra = fxRand() * Math.PI * 2, rr = 26 + fxRand() * 10;
+          const px = mx + Math.cos(ra) * rr, py = my + Math.sin(ra) * rr, pz = mz + (fxRand() - 0.5) * 30;
           particles.push({ x: px, y: py, z: pz, vx: (mx - px) / 6, vy: (my - py) / 6, vz: (mz - pz) / 6 + 0.38 * 3,
             color: k % 2 ? f.config.glowColor : f.config.trimColor, size: 2.6, life: 6, maxLife: 6 });
         }
@@ -184,8 +184,8 @@
     // Q: Repulsor Shot (3s cooldown) — purely defensive knockback
     function startGunnerRepulse(f, opp) {
       let aim = f.facing;
-      if (f.slot === 0) {
-        const dx = mouse.worldX - f.x, dy = mouse.worldY - f.y;
+      if (isHuman(f)) {
+        const dx = simInputs[f.slot].ax - f.x, dy = simInputs[f.slot].ay - f.y;
         if (Math.hypot(dx, dy) > 12) aim = Math.atan2(dy, dx);
       } else {
         aim = Math.atan2(opp.y - f.y, opp.x - f.x);
@@ -273,9 +273,9 @@
       spawnShockwave(defender.x, defender.y, 0, c, 120, false);
       spawnShockwave(defender.x, defender.y, defender.z + 30, t, 100, true);
       for (let k = 0; k < 26; k++) {
-        const a = Math.random() * Math.PI * 2, r = Math.random() * 18;
-        particles.push({ x: defender.x + Math.cos(a) * r, y: defender.y + Math.sin(a) * r, z: defender.z + Math.random() * 20,
-          vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, vz: 9 + Math.random() * 8,
+        const a = fxRand() * Math.PI * 2, r = fxRand() * 18;
+        particles.push({ x: defender.x + Math.cos(a) * r, y: defender.y + Math.sin(a) * r, z: defender.z + fxRand() * 20,
+          vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, vz: 9 + fxRand() * 8,
           color: k % 3 ? c : t, size: 3.2, life: 22, maxLife: 22 });
       }
       projectiles.push({ kind: 'pillar', ownerSlot: attacker.slot, x: defender.x, y: defender.y, z: 0, vx: 0, vy: 0, vz: 0,

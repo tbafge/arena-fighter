@@ -25,20 +25,20 @@
       // 0. AI Combo Break when caught in a multi-hit combo or launch (cannot break if Stunned)
       if (bot.comboBreakCooldown <= 0 && !bot.isStunned && ['HITSTUN', 'LAUNCHED', 'WALL_SPLAT', 'GROUND_BOUNCE'].includes(bot.state) && target.comboCounter >= 2) {
         const breakChance = aiDifficulty === 'NOVICE' ? 0.015 : (aiDifficulty === 'ADEPT' ? 0.05 : 0.12);
-        if (Math.random() < breakChance) {
+        if (simRand() < breakChance) {
           executeComboBreak(bot, comboAttackerOf(bot));
           return;
         }
       }
 
       // 1. Wall Counter Tech
-      if (bot.wallTechWindow > 0 && Math.random() < chaseChance * 1.4) {
+      if (bot.wallTechWindow > 0 && simRand() < chaseChance * 1.4) {
         triggerWallCounter(bot, target);
         return;
       }
 
       // 2. Pursuit Chase Leap when target is launched
-      if (bot.chaseWindowTimer > 0 && Math.random() < chaseChance) {
+      if (bot.chaseWindowTimer > 0 && simRand() < chaseChance) {
         startChaseLeap(bot, target, false);
         return;
       }
@@ -52,8 +52,8 @@
         }
         return;
       }
-      if ((bot.state === 'CHASE_LEAP' || bot.inChaseFollowup) && (dist < 130 || orbLike(bot.classObj.id) || bot.classObj.id === 'MAGE' || bot.classObj.id === 'GUNNER') && Math.random() < (aiDifficulty === 'MASTER' ? 0.35 : 0.15)) {
-        if (Math.random() < 0.5) {
+      if ((bot.state === 'CHASE_LEAP' || bot.inChaseFollowup) && (dist < 130 || orbLike(bot.classObj.id) || bot.classObj.id === 'MAGE' || bot.classObj.id === 'GUNNER') && simRand() < (aiDifficulty === 'MASTER' ? 0.35 : 0.15)) {
+        if (simRand() < 0.5) {
           triggerPlayerAction(bot.slot, 'GUARD'); // Start RMB Air Combo
         } else {
           startDunkAttack(bot, target);    // Direct LMB Dunk Attack
@@ -68,23 +68,23 @@
       const throwReact = aiDifficulty === 'NOVICE' ? 22 : (aiDifficulty === 'ADEPT' ? 16 : 12);
       if (dist < THROW_RANGE + 65 && ['IDLE', 'MOVE'].includes(bot.state) && isGuardingTarget(target) && target.stateTimer >= throwReact) {
         const throwChance = aiDifficulty === 'NOVICE' ? 0.04 : (aiDifficulty === 'ADEPT' ? 0.14 : 0.32);
-        if (Math.random() < throwChance) {
+        if (simRand() < throwChance) {
           triggerPlayerAction(bot.slot, 'THROW');
           return;
         }
       }
 
       // 4. Defensive Guard/Parry if target is swinging nearby
-      if (dist < 145 && ['ATTACK1', 'ATTACK2', 'ATTACK3', 'ATTACK4', 'HEAVY_LAUNCH'].includes(target.state) && Math.random() < parryChance) {
+      if (dist < 145 && ['ATTACK1', 'ATTACK2', 'ATTACK3', 'ATTACK4', 'HEAVY_LAUNCH'].includes(target.state) && simRand() < parryChance) {
         triggerPlayerAction(bot.slot, 'GUARD');
         return;
       }
 
       // 5. Continue active combo chains (On 3rd hit, AI mixes up 4th Basic LMB Throw vs RMB Heavy Launch)
       if (['ATTACK1', 'ATTACK2', 'ATTACK3'].includes(bot.state) && bot.stateTimer >= 7) {
-        if (Math.random() < aggroChance * 3.2) {
+        if (simRand() < aggroChance * 3.2) {
           if (bot.state === 'ATTACK3') {
-            triggerPlayerAction(bot.slot, Math.random() < 0.55 ? 'GUARD' : 'ATTACK');
+            triggerPlayerAction(bot.slot, simRand() < 0.55 ? 'GUARD' : 'ATTACK');
           } else {
             triggerPlayerAction(bot.slot, 'ATTACK');
           }
@@ -112,28 +112,28 @@
       // 6. Use Class Special Ability [Q/K] when off cooldown
       if (bot.specialCooldown <= 0 && ['IDLE', 'MOVE'].includes(bot.state)) {
         const cls = bot.classObj.id;
-        if (cls === 'ONMYO' && dist > 150 && dist < 460 && Math.random() < aggroChance * 0.65) {
+        if (cls === 'ONMYO' && dist > 150 && dist < 460 && simRand() < aggroChance * 0.65) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'TITAN' && bot.shieldHp <= 0 && dist < 240 && Math.random() < aggroChance * 0.7) {
+        } else if (cls === 'TITAN' && bot.shieldHp <= 0 && dist < 240 && simRand() < aggroChance * 0.7) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'MIKO' && dist < 155 && Math.random() < aggroChance * 0.75) {
+        } else if (cls === 'MIKO' && dist < 155 && simRand() < aggroChance * 0.75) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'KENSEI' && dist > 130 && dist < 340 && Math.random() < aggroChance * 0.7) {
+        } else if (cls === 'KENSEI' && dist > 130 && dist < 340 && simRand() < aggroChance * 0.7) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'MAGE' && (dist > 250 || dist < 85) && Math.random() < aggroChance * 0.65) {
+        } else if (cls === 'MAGE' && (dist > 250 || dist < 85) && simRand() < aggroChance * 0.65) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'CLERIC' && (bot.hp < bot.maxHp * 0.80 || alliesOf(bot).some(a => isAliveF(a) && a.hp < a.maxHp * 0.7 && Math.hypot(a.x - bot.x, a.y - bot.y) < 110)) && dist > 120 && Math.random() < aggroChance * (bot.hp < bot.maxHp * 0.6 ? 2.2 : 1.1)) {
+        } else if (cls === 'CLERIC' && (bot.hp < bot.maxHp * 0.80 || alliesOf(bot).some(a => isAliveF(a) && a.hp < a.maxHp * 0.7 && Math.hypot(a.x - bot.x, a.y - bot.y) < 110)) && dist > 120 && simRand() < aggroChance * (bot.hp < bot.maxHp * 0.6 ? 2.2 : 1.1)) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'WHIPPER' && dist > 155 && dist < 385 && Math.random() < aggroChance * 0.75) {
+        } else if (cls === 'WHIPPER' && dist > 155 && dist < 385 && simRand() < aggroChance * 0.75) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
-        } else if (cls === 'GUNNER' && dist < 170 && (['ATTACK1', 'ATTACK2', 'ATTACK3', 'DASH', 'SPECIAL_DASH'].includes(target.state) || Math.random() < aggroChance * 0.5)) {
+        } else if (cls === 'GUNNER' && dist < 170 && (['ATTACK1', 'ATTACK2', 'ATTACK3', 'DASH', 'SPECIAL_DASH'].includes(target.state) || simRand() < aggroChance * 0.5)) {
           triggerPlayerAction(bot.slot, 'SPECIAL');
           return;
         }
@@ -153,14 +153,14 @@
         } else if (dist <= bot.classObj.range * 0.92) {
           bot.vx *= 0.6;
           bot.vy *= 0.6;
-          if (Math.random() < aggroChance * 1.6) {
+          if (simRand() < aggroChance * 1.6) {
             triggerPlayerAction(bot.slot, 'ATTACK');
           }
         } else {
           bot.state = 'MOVE';
           bot.vx = Math.cos(angToTarget) * bot.moveSpeed * 0.92;
           bot.vy = Math.sin(angToTarget) * bot.moveSpeed * 0.92;
-          if (dist > 280 && bot.dashCooldown <= 0 && Math.random() < aggroChance * 0.35) {
+          if (dist > 280 && bot.dashCooldown <= 0 && simRand() < aggroChance * 0.35) {
             triggerPlayerAction(bot.slot, 'DASH');
           }
         }

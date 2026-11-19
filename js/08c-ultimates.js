@@ -53,8 +53,8 @@
     }
 
     function ultAim(f, opp) {
-      if (f.slot === 0) {
-        const dx = mouse.worldX - f.x, dy = mouse.worldY - f.y;
+      if (isHuman(f)) {
+        const dx = simInputs[f.slot].ax - f.x, dy = simInputs[f.slot].ay - f.y;
         if (Math.hypot(dx, dy) > 12) return Math.atan2(dy, dx);
         return f.facing;
       }
@@ -320,8 +320,8 @@
         f.vx *= 0.6;
         f.vy *= 0.6;
         if (f.stateTimer % 2 === 0) {
-          const a = Math.random() * Math.PI * 2;
-          particles.push({ x: f.x + Math.cos(a) * 70, y: f.y + Math.sin(a) * 70, z: f.z + 20 + Math.random() * 40,
+          const a = fxRand() * Math.PI * 2;
+          particles.push({ x: f.x + Math.cos(a) * 70, y: f.y + Math.sin(a) * 70, z: f.z + 20 + fxRand() * 40,
             vx: -Math.cos(a) * 4, vy: -Math.sin(a) * 4, vz: 1, color: f.config.glowColor, size: 3.5, life: 14, maxLife: 14 });
         }
       } else if (f.stateTimer === ONMYO_RELEASE) {
@@ -431,9 +431,9 @@
       spawnShockwave(f.x, f.y, 0, f.config.trimColor, R * 0.7, false);
       spawnHitSparks(f.x, f.y, 8, last ? '#f5c542' : f.config.glowColor, 22, 10);
       for (let k = 0; k < 10; k++) { // flying rubble
-        const a = Math.random() * Math.PI * 2;
+        const a = fxRand() * Math.PI * 2;
         particles.push({ x: f.x + Math.cos(a) * 40, y: f.y + Math.sin(a) * 40, z: 4, vx: Math.cos(a) * 5, vy: Math.sin(a) * 5,
-          vz: 6 + Math.random() * 6, color: '#78716c', size: 4, life: 26, maxLife: 26 });
+          vz: 6 + fxRand() * 6, color: '#78716c', size: 4, life: 26, maxLife: 26 });
       }
       let first = true;
       for (const e of hitOrder(f)) {
@@ -524,9 +524,9 @@
       if (!(f.ultMageTimer > 0)) return;
       f.ultMageTimer--;
       if (f.animTime % 4 === 0) {
-        const a = Math.random() * Math.PI * 2;
-        particles.push({ x: f.x + Math.cos(a) * 26, y: f.y + Math.sin(a) * 26, z: f.z + 10 + Math.random() * 60,
-          vx: 0, vy: 0, vz: 2.2, color: Math.random() < 0.5 ? f.config.glowColor : '#ffffff', size: 2.6, life: 18, maxLife: 18 });
+        const a = fxRand() * Math.PI * 2;
+        particles.push({ x: f.x + Math.cos(a) * 26, y: f.y + Math.sin(a) * 26, z: f.z + 10 + fxRand() * 60,
+          vx: 0, vy: 0, vz: 2.2, color: fxRand() < 0.5 ? f.config.glowColor : '#ffffff', size: 2.6, life: 18, maxLife: 18 });
       }
       if (f.ultMageTimer <= 0) {
         ultBaseStats(f);
@@ -556,9 +556,9 @@
         f.gunAim = f.facing;
         const { x: mx, y: my, z: mz } = gunMuzzleWorld(f, f.facing, 46);
         if (f.stateTimer % 2 === 0) {
-          const a = Math.random() * Math.PI * 2;
+          const a = fxRand() * Math.PI * 2;
           particles.push({ x: mx + Math.cos(a) * 40, y: my + Math.sin(a) * 40, z: mz + Math.sin(a) * 20,
-            vx: -Math.cos(a) * 4.5, vy: -Math.sin(a) * 4.5, vz: 0, color: Math.random() < 0.5 ? '#fb923c' : '#fde68a', size: 3.4, life: 9, maxLife: 9 });
+            vx: -Math.cos(a) * 4.5, vy: -Math.sin(a) * 4.5, vz: 0, color: fxRand() < 0.5 ? '#fb923c' : '#fde68a', size: 3.4, life: 9, maxLife: 9 });
         }
       } else if (f.stateTimer === CATA_FIRE) {
         const a = f.gunAim;
@@ -590,9 +590,9 @@
       p.y += p.vy;
       p.life--;
       if (p.life % 1 === 0) {
-        particles.push({ x: p.x - p.vx * 0.5, y: p.y - p.vy * 0.5, z: p.z + (Math.random() - 0.5) * 16,
-          vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, vz: Math.random() * 2,
-          color: Math.random() < 0.5 ? '#fb923c' : '#78716c', size: 4.5, life: 16, maxLife: 16 });
+        particles.push({ x: p.x - p.vx * 0.5, y: p.y - p.vy * 0.5, z: p.z + (fxRand() - 0.5) * 16,
+          vx: (fxRand() - 0.5) * 2, vy: (fxRand() - 0.5) * 2, vz: fxRand() * 2,
+          color: fxRand() < 0.5 ? '#fb923c' : '#78716c', size: 4.5, life: 16, maxLife: 16 });
       }
       let explode = false, direct = null;
       for (const e of enemiesOf(owner)) {
@@ -629,8 +629,8 @@
       spawnHitSparks(p.x, p.y, p.z, '#fb923c', 40, 16);
       spawnHitSparks(p.x, p.y, p.z, '#fde68a', 26, 12);
       for (let k = 0; k < 14; k++) { // smoke
-        const a = Math.random() * Math.PI * 2;
-        particles.push({ x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, vz: 3 + Math.random() * 4,
+        const a = fxRand() * Math.PI * 2;
+        particles.push({ x: p.x, y: p.y, z: p.z, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, vz: 3 + fxRand() * 4,
           color: '#57534e', size: 7, life: 30, maxLife: 30 });
       }
       let anyHit = false;
@@ -801,8 +801,8 @@
       ally.clericRevived = true;       // only one revive per ally per round
       spawnShockwave(ally.x, ally.y, 10, '#fde68a', 140, false);
       spawnHitSparks(ally.x, ally.y, ally.z + 40, '#fef3c7', 30, 12);
-      for (let k = 0; k < 18; k++) particles.push({ x: ally.x + (Math.random() - 0.5) * 30, y: ally.y + (Math.random() - 0.5) * 30, z: Math.random() * 20,
-        vx: 0, vy: 0, vz: 3 + Math.random() * 3, color: k % 2 ? '#fde68a' : '#34d399', size: 3, life: 30, maxLife: 30 });
+      for (let k = 0; k < 18; k++) particles.push({ x: ally.x + (fxRand() - 0.5) * 30, y: ally.y + (fxRand() - 0.5) * 30, z: fxRand() * 20,
+        vx: 0, vy: 0, vz: 3 + fxRand() * 3, color: k % 2 ? '#fde68a' : '#34d399', size: 3, life: 30, maxLife: 30 });
       spawnCallout(ally.x, ally.y, ally.z + 55, '✨ REVIVED! (10% HP)', '#fde68a', 1.35);
       sfx.play('justDunk');
     }
@@ -811,9 +811,9 @@
       f.vy *= 0.5;
       f.facing = Math.atan2(opp.y - f.y, opp.x - f.x);
       if (f.stateTimer < CLERIC_RELEASE && f.stateTimer % 2 === 0) {
-        const a = Math.random() * Math.PI * 2;
+        const a = fxRand() * Math.PI * 2;
         particles.push({ x: f.x + Math.cos(a) * 80, y: f.y + Math.sin(a) * 80, z: f.z + 4,
-          vx: -Math.cos(a) * 4, vy: -Math.sin(a) * 4, vz: 3, color: Math.random() < 0.5 ? '#34d399' : '#fef3c7', size: 3.4, life: 16, maxLife: 16 });
+          vx: -Math.cos(a) * 4, vy: -Math.sin(a) * 4, vz: 3, color: fxRand() < 0.5 ? '#34d399' : '#fef3c7', size: 3.4, life: 16, maxLife: 16 });
       } else if (f.stateTimer === CLERIC_RELEASE) {
         // 8s sanctuary: heals the Cleric + allies inside by 12.5% max HP every second
         healingFields.push({ ownerSlot: f.slot, x: f.x, y: f.y, radius: CLERIC_ULT_RADIUS, life: CLERIC_ULT_FRAMES, maxLife: CLERIC_ULT_FRAMES,
@@ -1040,7 +1040,7 @@
       }
       if (bot.spirit < ULT_COST || !['IDLE', 'MOVE'].includes(bot.state)) return false;
       const chance = aiDifficulty === 'NOVICE' ? 0.01 : (aiDifficulty === 'ADEPT' ? 0.03 : 0.07);
-      if (Math.random() > chance) return false;
+      if (simRand() > chance) return false;
       const tVuln = !['KO'].includes(target.state) && target.iframeTimer <= 0;
       let go = false;
       if (cls === 'KENSEI') go = tVuln && dist > 90 && dist < 380;

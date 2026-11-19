@@ -20,7 +20,7 @@ const withTw = require('./withtw.js');
       while (gameState !== 'MATCH_OVER' && frames < 60 * 60 * 6) {
         updateAiBot(fighters[0], oppOf(fighters[0])); updateGamePhysics(); frames++;
         if (fighters.some(f => f.shieldHp > 0)) shieldSeen++;
-        if (gameState === 'ROUND_OVER') for (let k = 0; k < 10; k++) await new Promise(r => setTimeout(r, 250));
+        // (the between-round pause is counted in frames now)
       }
       await new Promise(r => setTimeout(r, 2200));
       const R = matchStats.rounds;

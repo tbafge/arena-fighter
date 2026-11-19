@@ -34,6 +34,8 @@
     //  - fighter.hitStop: freeze for the fighters involved in a hit (attacker + victim); everyone else keeps going.
     //    When every fighter is frozen (always the case in 1v1) the game behaves exactly like a global freeze.
     let hitStopFrames = 0;
+    const ROUND_OVER_FRAMES = 138; // pause between rounds (2.3 s), counted in sim frames so every player agrees
+    let roundOverFrames = 0;
     let _frozenThisFrame = []; // slots held in hit-stop during the current frame
     let _actingFighter = null; // fighter whose update is running (owner of ground effects it spawns)
 
@@ -149,17 +151,17 @@
 
     function spawnHitSparks(x, y, z, color, count = 16, speed = 8) {
       for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const elev = (Math.random() - 0.25) * Math.PI * 0.7;
-        const spd = (0.4 + Math.random() * 0.8) * speed;
+        const ang = fxRand() * Math.PI * 2;
+        const elev = (fxRand() - 0.25) * Math.PI * 0.7;
+        const spd = (0.4 + fxRand() * 0.8) * speed;
         particles.push({
           x, y, z,
           vx: Math.cos(ang) * Math.cos(elev) * spd,
           vy: Math.sin(ang) * Math.cos(elev) * spd,
           vz: Math.sin(elev) * spd + 2,
           color,
-          size: 3 + Math.random() * 4.5,
-          life: 18 + Math.floor(Math.random() * 14),
+          size: 3 + fxRand() * 4.5,
+          life: 18 + Math.floor(fxRand() * 14),
           maxLife: 32
         });
       }

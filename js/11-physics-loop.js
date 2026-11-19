@@ -27,9 +27,9 @@
         pet.z += pet.vz;
         pet.rot += pet.vRot;
         if (pet.z <= 0) {
-          pet.z = 240 + Math.random() * 60;
-          pet.x = (Math.random() - 0.5) * 1400;
-          pet.y = (Math.random() - 0.5) * 1400;
+          pet.z = 240 + fxRand() * 60;
+          pet.x = (fxRand() - 0.5) * 1400;
+          pet.y = (fxRand() - 0.5) * 1400;
         }
       }
 
@@ -42,7 +42,7 @@
         turntableDummy.animTime++;
         turntableDummy.blinkTimer--;
         if (turntableDummy.blinkTimer < -7) {
-          turntableDummy.blinkTimer = 140 + Math.floor(Math.random() * 120);
+          turntableDummy.blinkTimer = 140 + Math.floor(fxRand() * 120);
         }
         if (turntableDummy.activeSlash) {
           turntableDummy.activeSlash.life--;
@@ -54,6 +54,16 @@
         turntableDummy.hairSway += turntableDummy.hairVel;
         updateSmoothRigKinematics(turntableDummy, forgePose);
         return;
+      }
+
+      simFrame++;
+      // Inputs for this frame: the local keyboard/mouse fill your record, then every human's presses fire
+      simGatherLocalInput();
+      simDispatchPresses();
+      // Between rounds: the next round starts after an exact number of frames
+      if (gameState === 'ROUND_OVER' && roundOverFrames > 0 && --roundOverFrames === 0) {
+        roundNumber++;
+        resetRoundState();
       }
 
       // Pre-round 3-2-1: fighters stand and breathe at their spots; input, AI and the round timer wait
@@ -117,7 +127,7 @@
       // Update every AI bot (enemies, and your ally in 2v2)
       if (gameMode === 'PVE') updatePveShapes(ownerFrozen);
       if (gameMode === 'AI') {
-        for (const f of fighters) if (f.slot !== 0 && !ownerFrozen(f.slot)) { _actingFighter = f; updateAiBot(f, oppOf(f)); _actingFighter = null; }
+        for (const f of fighters) if (!isHuman(f) && !ownerFrozen(f.slot)) { _actingFighter = f; updateAiBot(f, oppOf(f)); _actingFighter = null; }
       }
 
       // Update all fighters
@@ -191,7 +201,7 @@
 
         // Blinking mature Donghua eyes
         f.blinkTimer--;
-        if (f.blinkTimer < -7) f.blinkTimer = 140 + Math.floor(Math.random() * 120);
+        if (f.blinkTimer < -7) f.blinkTimer = 140 + Math.floor(fxRand() * 120);
 
         // Slash decay
         if (f.activeSlash) {
@@ -216,8 +226,8 @@
         }
 
         // Player Movement in IDLE / MOVE (Locked out while in post-Chase Dunk window)
-        if (f.slot === 0 && ['IDLE', 'MOVE'].includes(f.state) && !f.inChaseFollowup && gameState === 'PLAYING') {
-          const mv = getMoveVector(0);
+        if (isHuman(f) && ['IDLE', 'MOVE'].includes(f.state) && !f.inChaseFollowup && gameState === 'PLAYING') {
+          const mv = getMoveVector(f.slot);
           if (mv.active) {
             f.state = 'MOVE';
             f.vx = mv.x * f.moveSpeed;
@@ -228,8 +238,8 @@
             f.vy *= 0.72;
           }
           // P1 faces 360° mouse floor cursor when idle/moving
-          const dx = mouse.worldX - f.x;
-          const dy = mouse.worldY - f.y;
+          const dx = simInputs[f.slot].ax - f.x;
+          const dy = simInputs[f.slot].ay - f.y;
           if (Math.hypot(dx, dy) > 10) {
             f.facing = Math.atan2(dy, dx);
           }
@@ -291,7 +301,7 @@
               opp.z += (150 - opp.z) * 0.28;
               opp.stateTimer = 0;
               if (f.animTime % 3 === 0) {
-                spawnHitSparks(opp.x + (Math.random() - 0.5) * 28, opp.y + (Math.random() - 0.5) * 28, opp.z + 25, f.config.glowColor, 2, 4);
+                spawnHitSparks(opp.x + (fxRand() - 0.5) * 28, opp.y + (fxRand() - 0.5) * 28, opp.z + 25, f.config.glowColor, 2, 4);
               }
             }
             if (f.stateTimer >= f.stateDuration) {
@@ -314,7 +324,7 @@
               opp.z += (158 - opp.z) * 0.28;
               opp.stateTimer = 0;
               if (f.animTime % 3 === 0) {
-                spawnHitSparks(opp.x + (Math.random() - 0.5) * 34, opp.y + (Math.random() - 0.5) * 34, opp.z + 30, f.config.trimColor, 2, 4);
+                spawnHitSparks(opp.x + (fxRand() - 0.5) * 34, opp.y + (fxRand() - 0.5) * 34, opp.z + 30, f.config.trimColor, 2, 4);
               }
             }
             if (f.stateTimer >= f.stateDuration) {
@@ -710,7 +720,7 @@
                   spawnShockwave(f.x, f.y, 4, tCol, 230, false);
                   for (let k = 0; k < 22; k++) {
                     const a = k / 22 * Math.PI * 2;
-                    particles.push({ x: f.x, y: f.y, z: 6, vx: Math.cos(a) * 7, vy: Math.sin(a) * 7, vz: 2 + Math.random() * 3,
+                    particles.push({ x: f.x, y: f.y, z: 6, vx: Math.cos(a) * 7, vy: Math.sin(a) * 7, vz: 2 + fxRand() * 3,
                       color: k % 2 ? sCol : '#fbcfe8', size: 3.2, life: 26, maxLife: 26 });
                   }
                   spawnCallout(f.x, f.y, 35, (isSweet ? '⚡ JUST GALE CRATER! +' : '🪭 GALE CRATER! +') + dmg, isSweet ? '#f5c542' : '#f9a8d4', isSweet ? 1.48 : 1.28);
@@ -967,12 +977,12 @@
         // Ambient trail spark
         if (proj.life % 2 === 0) {
           particles.push({
-            x: proj.x + (Math.random() - 0.5) * 12,
-            y: proj.y + (Math.random() - 0.5) * 12,
-            z: proj.z + (Math.random() - 0.5) * 12,
+            x: proj.x + (fxRand() - 0.5) * 12,
+            y: proj.y + (fxRand() - 0.5) * 12,
+            z: proj.z + (fxRand() - 0.5) * 12,
             vx: -proj.vx * 0.15,
             vy: -proj.vy * 0.15,
-            vz: (Math.random() - 0.5) * 2,
+            vz: (fxRand() - 0.5) * 2,
             color: proj.color,
             size: 3.5,
             life: 12,

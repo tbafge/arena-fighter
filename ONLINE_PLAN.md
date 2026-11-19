@@ -33,9 +33,11 @@ PROJECT_NOTES.md (latest state + workflow).
   ping, errors...) needs an English -> Spanish pair there; tools/i18n-coverage.js must stay at 0 misses.
 
 ## 3. Netcode strategy: rollback (GGPO-style)
-- Every client runs the full simulation locally. Only inputs are sent: a few bytes per player per frame
-  (frame number + direction + buttons + aim angle), at the full 60 Hz (packets are tiny).
-  The game aims with the mouse (360°), so the input record needs an aim angle (1 byte = 256 directions is enough).
+- Every client runs the full simulation locally. Only inputs are sent: a few bytes per player per frame, at the
+  full 60 Hz (packets are tiny). The record is already built (js/07-input.js `simInputs[slot]`):
+  move (4 WASD bits) + held (Q / LMB / RMB bits) + press (10 bits: 9 actions + direction-tap) + aim POINT ax, ay
+  (integers, 2 x int16). Aim is a point, not an angle: Mage teleport / meteors and Cleric AoEs target the cursor spot.
+  About 8 bytes per frame per player before compression.
 - Local inputs apply immediately (plus a small input delay, below). Remote inputs are predicted (repeat last input);
   when the real input arrives and differs, roll back to that frame and re-simulate forward.
 - Needs: save/restore of the full simulation state per frame (ring buffer of ~8–12 frames).
@@ -44,7 +46,7 @@ PROJECT_NOTES.md (latest state + workflow).
   Optionally a setting.
 - Hit-stop / global freezes (ult cut-ins, KO) are part of the simulation, so they roll back like everything else.
 
-## 4. Determinism (prerequisite for rollback) — STEP 1
+## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
 - Basic float math (+ − × ÷, sqrt) is IEEE-exact across browsers, so NO full fixed-point rewrite.
 - Replace implementation-defined functions in the simulation with deterministic versions: Math.sin, Math.cos,
@@ -66,6 +68,31 @@ PROJECT_NOTES.md (latest state + workflow).
   sending the authoritative state snapshot instead of drifting.
 - Test harness: two copies of the game side by side with the same inputs must have identical checksums every
   frame (including simulated lag / packet loss / rollbacks). Bonus: deterministic inputs = replays for free.
+
+### Step 1 result (built, game v0.83)
+- js/00m-det-math.js: fdlibm ports detSin / detCos / detAtan2 / detHypot (only + - * / sqrt => bit-exact on
+  every browser); withDetMath() swaps them into Math only while the sim runs (js/14z-sim-wrap.js wraps
+  updateGamePhysics, startMatch, resetRoundState, startPveStage). Drawing keeps native Math. Cost ~0.02 ms/step.
+- js/00s-sim-core.js: simRand() (Mulberry32) for gameplay, fxRand() for visuals, seedMatch() at every match /
+  Shapes Land start (`nextMatchSeed` = the room's seed online), simFrame counter, simChecksum() (FNV-1a over the
+  exact float bits of SIM_STATE: flow globals, fighters, projectiles minus cosmetic tracers, ground AoEs, healing
+  fields, ult waves, fan trails, PvE, stats). Visual/static fields skipped: config, classObj, perkObj, blinkTimer,
+  muzzleOff (captured by the renderer), lastTracer, visIso.
+- Random calls: 41 gameplay -> simRand (AI 10, Shapes Land AI/spawns, 2v2 targeting, bot choices in kits,
+  Cleric prayer length, fighter animTime, gun tracer phase), 66 visual -> fxRand (particles, sparks, petals, blink).
+- Inputs: js/07-input.js. Events only set bits; simGatherLocalInput() fills simInputs[localSlot] at the start of
+  each step, simDispatchPresses() fires every human slot's presses in a fixed order. simHuman[slot] / isHuman(f)
+  replaces "slot === 0" wherever the combat code read the keyboard / mouse (aim, Kensei / Mage / Whip / Gunner /
+  Reaper / ult aim, throws, Cleric prayer hold, movement, cursor targeting in 2v2). Bots = !isHuman.
+- Wall clock: the between-round pause was a 2.3 s setTimeout -> ROUND_OVER_FRAMES = 138 counted in the sim.
+  Remaining Date.now / performance.now uses are draw-only (fan plume, prayer ring, ult cut-in banner).
+- Test: tools/twin-sim-test.js — two pages, same seed + inputs (bots, a scripted human through the real input
+  path, Shapes Land), page A draws at HIGH, page B never draws at LOW; checksums identical every frame.
+  Full matches: RENDER_EVERY=6 node tools/twin-sim-test.js 21600 15.
+- Still for step 2: save/restore of the sim state (rollback ring buffer) — the SIM_STATE roots are the list of what
+  to snapshot; "slot 0 = you" is still assumed in HUD / callouts / camera (visual), which is fine for 1v1 if each
+  client maps itself to its own slot or the HUD follows localSlot; Chromium-only so far (Firefox / Safari twin run
+  would be a good extra check once the game is hosted).
 
 ## 5. Transport & topology
 - 1v1: WebSockets through the small server first (simplest, passes any firewall). Peer-to-peer WebRTC later if useful.
@@ -112,9 +139,9 @@ PROJECT_NOTES.md (latest state + workflow).
 - Cosmetics only (outfits, hair, weapon styles, gacha effects / titles / outfits): no stats for coins, no real money.
 
 ## 9. Roadmap
-0. GitHub repo + version number on the title screen.
-1. Determinism audit + fixes (seeded PRNG, visual RNG split, deterministic trig, input records for every fighter,
-   frame counter instead of wall clock, checksums, twin-sim test). No server needed. Replays become possible.
+0. DONE: GitHub repo (tbafge/arena-fighter) + version number on the title screen (v0.82).
+1. DONE (v0.83): determinism (seeded PRNG, visual RNG split, deterministic trig, input records for every fighter,
+   frame counter instead of wall clock, checksums, twin-sim test). Replays are now possible.
 2. Online 1v1: rollback, room codes, auto input delay, ping display, version check (EN + ES strings).
 3. 2v2 with 4 players through the relay on the VPS.
 4. Accounts + server economy (coins, shop, gacha, fighters) with a one-time import of local saves.

@@ -91,8 +91,8 @@
         this.displayDamageHp = this.maxHp;
         this.maxShieldHp = 0;
         this.spirit = 0;
-        this.ai = { cd: 30 + Math.floor(Math.random() * 40), hit: false, wasAir: false };
-        this.rollA = Math.random() * Math.PI * 2;
+        this.ai = { cd: 30 + Math.floor(simRand() * 40), hit: false, wasAir: false };
+        this.rollA = simRand() * Math.PI * 2;
         this.squash = 0;
         this.popT = 0;
         this.pveGone = false;
@@ -107,6 +107,7 @@
       if (currentArena !== 'SHAPES') pveSavedArena = currentArena;
       gameMode = 'PVE';
       is2v2 = false;
+      seedMatch();
       pveStage = i;
       pveWave = 0;
       pveRun = { kills: { CUBE: 0, CIRCLE: 0, BIG: 0 }, coins: 0, waveDelay: 0, done: false, frames: 0, hitsTaken: 0 };
@@ -145,7 +146,7 @@
         // spawn on a ring around the arena centre, away from you
         let x = 0, y = 0;
         for (let tries = 0; tries < 30; tries++) {
-          const a = Math.random() * Math.PI * 2, r = 260 + Math.random() * 280;
+          const a = simRand() * Math.PI * 2, r = 260 + simRand() * 280;
           x = Math.cos(a) * r; y = Math.sin(a) * r;
           const clear = Math.hypot(x - p.x, y - p.y) > 280 && !getArenaObstacles().some(o => pointInObstacle(x, y, 50, o));
           if (clear) break;
@@ -165,11 +166,11 @@
       }
     }
     function pveDropIn(s) {
-      s.z = 380 + (s.dropDelay || 0) * 14 + Math.random() * 60;
+      s.z = 380 + (s.dropDelay || 0) * 14 + simRand() * 60;
       s.vz = 0; s.vx = 0; s.vy = 0;
       s.state = 'IDLE';
       s.ai.wasAir = true;
-      s.ai.cd = 40 + Math.floor(Math.random() * 30);
+      s.ai.cd = 40 + Math.floor(simRand() * 30);
     }
 
     function pveAliveShapes() { return fighters.filter(f => f.isShape && f.state !== 'KO' && f.hp > 0); }
@@ -269,7 +270,7 @@
       const cap = pveStage >= 2 ? 3 : 2;
       const busy = fighters.filter(o => o.isShape && o !== s && o.state === 'SHAPE_ATK').length;
       if (busy < cap) return true;
-      s.ai.cd = 15 + Math.floor(Math.random() * 20);
+      s.ai.cd = 15 + Math.floor(simRand() * 20);
       return false;
     }
     function updateShapeAi(s, p) {
@@ -299,14 +300,14 @@
         // Hop, hop, hop toward you; bonk when close
         if (air) return; // mid-hop: momentum carries it (state MOVE = no ground friction)
         s.facing = Math.atan2(dy, dx);
-        if (s.state === 'MOVE') { s.state = 'IDLE'; s.vx = 0; s.vy = 0; ai.cd = Math.max(ai.cd, Math.round((14 + Math.random() * 18) / s.pace)); }
+        if (s.state === 'MOVE') { s.state = 'IDLE'; s.vx = 0; s.vy = 0; ai.cd = Math.max(ai.cd, Math.round((14 + simRand() * 18) / s.pace)); }
         if (ai.cd > 0) return;
         if (dist < reach && Math.abs(p.z) < 40 && shapeMayAttack(s)) {
           s.state = 'SHAPE_ATK'; s.stateTimer = 0; s.stateDuration = 0; ai.hit = false;
           return;
         }
         // hop (a little sideways wobble so they don't stack in a line)
-        const side = (Math.random() - 0.5) * 0.7;
+        const side = (simRand() - 0.5) * 0.7;
         const hx = ux - uy * side, hy = uy + ux * side, hl = Math.hypot(hx, hy) || 1;
         const sp = s.moveSpeed * (s.big ? 1.15 : 1);
         s.state = 'MOVE';
@@ -348,7 +349,7 @@
       if (!ai.hit && t > W + 3 && shapeTouches(s, p, 50)) shapeBonk(s, p);
       if (t > W + 4 && s.z <= 0) {
         s.state = 'IDLE'; s.stateTimer = 0; s.vx = 0; s.vy = 0;
-        ai.cd = Math.round((50 + Math.random() * 40) / s.pace);
+        ai.cd = Math.round((50 + simRand() * 40) / s.pace);
       }
     }
 
@@ -371,7 +372,7 @@
         return;
       }
       s.vx *= 0.8; s.vy *= 0.8;
-      if (t > W + 28) { s.state = 'IDLE'; s.stateTimer = 0; ai.cd = Math.round((55 + Math.random() * 45) / s.pace); }
+      if (t > W + 28) { s.state = 'IDLE'; s.stateTimer = 0; ai.cd = Math.round((55 + simRand() * 45) / s.pace); }
     }
 
     function shapeTouches(s, p, r) {

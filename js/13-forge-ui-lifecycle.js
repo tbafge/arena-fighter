@@ -288,6 +288,7 @@
     }
 
     function startMatch() {
+      seedMatch();
       fighters = fighterPool.slice(0, is2v2 ? 4 : 2);
       fighters[0].applyConfig(fighterConfigs[0]);
       fighters[1].applyConfig(getOpponentConfig());
@@ -607,12 +608,7 @@
         }, 1800);
       } else {
         showCenterBanner(`ROUND ${roundNumber} COMPLETE`, `${winner.name} TAKE${is2v2 ? '' : 'S'} THE ROUND!`, 2000);
-        setTimeout(() => {
-          if (gameState === 'ROUND_OVER') {
-            roundNumber++;
-            resetRoundState();
-          }
-        }, 2300);
+        roundOverFrames = ROUND_OVER_FRAMES; // next round starts on an exact frame (counted in updateGamePhysics)
       }
     }
 

@@ -31,9 +31,7 @@ const { chromium } = require('playwright');
         updateAiBot(fighters[0], oppOf(fighters[0]));
         updateGamePhysics();
         fighters.forEach((f, i) => { const u = isUltState(f.state); if (u && !prevUlt[i]) log.ults++; prevUlt[i] = u; });
-        if (gameState === 'ROUND_OVER') { // skip the between-round pause
-          for (let k = 0; k < 10; k++) await new Promise(r => setTimeout(r, 250));
-        }
+        // (the between-round pause is counted in frames now)
         frames++;
       }
       out.push({ diff: aiDifficulty, roster, arena: currentArena + '_' + arenaTime[currentArena], state: gameState, frames,

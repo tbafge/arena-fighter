@@ -24,7 +24,7 @@
       // bots decide up front how long they'll pray (the player holds the key)
       if (f.slot !== 0) {
         const base = aiDifficulty === 'NOVICE' ? 90 : (aiDifficulty === 'ADEPT' ? 150 : 200);
-        f.clericHoldTarget = base + Math.floor(Math.random() * 240);
+        f.clericHoldTarget = base + Math.floor(simRand() * 240);
       }
       sfx.play('ui');
       spawnShockwave(f.x, f.y, f.z + 6, '#34d399', 90, false);
@@ -47,9 +47,9 @@
     function updateClericChannel(f) {
       if (!f.clericChannelOn) return;
       const stillOk = f.state === 'IDLE' || f.state === 'MOVE';
-      const released = f.slot === 0 && !keys['KeyQ'];
-      const enemyClose = f.slot !== 0 && enemiesOf(f).some(e => isAliveF(e) && Math.hypot(e.x - f.x, e.y - f.y) < 85 && ['ATTACK1', 'ATTACK2', 'ATTACK3', 'ATTACK4', 'HEAVY_LAUNCH', 'SPECIAL_DASH'].includes(e.state)) && f.clericChannel > 20;
-      const botDone = f.slot !== 0 && f.clericChannel >= (f.clericHoldTarget || 180);
+      const released = isHuman(f) && !(simInputs[f.slot].held & IN_HELD_Q);
+      const enemyClose = !isHuman(f) && enemiesOf(f).some(e => isAliveF(e) && Math.hypot(e.x - f.x, e.y - f.y) < 85 && ['ATTACK1', 'ATTACK2', 'ATTACK3', 'ATTACK4', 'HEAVY_LAUNCH', 'SPECIAL_DASH'].includes(e.state)) && f.clericChannel > 20;
+      const botDone = !isHuman(f) && f.clericChannel >= (f.clericHoldTarget || 180);
       if (!stillOk || f.state === 'KO' || gameState !== 'PLAYING' || released || enemyClose || botDone || f.clericChannel >= CLERIC_PRAYER_MAX) {
         if (f.clericChannel === 0 && stillOk && gameState === 'PLAYING') _prayerTick(f); // a quick tap still heals once
         endClericChannel(f);
@@ -101,9 +101,9 @@
         ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         ctx.restore();
         // rising motes
-        if (Math.random() < 0.5) {
-          const a = Math.random() * Math.PI * 2, d = Math.random() * R;
-          particles.push({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 4, vx: 0, vy: 0, vz: 1.6 + Math.random(), color: Math.random() < 0.5 ? '#a7f3d0' : '#fef3c7', size: 2.4, life: 26, maxLife: 26 });
+        if (fxRand() < 0.5) {
+          const a = fxRand() * Math.PI * 2, d = fxRand() * R;
+          particles.push({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 4, vx: 0, vy: 0, vz: 1.6 + fxRand(), color: fxRand() < 0.5 ? '#a7f3d0' : '#fef3c7', size: 2.4, life: 26, maxLife: 26 });
         }
       }
     }

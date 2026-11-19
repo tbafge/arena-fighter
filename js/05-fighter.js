@@ -113,8 +113,8 @@
         this.whipPullTargetY = 0;
 
         // Animation & Rig Physics
-        this.animTime = Math.random() * 100;
-        this.blinkTimer = 120 + Math.floor(Math.random() * 140);
+        this.animTime = simRand() * 100;
+        this.blinkTimer = 120 + Math.floor(fxRand() * 140);
         this.hairSway = 0;
         this.hairVel = 0;
         this.renderFlip = this.team === 0 ? 1 : -1;
