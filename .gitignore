@@ -14,3 +14,6 @@ Thumbs.db
 .env.*
 *.pem
 *.key
+# local Cloudflare dev server state
+.wrangler/
+.dev.vars

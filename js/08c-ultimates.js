@@ -1322,7 +1322,7 @@
       if (t > D) { ultCutIn = null; return; }
       const inA = Math.min(1, t / 0.12), outA = Math.min(1, (D - t) / 0.25);
       const a = Math.min(inA, outA);
-      const left = ultCutIn.team === 0;
+      const left = ultCutIn.team === localSlot % 2;
       const y = H * 0.36;
       const bandH = Math.min(110, H * 0.15);
       ctx.save();
@@ -1377,6 +1377,6 @@
       ctx.shadowBlur = 0;
       ctx.font = `800 ${Math.round(fontPx * 0.3)}px "Rajdhani", sans-serif`;
       ctx.fillStyle = ultCutIn.color;
-      ctx.fillText(ultCutIn.slot === 0 ? 'ULTIMATE' : (ultCutIn.team === 0 ? 'ALLY ULTIMATE' : 'ENEMY ULTIMATE'), W / 2, y - fontPx * 0.78);
+      ctx.fillText(ultCutIn.slot === localSlot ? 'ULTIMATE' : (ultCutIn.team === localSlot % 2 ? 'ALLY ULTIMATE' : 'ENEMY ULTIMATE'), W / 2, y - fontPx * 0.78);
       ctx.restore();
     }

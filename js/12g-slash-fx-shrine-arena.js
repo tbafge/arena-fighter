@@ -546,7 +546,7 @@
       }
       // 2. Draw P1 360° Floor Aim Reticle (Plus Mage/Cleric Limited AoE Range Ring)
       if (gameState === 'PLAYING') {
-        const f1 = fighters[0];
+        const f1 = fighters[localSlot] || fighters[0];
         if (f1.classObj.id === 'MAGE' || f1.classObj.id === 'CLERIC' || f1.classObj.id === 'GUNNER') {
           const maxR = f1.classObj.id === 'CLERIC' ? 260 : (f1.classObj.id === 'GUNNER' ? GUN_SHOT_RANGE : 280);
           const f1FloorIso = toIso(f1.x, f1.y, 0);
@@ -665,7 +665,7 @@
             ctx.lineTo(shadowIso.isoX, shadowIso.isoY);
             ctx.stroke();
           } else if (!f.mageSlammed && !f.orbSlammed) {
-            ctx.strokeStyle = f.team === 0 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 113, 133, 0.45)';
+            ctx.strokeStyle = f.team === localSlot % 2 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 113, 133, 0.45)';
             ctx.lineWidth = 1.6;
             ctx.setLineDash([5, 5]);
             ctx.beginPath();

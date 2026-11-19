@@ -18,6 +18,7 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     }
     const fxRand = Math.random.bind(Math);
+    let onlineMatchSetup = null; // the host's setup while an online match runs (js/16-online.js)
     let nextMatchSeed = null; // set by the online lobby / tests before a match starts; otherwise a fresh random seed
     function seedMatch() { simSeed(nextMatchSeed !== null ? nextMatchSeed : newMatchSeed()); nextMatchSeed = null; _simOnce.clear(); }
     // Real-world side effects inside the sim (coin payouts, saves) must happen once per match even though rollback
@@ -38,7 +39,8 @@
     function _ckStr(s) { for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); _ckByte(c & 255); _ckByte(c >> 8); } _ckByte(0); }
     // fields that are static data or pure visuals (never read by gameplay). muzzleOff is captured by the
     // renderer; tracers are cosmetic (gun hits resolve in checkHitDetection) and start at that drawn muzzle.
-    const SIM_HASH_SKIP = new Set(['config', 'classObj', 'perkObj', 'gender', 'name', 'blinkTimer', 'muzzleOff', 'lastTracer', 'visIso']);
+    const SIM_HASH_SKIP = new Set(['config', 'classObj', 'perkObj', 'gender', 'name', 'blinkTimer', 'muzzleOff', 'lastTracer', 'visIso',
+      'trailPts', 'trailTick', 'seraphTick', 'warTick']); // gacha cosmetics (visual, random jitter)
     function _ckVal(v, depth, seen) {
       if (v === null || v === undefined) { _ckByte(v === null ? 1 : 2); return; }
       const t = typeof v;

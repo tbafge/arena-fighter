@@ -1,0 +1,12 @@
+// Cloudflare Worker: serves the game (dist/site, built by build.py) and the online matchmaker (server/worker.js).
+// Deployed by Cloudflare Workers Builds from GitHub: build command `python3 build.py`, deploy `npx wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "arena-fighter",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./dist/site", "run_worker_first": ["/ws", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}

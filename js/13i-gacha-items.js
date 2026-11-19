@@ -29,7 +29,7 @@
     }
     function gachaOwns(kind, id) { return !id || shopOwns(`gacha:${kind}:${id}`); }
     function gachaFx(f, kind) {
-      if (!f || f.slot !== 0 || f.isShape || !f.config) return null;
+      if (!f || !isHuman(f) || f.isShape || !f.config) return null; // people's cosmetics (bots never wear gacha items)
       const id = f.config[GACHA_FX_KEYS[kind]] || 0;
       return id ? GACHA_FX[kind].find(i => i.id === id) || null : null;
     }
@@ -96,7 +96,7 @@
       const _spawn = spawnHitSparks;
       spawnHitSparks = function (x, y, z, color, count = 16, speed = 8) {
         const f = _actingFighter;
-        const fx = (gameState === 'PLAYING' && f && fighters[0] === f) ? gachaFx(f, 'spark') : null;
+        const fx = (gameState === 'PLAYING' && f && isHuman(f)) ? gachaFx(f, 'spark') : null;
         if (!fx) return _spawn.apply(this, arguments);
         const start = particles.length;
         _spawn(x, y, z, color, count, speed);
@@ -157,7 +157,7 @@
     }
     function updateGachaTrails() {
       for (const f of fighters) {
-        if (f.slot === 0) { updateSeraphFx(f); updateWarlordFx(f); }
+        if (isHuman(f)) { updateSeraphFx(f); updateWarlordFx(f); }
         const fx = gachaFx(f, 'trail');
         if (!fx) { if (f.trailPts) f.trailPts.length = 0; continue; }
         const pts = f.trailPts || (f.trailPts = []);
@@ -220,7 +220,7 @@
     function updateHudTitle() {
       const el = document.getElementById('hudP1Title');
       if (!el) return;
-      const t = gachaFx(fighters[0], 'title');
+      const t = gachaFx(fighters[localSlot] || fighters[0], 'title');
       el.classList.toggle('hidden', !t);
       if (t) { el.textContent = t.name; el.className = 'hud-title ' + t.cls; }
     }

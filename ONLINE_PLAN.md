@@ -75,6 +75,34 @@ PROJECT_NOTES.md (latest state + workflow).
   gachaSanitize strips gacha cosmetics from every slot but 0 (remote humans must keep theirs). Desyncs are only
   detected so far (resync by sending a snapshot could follow if they ever show up with real players).
 
+### Step 2 parts 3-4: matchmaker + peer-to-peer (built, game v0.84) — PLAN CHANGE: no VPS
+- No credit card => no free South-American VPS. Instead: players connect DIRECTLY (WebRTC, peer-to-peer) and a free
+  Cloudflare Worker (no card) does matchmaking + serves the game. Direct is as fast or faster than any server in
+  between; rollback has no host advantage. Accounts later = same Worker + D1 database (saves aren't latency-critical).
+- server/worker.js + wrangler.jsonc (repo root): Worker "arena-fighter" serves dist/site (built by build.py) and
+  /ws?room=CODE&create=0|1&v=VERSION&name=... -> Durable Object Room (SQLite-backed, hibernating WebSockets):
+  create / join, refuses wrong version ('version'), unknown room ('no-room'), full (4), code taken, match running;
+  host = first player (passes on when the host leaves); seats in join order (0 host, 1 rival, 2 ally, 3 rival 2);
+  relays WebRTC signals, host settings ({is2v2, arena, time, arenaRandom, difficulty, bots}), 'start' (setup) and
+  'ended'. /api/ice = Cloudflare STUN (+ Cloudflare TURN if the TURN_KEY_ID / TURN_KEY_API_TOKEN secrets are set).
+- js/16-online.js: Battle · Multiplayer creates a room on the server; Join connects to a friend's code. Every pair
+  of players gets a WebRTC data channel (unordered, no retransmits); lower id makes the offer. Ping = median of 9
+  data-channel round trips, shown on the seat cards; input delay = netAutoDelay(max ping). Host-only: mode, arena,
+  difficulty, bots in empty 2v2 seats (guests get a toast). Start: host sends {seed, is2v2, arena, time, difficulty,
+  humans, configs per seat (people's own fighters + cosmetics; random bots for bot seats), version}; every computer
+  runs startMatch() + netStart() in the same task. Rematch = host starts again (new seed); Match Setup / Esc back
+  to the room; a lost / silent player (5 s) ends the match for everyone with a toast. Online only works from the
+  hosted site (not the claude.ai artifact or a local file: Join then says to use the game website).
+- "You" is localSlot everywhere on screen: HUD left = your fighter (round pips from your team lead), ally / rival
+  HUD, ring colours, target marker, aim reticle, ult cut-in side, victory text + coins (your team), gacha cosmetics
+  for every human (visual gacha fields trailPts / trailTick / seraphTick / warTick are skipped by the checksum).
+- Tests (need `npx wrangler dev --port 8787` after build.py): tools/online-e2e-test.js 1v1 | 2v2 | 2v2bots | flow —
+  real rooms + WebRTC between pages: 1v1 and 2v2bots played to the end in sync with correct per-side payouts,
+  4-player 2v2 2.5 min in sync, flow = guest can't start / rematch, rematch restarts all on a new seed, a disconnect
+  sends the others back to the room.
+- Deploy: Cloudflare dashboard > Workers & Pages > Create > Import a repository (tbafge/arena-fighter), build
+  command `python3 build.py`, deploy command `npx wrangler deploy`. Every push to main redeploys.
+
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
 - Basic float math (+ − × ÷, sqrt) is IEEE-exact across browsers, so NO full fixed-point rewrite.
@@ -171,7 +199,7 @@ PROJECT_NOTES.md (latest state + workflow).
 0. DONE: GitHub repo (tbafge/arena-fighter) + version number on the title screen (v0.82).
 1. DONE (v0.83): determinism (seeded PRNG, visual RNG split, deterministic trig, input records for every fighter,
    frame counter instead of wall clock, checksums, twin-sim test). Replays are now possible.
-2. Online 1v1: rollback, room codes, auto input delay, ping display, version check (EN + ES strings).
-3. 2v2 with 4 players through the relay on the VPS.
+2. BUILT (v0.84): online 1v1 + 2v2 — rollback, rooms, auto input delay, ping display, version check (EN + ES), peer-to-peer.
+3. BUILT with step 2 (4-player mesh, no relay). Left: real-world test with friends, Cloudflare TURN for players behind strict NATs.
 4. Accounts + server economy (coins, shop, gacha, fighters) with a one-time import of local saves.
 Test each step with real friends (including the farthest pair, e.g. Mexico–Argentina) before moving on.

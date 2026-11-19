@@ -35,3 +35,9 @@ art = re.sub(r"<title>.*?</title>", "<title>The Best Arena Fighter Game Ever</ti
 ART = ROOT / "dist" / "artifact.html"
 ART.write_text(art, encoding="utf-8")
 print(f"Built {ART.relative_to(ROOT)} (for Claude Artifact preview)")
+
+# Hosted site (Cloudflare Worker static assets, see wrangler.jsonc): same page as the artifact build
+SITE = ROOT / "dist" / "site" / "index.html"
+SITE.parent.mkdir(parents=True, exist_ok=True)
+SITE.write_text(art, encoding="utf-8")
+print(f"Built {SITE.relative_to(ROOT)} (hosted site)")

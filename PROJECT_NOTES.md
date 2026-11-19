@@ -7,6 +7,7 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
 - **Live game page (private Artifact):** https://claude.ai/artifact/8TXtUKioQAGxQ2YomHG5fY
   Publish updates to this same page by passing its URL when publishing `dist/artifact.html`.
 - **Art preview page (for changes awaiting approval):** https://claude.ai/artifact/2A2nbTsBG6YyaejWJQAuNu
+- **Hosted site + online matchmaker (Cloudflare Worker, auto-deployed from GitHub main):** see ONLINE_PLAN.md "Step 2 parts 3-4". Online play only works there.
 - **Source:** this folder. `index.html` + `css/style.css` + `js/*.js` (load order = the `<script>` order in index.html).
 - **Build:** `python3 build.py` creates
   - `dist/The_Best_Arena_Fighter_Game_Ever.html`: single self-contained file to upload/share
@@ -522,3 +523,11 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - RULE: new sim state must be in SIM_GLOBALS / SIM_ARRAYS (14y) or on a Fighter, AND in SIM_STATE (00s) for the checksum;
   real-world side effects (coins, saves) inside the sim go through simOnce(key, fn).
 - Tests: node tools/rollback-test.js [frames] [scenarios] (must PASS), node tools/netplay-test.js [secs] [lan,near,mid,far,awful].
+
+## Online multiplayer (game v0.84) — details in ONLINE_PLAN.md "Step 2 parts 3-4"
+- Peer-to-peer (WebRTC) + Cloudflare Worker matchmaker (server/worker.js, wrangler.jsonc), client js/16-online.js.
+- Local test server: `python3 build.py && npx wrangler dev --port 8787` (wrangler 4), then
+  `node tools/online-e2e-test.js 1v1|2v2|2v2bots|flow`.
+- Workflow: every push to GitHub main redeploys the hosted site + matchmaker (once connected in Cloudflare). Bump GAME_VERSION
+  when pushing: rooms refuse players on a different version.
+- Display code must use localSlot for "you" (never fighters[0] / slot 0) and localSlot % 2 for "your team".

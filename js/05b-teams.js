@@ -101,8 +101,8 @@
 
     // Floor ring colour: you = blue, your ally = teal, opponents = rose
     function fighterRingColor(f) {
-      if (f.slot === 0) return '#38bdf8';
-      return f.team === 0 ? '#2dd4bf' : '#fb7185';
+      if (f.slot === localSlot) return '#38bdf8';
+      return f.team === localSlot % 2 ? '#2dd4bf' : '#fb7185';
     }
 
     // 2v2: little HP bar over every fighter + a marker over the enemy you are targeting
@@ -124,10 +124,10 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#090612';
       ctx.strokeText(f.name, x, y - 5);
-      ctx.fillStyle = f.slot === 0 ? '#bae6fd' : (f.team === 0 ? '#99f6e4' : '#fecdd3');
+      ctx.fillStyle = f.slot === localSlot ? '#bae6fd' : (f.team === localSlot % 2 ? '#99f6e4' : '#fecdd3');
       ctx.fillText(f.name, x, y - 5);
       // Your current target
-      if (gameState === 'PLAYING' && fighters[0].state !== 'KO' && oppOf(fighters[0]) === f) {
+      if (gameState === 'PLAYING' && fighters[localSlot] && fighters[localSlot].state !== 'KO' && oppOf(fighters[localSlot]) === f) {
         const bob = Math.sin(f.animTime * 0.15) * 3;
         ctx.fillStyle = '#38bdf8';
         ctx.strokeStyle = '#090612';

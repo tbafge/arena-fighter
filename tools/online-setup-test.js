@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   await p.evaluate(() => setGameLang('en'));
   console.log(JSON.stringify(out, null, 1));
   const ok = out.open.online && out.open.panel && /^[A-Z2-9]{5}$/.test(out.open.code) && out.open.disabled && out.open.is2v2 && out.open.names.every(n => /Waiting/.test(n))
-    && out.twoBots.disabled && !out.full.disabled && /BEGIN 2v2/.test(out.full.start) && /coming soon/.test(out.join) && out.match.state !== 'MENU' && out.match.n === 4
+    && out.twoBots.disabled && !out.full.disabled && /BEGIN 2v2/.test(out.full.start) && /game website/.test(out.join) && out.match.state !== 'MENU' && out.match.n === 4
     && out.back.online && out.back.panel && out.v1.disabled && out.v1.btns === '' && !out.ai.online && !out.ai.panel && out.ai.title === 'BATTLE' && !out.ai.disabled
     && /MULTIJUGADOR/.test(out.es.title) && /^Sala /.test(out.es.mode);
   console.log(ok ? 'PASS' : 'FAIL', 'errors', errs.slice(0, 4));
