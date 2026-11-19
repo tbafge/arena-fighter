@@ -1,0 +1,16 @@
+# test output / screenshots
+tools/out/
+# dependencies
+node_modules/
+# build output (rebuild with: python3 build.py)
+dist/
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+# never commit secrets
+.env
+.env.*
+*.pem
+*.key

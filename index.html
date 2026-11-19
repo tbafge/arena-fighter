@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Best Arena Fighter Game Ever — Isometric Donghua Action PvP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- MAIN ARENA CANVAS -->
+  <canvas id="gameCanvas" class="fixed inset-0 w-full h-full block z-0 cursor-crosshair"></canvas>
+
+
+  <!-- ==================== TITLE SCREEN ==================== -->
+  <!-- Phones / tablets: not supported (shown by js/13f-device-gate.js) -->
+  <div id="unsupportedScreen">
+    <div>
+      <div class="us-seal">武</div>
+      <h1 id="usHead">Desktop only</h1>
+      <div class="us-title">The Best Arena Fighter Game Ever</div>
+      <p id="usMsg">This game is played with a keyboard and mouse, so phones and tablets aren't supported. Open this link on a computer to play.</p>
+      <p class="us-small">PlayStation / Xbox browser support may come later.</p>
+    </div>
+  </div>
+
+  <div id="titleScreen" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-4 pointer-events-none title-bg">
+    <!-- top bar -->
+    <div class="title-topbar pointer-events-auto">
+      <div class="coin-badge" title="Coins (earned in Shapes Land; the shop is coming)">🪙 <span class="coin-count">0</span></div>
+      <div class="title-topbar-right">
+        <button onclick="titleCycleGfx()" id="titleGfxBtn" class="title-chip" title="Graphics quality (also the G key)">🖥 AUTO</button>
+        <button onclick="toggleGameLang()" class="lang-btn title-chip" title="Language / Idioma">🌐 EN</button>
+        <button onclick="toggleAudioMute()" class="mute-btn title-chip">🔊 SFX: ON</button>
+      </div>
+    </div>
+
+    <div id="gameVersion" class="title-version"></div>
+
+    <div class="title-main flex flex-col items-center text-center pointer-events-auto">
+      <!-- logo -->
+      <div class="title-logo t-rv" style="--d:0s">
+        <svg class="title-brush" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M8 74 C 60 40, 150 30, 260 38 S 470 30, 592 52 L 588 70 C 520 66, 470 88, 380 84 S 160 96, 70 92 S 14 92, 8 74 Z" />
+          <path class="title-brush-dry" d="M30 92 C 120 98, 210 90, 300 94 M 340 30 C 420 26, 500 30, 560 40" />
+        </svg>
+        <div class="title-kicker">The Best</div>
+        <h1 class="title-word">ARENA FIGHTER</h1>
+        <div class="title-word2"><span>GAME</span><i class="title-seal">武</i><span>EVER</span></div>
+      </div>
+      <div class="title-under">
+        <div class="title-press">Press any key</div>
+        <div id="titleEmblems" class="title-emblems t-rv" style="--d:0.15s"></div>
+      </div>
+
+      <!-- menu -->
+      <div class="title-menu t-rv" style="--d:0.3s">
+        <div class="title-battle-row">
+          <button onclick="openBattle()" class="menu-btn menu-btn-primary title-battle">
+            <span class="tm-icon">⚔️</span>
+            <span class="tm-text"><span class="menu-btn-title">Battle</span><span class="menu-btn-sub">vs AI · 1v1 or 2v2 against bots</span></span>
+            <span class="tm-go">▶</span>
+          </button>
+          <button onclick="openBattleOnline()" class="menu-btn menu-btn-primary title-battle title-battle-online">
+            <span class="tm-icon">🌐</span>
+            <span class="tm-text"><span class="menu-btn-title">Battle</span><span class="menu-btn-sub">Multiplayer · room code · bots fill seats</span></span>
+            <span class="tm-go">▶</span>
+          </button>
+        </div>
+        <div class="title-menu-row">
+          <button onclick="openPve()" class="menu-btn menu-btn-pve">
+            <span class="tm-icon">🔷</span>
+            <span class="tm-text"><span class="menu-btn-title">Shapes Land</span><span class="menu-btn-sub">PvE · farm coins</span></span>
+          </button>
+          <button onclick="openSetup('TRAINING', 'CUSTOM', false)" class="menu-btn">
+            <span class="tm-icon">🎯</span>
+            <span class="tm-text"><span class="menu-btn-title">Training</span><span class="menu-btn-sub">Dummy · Combo Trials</span></span>
+          </button>
+          <button onclick="openShop()" class="menu-btn menu-btn-shop">
+            <span class="tm-icon">🛒</span>
+            <span class="tm-text"><span class="menu-btn-title">Shop</span><span class="menu-btn-sub">Spend your coins</span></span>
+          </button>
+          <button onclick="openGacha()" class="menu-btn menu-btn-gacha">
+            <span class="tm-icon">🎰</span>
+            <span class="tm-text"><span class="menu-btn-title">Gacha</span><span class="menu-btn-sub">15 🪙 per draw</span></span>
+          </button>
+          <button onclick="openForge(0, 'TITLE')" class="menu-btn">
+            <span class="tm-icon">🛠</span>
+            <span class="tm-text"><span class="menu-btn-title">Customize</span><span class="menu-btn-sub">Design your fighter</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOP ==================== -->
+  <div id="shopScreen" class="fixed inset-0 z-20 hidden pointer-events-none">
+    <div class="shop-left">
+      <button onclick="closeShop()" class="shop-back pointer-events-auto">← Back</button>
+      <div id="shopDetail" class="shop-detail pointer-events-auto"></div>
+    </div>
+    <div class="shop-panel donghua-panel pointer-events-auto">
+      <header class="shop-head">
+        <div>
+          <h2 class="font-cinzel shop-title">CELESTIAL BAZAAR</h2>
+          <p class="shop-sub">Cosmetics for your fighter · your bots can wear anything sold here</p>
+        </div>
+        <div class="coin-badge">🪙 <span class="coin-count">0</span></div>
+      </header>
+      <div id="shopTabs" class="shop-tabs"></div>
+      <div id="shopFilters" class="shop-filters"></div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== GACHA WHEEL ==================== -->
+  <div id="gachaScreen" class="fixed inset-0 z-20 hidden pointer-events-none">
+    <button id="gachaBack" onclick="closeGacha()" class="shop-back pointer-events-auto">← Back</button>
+    <div class="gacha-stage"><canvas id="gachaWheelCanvas"></canvas></div>
+    <div class="gacha-info pointer-events-auto" tabindex="0" aria-label="Drop rates">?
+      <div class="gacha-info-tip">
+        <div><span>👊 Storm Fist</span><b>1%</b></div>
+        <div><span>😇 Seraph's Grace</span><b>1%</b></div>
+        <div><span>✨ Effect or title</span><b>30%</b></div>
+        <div><span>· Nothing</span><b>68%</b></div>
+        <small>Outfit guaranteed by the 60th draw · duplicates refund 5 🪙</small>
+      </div>
+    </div>
+    <div class="gacha-panel donghua-panel pointer-events-auto">
+      <header class="shop-head">
+        <div>
+          <h2 class="font-cinzel shop-title">CELESTIAL WHEEL</h2>
+          <p class="shop-sub">15 🪙 per draw · <span id="gachaOwned">0/8 collected</span></p>
+        </div>
+        <div class="coin-badge">🪙 <span class="coin-count">0</span></div>
+      </header>
+      <div class="gacha-pity">
+        <div class="gacha-pity-row"><span id="gachaPityText">Outfit guaranteed within 60 draws</span></div>
+        <div class="gacha-pity-track"><div id="gachaPityBar" class="gacha-pity-fill"></div></div>
+        <small>Already-owned prizes refund 5 🪙</small>
+      </div>
+      <div class="gacha-btns">
+        <button id="gachaBtn1" onclick="gachaDraw(1)" class="shop-buy">Draw ×1 · 🪙 15</button>
+        <button id="gachaBtn10" onclick="gachaDraw(10)" class="shop-buy gacha-x10">Draw ×10 · 🪙 150</button>
+      </div>
+      <div id="gachaResults" class="gacha-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SHAPES LAND (PvE) STAGE SELECT ==================== -->
+  <div id="pveScreen" class="fixed inset-0 z-20 hidden flex-col items-center justify-center gap-3 p-3 md:p-5 pointer-events-none menu-dim overflow-y-auto">
+    <div class="pve-panel donghua-panel rounded-2xl pointer-events-auto">
+      <header class="pve-head">
+        <button onclick="openTitle()" class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-amber-400 hover:text-white transition">← Back</button>
+        <div class="text-center">
+          <h2 class="font-cinzel text-xl md:text-3xl font-black tracking-wider pve-title">SHAPES LAND</h2>
+          <p class="text-[10px] md:text-xs uppercase tracking-[0.3em] text-slate-300">Solo · 3 waves per stage · sunset forever</p>
+        </div>
+        <div class="coin-badge">🪙 <span class="coin-count">0</span></div>
+      </header>
+      <p class="pve-blurb">Cubes hop. Circles roll. Both bonk. Smash them all for coins — every shape pays out, clearing a stage adds a bonus, and the first clear pays extra. Spend coins in the Shop and on the Gacha Wheel.</p>
+      <div id="pveStageList" class="pve-stage-list"></div>
+      <div class="pve-legend"><span>🟥 Cube +3</span><span>🟢 Circle +2</span><span>👑 Big shape +12</span></div>
+    </div>
+  </div>
+
+  <!-- SHAPES LAND RESULTS -->
+  <div id="pveResults" class="fixed inset-0 z-30 bg-black/70 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="donghua-panel max-w-md w-full rounded-2xl p-6 text-center border-2 border-pink-300/60 shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div id="pveResultsKicker" class="text-xs uppercase tracking-[0.3em] text-pink-300 font-bold mb-1">Stage 1</div>
+      <h2 id="pveResultsTitle" class="font-cinzel text-3xl font-black text-white mb-1">STAGE CLEAR!</h2>
+      <p id="pveResultsSub" class="text-sm text-slate-300 mb-4"></p>
+      <table id="pveResultsTable" class="pve-table"></table>
+      <div id="pveResultsWallet" class="pve-wallet"></div>
+      <div class="flex flex-wrap justify-center gap-3 mt-4">
+        <button id="pveNextBtn" onclick="pveNext()" class="donghua-btn px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 text-white font-bold text-sm uppercase tracking-wider">▶ Next Stage</button>
+        <button onclick="pveRetry()" class="donghua-btn px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm uppercase tracking-wider">↻ Replay</button>
+        <button onclick="pveToStages()" class="donghua-btn px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm uppercase tracking-wider">🔷 Stages</button>
+        <button onclick="pveToTitle()" class="donghua-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-sm uppercase tracking-wider">⌂ Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MATCH SETUP SCREEN ==================== -->
+  <div id="setupScreen" class="fixed inset-0 z-20 hidden flex-col gap-3 p-3 md:p-5 pointer-events-none menu-dim overflow-y-auto">
+    <header class="w-full flex flex-wrap items-center justify-between gap-2 donghua-panel px-4 py-2.5 rounded-xl pointer-events-auto">
+      <button onclick="openTitle()" class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-amber-400 hover:text-white transition">← Back</button>
+      <div class="text-center">
+        <h2 id="setupTitle" class="font-cinzel text-lg md:text-2xl font-black tracking-wider text-amber-300">BATTLE</h2>
+        <p id="setupModeLabel" class="text-[10px] md:text-xs uppercase tracking-[0.3em] text-slate-400">Fight vs AI · Best of 3</p>
+      </div>
+      <button onclick="toggleAudioMute()" class="mute-btn px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-xs font-bold text-amber-300 hover:border-amber-400 transition">🔊 SFX: ON</button>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+      <!-- ARENAS -->
+      <section class="lg:col-span-8 donghua-panel rounded-xl p-3 md:p-4 pointer-events-auto flex flex-col gap-3 min-w-0">
+        <div class="flex items-baseline justify-between">
+          <h3 class="font-cinzel text-sm md:text-base font-bold tracking-wider text-amber-300">ARENA</h3>
+          <span id="arenaHint" class="text-[10px] uppercase tracking-widest text-slate-400">Pick a stage and its time of day</span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="arenaCards">
+          <div class="arena-card arena-random" id="arenaCard-RANDOM" onclick="selectRandomArena()">
+            <div class="arena-preview arena-random-face"><span>?</span></div>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">🎲 Random</div>
+              <div class="text-[11px] text-slate-400 mb-2">Any stage, day or night</div>
+            </div>
+          </div>
+          <div class="arena-card" id="arenaCard-SHRINE" onclick="selectArenaCard('SHRINE')">
+            <canvas class="arena-preview" id="arenaPreview-SHRINE"></canvas>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">🏯 Celestial Shrine</div>
+              <div class="text-[11px] text-slate-400 mb-2">Floating stone courtyard, torii pillars</div>
+              <div class="time-toggle" onclick="event.stopPropagation()">
+                <button id="arenaTime-SHRINE-DAY" onclick="setArenaCardTime('SHRINE','DAY')">☀️ Day</button>
+                <button id="arenaTime-SHRINE-NIGHT" onclick="setArenaCardTime('SHRINE','NIGHT')">🌙 Night</button>
+              </div>
+            </div>
+          </div>
+          <div class="arena-card" id="arenaCard-FOREST" onclick="selectArenaCard('FOREST')">
+            <canvas class="arena-preview" id="arenaPreview-FOREST"></canvas>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">🌿 Spirit Grove</div>
+              <div class="text-[11px] text-slate-400 mb-2">Forest island, river and runestones</div>
+              <div class="time-toggle" onclick="event.stopPropagation()">
+                <button id="arenaTime-FOREST-DAY" onclick="setArenaCardTime('FOREST','DAY')">☀️ Day</button>
+                <button id="arenaTime-FOREST-NIGHT" onclick="setArenaCardTime('FOREST','NIGHT')">🌙 Night</button>
+              </div>
+            </div>
+          </div>
+          <div class="arena-card" id="arenaCard-BEACH" onclick="selectArenaCard('BEACH')">
+            <canvas class="arena-preview" id="arenaPreview-BEACH"></canvas>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">🌅 Sunset Tide Cove</div>
+              <div class="text-[11px] text-slate-400 mb-2">Sandbar island, palms and tiki torches</div>
+              <div class="time-toggle" onclick="event.stopPropagation()">
+                <button id="arenaTime-BEACH-DAY" onclick="setArenaCardTime('BEACH','DAY')">☀️ Day</button>
+                <button id="arenaTime-BEACH-NIGHT" onclick="setArenaCardTime('BEACH','NIGHT')">🌙 Night</button>
+              </div>
+            </div>
+          </div>
+          <div class="arena-card" id="arenaCard-CITY" onclick="selectArenaCard('CITY')">
+            <canvas class="arena-preview" id="arenaPreview-CITY"></canvas>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">🏙️ Neon Crossing</div>
+              <div class="text-[11px] text-slate-400 mb-2">City street, crates and barriers for cover</div>
+              <div class="time-toggle" onclick="event.stopPropagation()">
+                <button id="arenaTime-CITY-DAY" onclick="setArenaCardTime('CITY','DAY')">☀️ Day</button>
+                <button id="arenaTime-CITY-NIGHT" onclick="setArenaCardTime('CITY','NIGHT')">🌙 Night</button>
+              </div>
+            </div>
+          </div>
+          <div class="arena-card" id="arenaCard-WASTELAND" onclick="selectArenaCard('WASTELAND')">
+            <canvas class="arena-preview" id="arenaPreview-WASTELAND"></canvas>
+            <div class="p-2.5">
+              <div class="font-cinzel font-bold text-sm text-white">☢️ Wastelands</div>
+              <div class="text-[11px] text-slate-400 mb-2">Ruined highway, wrecks and rusted drums</div>
+              <div class="time-toggle" onclick="event.stopPropagation()">
+                <button id="arenaTime-WASTELAND-DAY" onclick="setArenaCardTime('WASTELAND','DAY')">☀️ Day</button>
+                <button id="arenaTime-WASTELAND-NIGHT" onclick="setArenaCardTime('WASTELAND','NIGHT')">🌙 Night</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="setupDifficulty" class="flex flex-wrap items-center gap-2 pt-1">
+          <h3 class="font-cinzel text-sm font-bold tracking-wider text-amber-300 mr-2">BOT DIFFICULTY</h3>
+          <div class="flex items-center bg-[#090612]/90 p-1 rounded-lg border border-rose-500/25">
+            <button onclick="setAiDifficulty('NOVICE')" id="diff-NOVICE" class="px-2.5 py-1 rounded text-xs font-bold text-slate-400 hover:text-white">Novice</button>
+            <button onclick="setAiDifficulty('ADEPT')" id="diff-ADEPT" class="px-2.5 py-1 rounded text-xs font-bold bg-rose-600 text-white">Adept</button>
+            <button onclick="setAiDifficulty('MASTER')" id="diff-MASTER" class="px-2.5 py-1 rounded text-xs font-bold text-slate-400 hover:text-white">Master</button>
+          </div>
+          <span id="setupDifficultyHint" class="text-[11px] text-slate-400">Reacts sometimes, parries now and then.</span>
+        </div>
+      </section>
+
+      <!-- FIGHTERS -->
+      <section class="lg:col-span-4 donghua-panel rounded-xl p-3 md:p-4 pointer-events-auto flex flex-col gap-2 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-cinzel text-sm md:text-base font-bold tracking-wider text-amber-300">FIGHTERS</h3>
+          <div id="battleModeRow" class="mode-toggle">
+            <button id="battleMode-1v1" onclick="setBattleMode(false)">1v1</button>
+            <button id="battleMode-2v2" onclick="setBattleMode(true)">2v2</button>
+          </div>
+        </div>
+        <div class="fighter-card border-cyan-400/50">
+          <canvas class="fighter-portrait" id="setupPortrait-0"></canvas>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] uppercase tracking-widest text-cyan-300">You</div>
+            <div id="setupName-0" class="font-cinzel font-black text-base text-white truncate">LONG CHEN</div>
+            <div id="setupClass-0" class="text-xs text-slate-300 truncate">Kensei Ronin · Katana Blade</div>
+            <div id="setupPerk-0" class="text-[11px] text-amber-300/90 truncate">Vanguard Soul</div>
+            <button onclick="openForge(0, 'SETUP')" class="mt-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 hover:border-cyan-300 transition">✎ Edit</button>
+          </div>
+        </div>
+        <div id="fighterCard-2" class="fighter-card border-teal-400/50 hidden">
+          <canvas class="fighter-portrait" id="setupPortrait-2"></canvas>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] uppercase tracking-widest text-teal-300">Your Ally · Bot</div>
+            <div id="setupName-2" class="font-cinzel font-black text-base text-white truncate">—</div>
+            <div id="setupClass-2" class="text-xs text-slate-300 truncate">—</div>
+            <div id="setupPerk-2" class="text-[11px] text-amber-300/90 truncate">—</div>
+            <div id="setupBotBtns-2" class="bot-btns"></div>
+          </div>
+        </div>
+        <div class="text-center font-cinzel font-black text-rose-400 tracking-widest text-sm">VS</div>
+        <div class="fighter-card border-rose-400/50">
+          <canvas class="fighter-portrait" id="setupPortrait-1"></canvas>
+          <div class="min-w-0 flex-1">
+            <div id="setupOppLabel" class="text-[10px] uppercase tracking-widest text-rose-300">Opponent · AI Bot</div>
+            <div id="setupName-1" class="font-cinzel font-black text-base text-white truncate">YUE CHAN</div>
+            <div id="setupClass-1" class="text-xs text-slate-300 truncate">Celestial Miko · War-Hammer</div>
+            <div id="setupPerk-1" class="text-[11px] text-amber-300/90 truncate">Asura Fury</div>
+            <div id="setupBotBtns-1" class="bot-btns"></div>
+          </div>
+        </div>
+        <div id="fighterCard-3" class="fighter-card border-rose-400/50 hidden">
+          <canvas class="fighter-portrait" id="setupPortrait-3"></canvas>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] uppercase tracking-widest text-rose-300">Rival 2 · Bot</div>
+            <div id="setupName-3" class="font-cinzel font-black text-base text-white truncate">—</div>
+            <div id="setupClass-3" class="text-xs text-slate-300 truncate">—</div>
+            <div id="setupPerk-3" class="text-[11px] text-amber-300/90 truncate">—</div>
+            <div id="setupBotBtns-3" class="bot-btns"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="flex justify-center pointer-events-auto pb-1 pt-2">
+      <button id="setupStartBtn" onclick="startBattle()" class="donghua-btn px-10 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-rose-600 to-amber-500 text-white font-cinzel font-black text-lg md:text-xl tracking-widest shadow-xl border border-amber-200/50">
+        ⚔️ BEGIN DUEL
+      </button>
+    </footer>
+  </div>
+
+  <!-- ==================== "FIGHTER FORGE" CUSTOMIZER SCREEN ==================== -->
+  <div id="forgeOverlay" class="fixed inset-0 z-20 hidden flex flex-col p-3 md:p-4 gap-3 pointer-events-none">
+
+    <!-- HEADER: back | title + who you're editing | sound -->
+    <header class="fg-header donghua-panel pointer-events-auto">
+      <button onclick="forgeBack()" class="fg-ghost-btn">← Back</button>
+      <div class="fg-title">
+        <span class="fg-title-main">Fighter Forge</span>
+        <div id="forgeTabs" class="fg-editing">
+          <button id="tabP1" onclick="selectForgeTab(0)">⚔️ You (Azure)</button>
+          <button id="tabP2" onclick="selectForgeTab(1)">🔥 Your Bot (Crimson)</button>
+          <button id="tabP3" style="display:none">🤝 Your Ally (2v2)</button>
+          <button id="tabP4" style="display:none">🔥 Rival 2 (2v2)</button>
+        </div>
+      </div>
+      <button onclick="toggleAudioMute()" id="muteBtn" class="mute-btn fg-ghost-btn">🔊 SFX: ON</button>
+    </header>
+
+    <div class="fg-body">
+      <!-- LEFT: customization, split into three focused tabs -->
+      <section class="fg-panel donghua-panel pointer-events-auto">
+        <div class="fg-sec-tabs" id="forgeSecTabs">
+          <button id="fgSec-BUILD" onclick="selectForgeSection('BUILD')">⚔️ Build</button>
+          <button id="fgSec-LOOK" onclick="selectForgeSection('LOOK')">👘 Style</button>
+          <button id="fgSec-COLORS" onclick="selectForgeSection('COLORS')">🎨 Colors</button>
+          <button id="fgSec-FX" onclick="selectForgeSection('FX')">✨ Effects</button>
+        </div>
+
+        <div class="fg-scroll">
+          <!-- BUILD: name, body, class, weapon style, perk -->
+          <div class="fg-sec" data-sec="BUILD">
+            <div class="fg-name-row">
+              <div class="flex-1 min-w-0">
+                <div class="fg-label">Name</div>
+                <input id="fighterNameInput" type="text" maxlength="16" oninput="updateFighterConfig('name', this.value, true)" class="fg-input" />
+              </div>
+              <div>
+                <div class="fg-label">Body</div>
+                <div class="fg-seg">
+                  <button id="genderMaleBtn" onclick="updateFighterConfig('gender', 'MALE')">♂ Male</button>
+                  <button id="genderFemaleBtn" onclick="updateFighterConfig('gender', 'FEMALE')">♀ Female</button>
+                </div>
+              </div>
+            </div>
+            <div class="fg-row"><span class="fg-label">Class</span><span id="classWeaponTag" class="fg-tag cyan">Katana Blade</span></div>
+            <div class="fg-grid2" id="classButtonsContainer"></div>
+            <div class="fg-row"><span class="fg-label">Weapon Style</span><span id="weaponSkinTag" class="fg-tag cyan">Default</span></div>
+            <div class="fg-grid3" id="weaponSkinButtonsContainer"></div>
+            <div class="fg-row"><span class="fg-label">Soul Perk</span></div>
+            <div class="fg-grid3" id="perkButtonsContainer"></div>
+          </div>
+
+          <!-- STYLE: outfit + hairstyle -->
+          <div class="fg-sec" data-sec="LOOK">
+            <div class="fg-row"><span class="fg-label">Outfit</span><span id="outfitDescTag" class="fg-tag rose">Urban Techwear</span></div>
+            <div class="fg-desc" id="outfitDescLine"></div>
+            <div class="fg-grid2" id="outfitButtonsContainer"></div>
+            <div class="fg-row"><span class="fg-label">Hairstyle</span><span id="hairNameTag" class="fg-tag amber">Shaggy Wolf-Cut</span></div>
+            <div class="fg-grid2" id="hairButtonsContainer"></div>
+          </div>
+
+          <!-- EFFECTS: gacha items (your fighter only) -->
+          <div class="fg-sec" data-sec="FX">
+            <div id="gachaFxSection" class="gacha-fx"></div>
+          </div>
+
+          <!-- COLORS: pick a part, then a colour -->
+          <div class="fg-sec" data-sec="COLORS">
+            <div class="fg-row"><span class="fg-label">Part</span></div>
+            <div class="fg-ch-grid">
+            <button class="ch-tile" id="chTile-skinColor" onclick="selectColorChannel('skinColor')"><span class="ch-dot" id="chDot-skinColor"></span><span>Skin</span></button>
+            <button class="ch-tile" id="chTile-eyeColor" onclick="selectColorChannel('eyeColor')"><span class="ch-dot" id="chDot-eyeColor"></span><span>Eyes</span></button>
+            <button class="ch-tile" id="chTile-hairColor" onclick="selectColorChannel('hairColor')"><span class="ch-dot" id="chDot-hairColor"></span><span>Hair</span></button>
+            <button class="ch-tile" id="chTile-outfitColor" onclick="selectColorChannel('outfitColor')"><span class="ch-dot" id="chDot-outfitColor"></span><span>Top / Coat</span></button>
+            <button class="ch-tile" id="chTile-underShirtColor" onclick="selectColorChannel('underShirtColor')"><span class="ch-dot" id="chDot-underShirtColor"></span><span>Inner Shirt</span></button>
+            <button class="ch-tile" id="chTile-secondaryColor" onclick="selectColorChannel('secondaryColor')"><span class="ch-dot" id="chDot-secondaryColor"></span><span>Pants / Skirt</span></button>
+            <button class="ch-tile" id="chTile-legwearColor" onclick="selectColorChannel('legwearColor')"><span class="ch-dot" id="chDot-legwearColor"></span><span>Legwear</span></button>
+            <button class="ch-tile" id="chTile-footwearColor" onclick="selectColorChannel('footwearColor')"><span class="ch-dot" id="chDot-footwearColor"></span><span>Shoes</span></button>
+            <button class="ch-tile" id="chTile-trimColor" onclick="selectColorChannel('trimColor')"><span class="ch-dot" id="chDot-trimColor"></span><span>Trim</span></button>
+            <button class="ch-tile" id="chTile-glowColor" onclick="selectColorChannel('glowColor')"><span class="ch-dot" id="chDot-glowColor"></span><span>Glow</span></button>
+            </div>
+          <div class="color-ch" data-ch="skinColor">
+            <div class="fg-row"><span class="fg-label">Skin</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-skinColor" oninput="updateFighterConfig('skinColor', this.value, true)" title="Custom Skin colour" /></label></div>
+            <div class="fg-swatches" id="swatch-skinColor"></div>
+          </div>
+          <div class="color-ch" data-ch="eyeColor">
+            <div class="fg-row"><span class="fg-label">Eyes</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-eyeColor" oninput="updateFighterConfig('eyeColor', this.value, true)" title="Custom Eyes colour" /></label></div>
+            <div class="fg-swatches" id="swatch-eyeColor"></div>
+          </div>
+          <div class="color-ch" data-ch="hairColor">
+            <div class="fg-row"><span class="fg-label">Hair</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-hairColor" oninput="updateFighterConfig('hairColor', this.value, true)" title="Custom Hair colour" /></label></div>
+            <div class="fg-swatches" id="swatch-hairColor"></div>
+          </div>
+          <div class="color-ch" data-ch="outfitColor">
+            <div class="fg-row"><span class="fg-label">Top / Coat</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-outfitColor" oninput="updateFighterConfig('outfitColor', this.value, true)" title="Custom Top / Coat colour" /></label></div>
+            <div class="fg-swatches" id="swatch-outfitColor"></div>
+          </div>
+          <div class="color-ch" data-ch="underShirtColor">
+            <div class="fg-row"><span class="fg-label">Inner Shirt</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-underShirtColor" oninput="updateFighterConfig('underShirtColor', this.value, true)" title="Custom Inner Shirt colour" /></label></div>
+            <div class="fg-swatches" id="swatch-underShirtColor"></div>
+          </div>
+          <div class="color-ch" data-ch="secondaryColor">
+            <div class="fg-row"><span class="fg-label">Pants / Skirt</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-secondaryColor" oninput="updateFighterConfig('secondaryColor', this.value, true)" title="Custom Pants / Skirt colour" /></label></div>
+            <div class="fg-swatches" id="swatch-secondaryColor"></div>
+          </div>
+          <div class="color-ch" data-ch="legwearColor">
+            <div class="fg-row"><span class="fg-label">Legwear</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-legwearColor" oninput="updateFighterConfig('legwearColor', this.value, true)" title="Custom Legwear colour" /></label></div>
+            <div class="fg-swatches" id="swatch-legwearColor"></div>
+          </div>
+          <div class="color-ch" data-ch="footwearColor">
+            <div class="fg-row"><span class="fg-label">Shoes</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-footwearColor" oninput="updateFighterConfig('footwearColor', this.value, true)" title="Custom Shoes colour" /></label></div>
+            <div class="fg-swatches" id="swatch-footwearColor"></div>
+          </div>
+          <div class="color-ch" data-ch="trimColor">
+            <div class="fg-row"><span class="fg-label">Trim</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-trimColor" oninput="updateFighterConfig('trimColor', this.value, true)" title="Custom Trim colour" /></label></div>
+            <div class="fg-swatches" id="swatch-trimColor"></div>
+          </div>
+          <div class="color-ch" data-ch="glowColor">
+            <div class="fg-row"><span class="fg-label">Glow</span>
+              <label class="fg-custom">Custom <input type="color" id="picker-glowColor" oninput="updateFighterConfig('glowColor', this.value, true)" title="Custom Glow colour" /></label></div>
+            <div class="fg-swatches" id="swatch-glowColor"></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: live turntable (canvas behind) with zoom, pose test, randomize + done -->
+      <div class="fg-stage pointer-events-none">
+        <button id="zoomToggleBtn" onclick="toggleForgeZoom()" class="fg-zoom pointer-events-auto">🔍 CLOSE-UP ZOOM: OFF</button>
+        <div class="fg-stage-bottom pointer-events-auto">
+          <div class="fg-pose">
+            <button onclick="setForgePose('IDLE')" id="pose-IDLE" class="pose-btn on">IDLE</button>
+            <button onclick="setForgePose('STRIDE')" id="pose-STRIDE" class="pose-btn">STRIDE</button>
+            <button onclick="setForgePose('ATTACK')" id="pose-ATTACK" class="pose-btn">ATTACK</button>
+            <button onclick="setForgePose('PARRY')" id="pose-PARRY" class="pose-btn">PARRY</button>
+            <button onclick="setForgePose('HURT')" id="pose-HURT" class="pose-btn">HURT</button>
+            <button onclick="setForgePose('ULTIMATE')" id="pose-ULTIMATE" class="pose-btn">ULTIMATE</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="randomizeCurrentFighter()" class="fg-random">🎲 Randomize</button>
+            <button id="enterArenaBtn" onclick="forgeDone()" class="donghua-btn fg-done">✓ DONE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: what the chosen class does, at a glance -->
+      <aside class="fg-card donghua-panel pointer-events-auto" id="forgeClassCard"></aside>
+    </div>
+  </div>
+
+  <!-- ==================== IN-GAME COMBAT HUD ==================== -->
+  <!-- COMBO TRIALS (Training only) -->
+  <div id="trialPanel" class="trial-panel hidden">
+    <div class="trial-head">
+      <button class="trial-nav" onclick="selectTrial(-1)" title="Previous trial ( [ )">◀</button>
+      <div class="trial-label">COMBO TRIALS</div>
+      <button class="trial-nav" onclick="selectTrial(1)" title="Next trial ( ] )">▶</button>
+    </div>
+    <div id="trialDots" class="trial-dots"></div>
+    <div id="trialTitle" class="trial-title">Trial 1/5</div>
+    <div id="trialTip" class="trial-tip"></div>
+    <ol id="trialSteps" class="trial-steps"></ol>
+    <div id="trialStatus" class="trial-status"></div>
+    <div class="trial-keys"><b>[</b> / <b>]</b> switch trial</div>
+  </div>
+
+  <div id="combatHud" class="fixed inset-0 z-10 pointer-events-none hidden flex-col justify-between p-3 md:p-5">
+    
+    <!-- TOP: HEALTH BARS + SCOREBOARD -->
+    <div class="hud-top-row w-full mx-auto flex items-start gap-3">
+
+      <!-- PLAYER 1 HUD -->
+      <div class="hud-side flex flex-col">
+        <div class="flex justify-between items-baseline mb-1 px-1">
+          <div class="flex items-center gap-2">
+            <span id="hudP1Name" class="font-cinzel font-black text-base md:text-xl text-cyan-300 drop-shadow">LONG CHEN</span>
+            <span id="hudP1Class" class="text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-cyan-950/90 text-cyan-300 border border-cyan-500/30">Kensei</span>
+            <span id="hudP1Title" class="hud-title hidden"></span>
+          </div>
+          
+        </div>
+
+        <!-- HP Bar Outer -->
+        <div class="h-6 bg-[#090612]/90 border-2 border-cyan-400/60 rounded p-0.5 hp-skewLeft shadow-lg relative overflow-hidden">
+          <div id="hudP1DamageBar" class="absolute inset-y-0.5 left-0.5 bg-amber-400 transition-all duration-300" style="width: 100%;"></div>
+          <div id="hudP1HpBar" class="relative h-full bg-gradient-to-r from-cyan-600 via-teal-400 to-emerald-400 transition-all duration-75" style="width: 100%;"></div>
+          <div id="hudP1ShieldBar" class="absolute inset-y-0.5 left-0.5 bg-gradient-to-r from-amber-300/85 via-yellow-200/90 to-white/90 border-r-2 border-white transition-all duration-75 pointer-events-none" style="width: 0%;"></div>
+          <span id="hudP1HpText" class="absolute right-2 top-0.5 text-xs font-black text-white drop-shadow">1000 / 1000</span>
+        </div>
+
+        <div id="hudP1Mate" class="hidden flex-col mt-2 w-full max-w-[60%] ">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+            <span id="hudP1MateName" class="truncate text-slate-200">ALLY</span>
+            <span id="hudP1MateHp" class="text-slate-400">1000</span>
+          </div>
+          <div class="h-2 bg-[#090612]/90 border border-slate-600 rounded overflow-hidden">
+            <div id="hudP1MateBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400" style="width:100%"></div>
+          </div>
+        </div>
+        <div id="hudP1ComboBox" class="mt-3 opacity-0 transition-opacity duration-150">
+          <div class="inline-block donghua-panel px-3 py-1 rounded-lg border-l-4 border-cyan-400">
+            <span id="hudP1ComboNum" class="font-teko text-4xl font-bold text-cyan-300 leading-none">4</span>
+            <span class="text-xs font-bold uppercase tracking-widest text-white ml-1">HIT CHAIN!</span>
+            <span class="combo-dmg"><b id="hudP1ComboDmg">0</b> DMG</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER SCOREBOARD -->
+      <div class="flex flex-col items-center flex-none">
+        <div class="hud-score">
+          <div class="hud-score-side left">
+            <div class="hud-pips" id="hudP1Rounds"></div>
+            <div class="hud-score-name cyan" id="hudTopP1">YOU</div>
+          </div>
+          <div class="hud-score-mid">
+            <div class="hud-arena"><span id="hudArenaIcon">🌙</span> <span id="hudArenaText">CELESTIAL SHRINE</span></div>
+            <div class="hud-clock">
+              <span id="hudRoundText" class="hud-round">ROUND 1</span>
+              <span id="hudTimer" class="hud-timer">99</span>
+            </div>
+            <div class="hud-mode" id="hudModeText">1v1 · ADEPT · FIRST TO 2</div>
+          </div>
+          <div class="hud-score-side right">
+            <div class="hud-score-name rose" id="hudTopP2">RIVAL</div>
+            <div class="hud-pips" id="hudP2Rounds"></div>
+          </div>
+        </div>
+        <button onclick="quitMatch()" class="hud-quit">✕ Quit Match</button>
+      </div>
+
+      <!-- PLAYER 2 HUD -->
+      <div class="hud-side flex flex-col items-end">
+        <div class="w-full flex justify-between items-baseline mb-1 px-1">
+          <div></div>
+          <div class="flex items-center gap-2">
+            <span id="hudP2Class" class="text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-rose-950/90 text-rose-300 border border-rose-500/30">Miko</span>
+            <span id="hudP2Name" class="font-cinzel font-black text-base md:text-xl text-rose-300 drop-shadow">YUE CHAN</span>
+          </div>
+        </div>
+
+        <!-- HP Bar Outer -->
+        <div class="w-full h-6 bg-[#090612]/90 border-2 border-rose-500/60 rounded p-0.5 hp-skewRight shadow-lg relative overflow-hidden">
+          <div id="hudP2DamageBar" class="absolute inset-y-0.5 right-0.5 bg-amber-400 transition-all duration-300" style="width: 100%;"></div>
+          <div id="hudP2HpBar" class="relative h-full ml-auto bg-gradient-to-l from-rose-600 via-pink-500 to-amber-400 transition-all duration-75" style="width: 100%;"></div>
+          <div id="hudP2ShieldBar" class="absolute inset-y-0.5 right-0.5 bg-gradient-to-l from-amber-300/85 via-yellow-200/90 to-white/90 border-l-2 border-white transition-all duration-75 pointer-events-none" style="width: 0%;"></div>
+          <span id="hudP2HpText" class="absolute left-2 top-0.5 text-xs font-black text-white drop-shadow">1000 / 1000</span>
+        </div>
+
+        <div id="hudP2Mate" class="hidden flex-col mt-2 w-full max-w-[60%] ml-auto text-right">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+            <span id="hudP2MateName" class="truncate text-slate-200">ALLY</span>
+            <span id="hudP2MateHp" class="text-slate-400">1000</span>
+          </div>
+          <div class="h-2 bg-[#090612]/90 border border-slate-600 rounded overflow-hidden">
+            <div id="hudP2MateBar" class="h-full bg-gradient-to-l from-rose-600 to-pink-500 ml-auto" style="width:100%"></div>
+          </div>
+        </div>
+        <div id="hudP2ComboBox" class="mt-3 opacity-0 transition-opacity duration-150">
+          <div class="inline-block donghua-panel px-3 py-1 rounded-lg border-r-4 border-rose-500 text-right">
+            <span id="hudP2ComboNum" class="font-teko text-4xl font-bold text-rose-400 leading-none">4</span>
+            <span class="text-xs font-bold uppercase tracking-widest text-white ml-1">HIT CHAIN!</span>
+            <span class="combo-dmg"><b id="hudP2ComboDmg">0</b> DMG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER BANNER ANNOUNCER (ROUND START / K.O. / JUST DUNK!) -->
+    <div id="centerBanner" class="self-center text-center pointer-events-none transition-all duration-200 opacity-0 scale-90">
+      <div id="centerBannerSub" class="text-xs md:text-sm font-bold uppercase tracking-[0.35em] text-amber-300 drop-shadow mb-1">HEAVENLY SHRINE DUEL</div>
+      <div id="centerBannerMain" class="font-cinzel font-black text-4xl md:text-6xl text-white tracking-wider drop-shadow-[0_5px_25px_rgba(245,197,66,0.85)]">
+        ROUND 1 — FIGHT!
+      </div>
+    </div>
+
+    <!-- BOTTOM: ULT METER + COOLDOWNS -->
+    <div class="hud-cd-row">
+      <div class="hud-cd left">
+        <span id="hudP1PerkTag" class="hud-perk">Vanguard Soul</span>
+        <div id="hudP1SpiritWrap" class="ult-meter hud-ult" title="Ultimate meter: fills over time and when you land / take hits">
+          <div id="hudP1SpiritBar" class="fill" style="width: 0%;"></div>
+        </div>
+        <div class="hud-chips">
+          <span id="hudP1SpecialTag" class="hud-chip sky">SKILL [Q]: READY</span>
+          <span id="hudP1BreakTag" class="hud-chip teal">BREAK [X]: READY</span>
+          <span id="hudP1UltTag" class="hud-chip off">ULT [R]: 0%</span>
+        </div>
+      </div>
+      <div class="hud-cd right">
+        <div class="hud-chips">
+          <span id="hudP2UltTag" class="hud-chip off">ULT: 0%</span>
+          <span id="hudP2BreakTag" class="hud-chip teal">BREAK: READY</span>
+          <span id="hudP2SpecialTag" class="hud-chip sky">SKILL: READY</span>
+        </div>
+        <div id="hudP2SpiritWrap" class="ult-meter hud-ult">
+          <div id="hudP2SpiritBar" class="fill" style="width: 0%;"></div>
+        </div>
+        <span id="hudP2PerkTag" class="hud-perk">Asura Fury</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH VICTORY MODAL -->
+  <div id="victoryModal" class="fixed inset-0 z-30 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="donghua-panel max-w-2xl w-full rounded-2xl p-6 text-center border-2 border-amber-400/60 shadow-2xl max-h-[94vh] overflow-y-auto">
+      <div class="text-xs uppercase tracking-[0.3em] text-amber-300 font-bold mb-1">Celestial Verdict</div>
+      <h2 id="victoryTitle" class="font-cinzel text-3xl font-black text-white mb-2">LONG CHEN WINS!</h2>
+      <p id="victorySub" class="text-sm text-slate-300 mb-4">Supreme Sovereign of the Floating Octagonal Shrine</p>
+      <div id="victoryCoins" class="victory-coins"></div>
+      <div id="matchStats" class="match-stats"></div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="rematch()" class="donghua-btn px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-sm uppercase tracking-wider">
+          ⚔️ Rematch
+        </button>
+        <button id="victorySecondaryBtn" onclick="victorySecondary()" class="donghua-btn px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-sm uppercase tracking-wider">
+          ⚙ Match Setup
+        </button>
+        <button onclick="quitToTitle()" class="donghua-btn px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 font-bold text-sm uppercase tracking-wider">
+          ⌂ Main Menu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/00v-version.js"></script>
+  <script src="js/00-i18n.js"></script>
+  <script src="js/01-audio.js"></script>
+  <script src="js/02-iso-projection.js"></script>
+  <script src="js/03-forge-data.js"></script>
+  <script src="js/04-arena-data.js"></script>
+  <script src="js/05-fighter.js"></script>
+  <script src="js/05b-teams.js"></script>
+  <script src="js/06-game-state-vfx.js"></script>
+  <script src="js/07-input.js"></script>
+  <script src="js/08-combat-kit.js"></script>
+  <script src="js/08b-gunner.js"></script>
+  <script src="js/08c-ultimates.js"></script>
+  <script src="js/08d-throws.js"></script>
+  <script src="js/08e-reaper.js"></script>
+  <script src="js/08f-fan.js"></script>
+  <script src="js/08g-cleric-prayer.js"></script>
+  <script src="js/09-hit-detection.js"></script>
+  <script src="js/10-ai-bot.js"></script>
+  <script src="js/11-physics-loop.js"></script>
+  <script src="js/12-rig-kinematics.js"></script>
+  <script src="js/12a-coat-tails.js"></script>
+  <script src="js/12b-legs.js"></script>
+  <script src="js/12c-torso-outfits.js"></script>
+  <script src="js/12d-arms-weapons.js"></script>
+  <script src="js/12e-head-face.js"></script>
+  <script src="js/12f-hair.js"></script>
+  <script src="js/12g-slash-fx-shrine-arena.js"></script>
+  <script src="js/12h-forest-arena.js"></script>
+  <script src="js/12i-forest-obstacles.js"></script>
+  <script src="js/12j-beach-arena.js"></script>
+  <script src="js/12k-day-night.js"></script>
+  <script src="js/12l-shrine-detail.js"></script>
+  <script src="js/12m-grove-detail.js"></script>
+  <script src="js/12n-art-upgrade.js"></script>
+  <script src="js/12o-extra-outfits.js"></script>
+  <script src="js/12p-outfit-upgrades.js"></script>
+  <script src="js/12q-weapon-skins.js"></script>
+  <script src="js/12r-face-v2.js"></script>
+  <script src="js/12s-face-alt.js"></script>
+  <script src="js/12t-city-arena.js"></script>
+  <script src="js/12u-shrine-landmarks.js"></script>
+  <script src="js/12v-prop-volumes.js"></script>
+  <script src="js/12w-shapes-land-art.js"></script>
+  <script src="js/12x-gacha-outfits.js"></script>
+  <script src="js/12y-wasteland-arena.js"></script>
+  <script src="js/13-forge-ui-lifecycle.js"></script>
+  <script src="js/13b-menus.js"></script>
+  <script src="js/13c-combo-trials.js"></script>
+  <script src="js/13d-shapes-land.js"></script>
+  <script src="js/13e-title.js"></script>
+  <script src="js/13g-profile.js"></script>
+  <script src="js/13h-shop.js"></script>
+  <script src="js/13i-gacha-items.js"></script>
+  <script src="js/13j-gacha-wheel.js"></script>
+  <script src="js/13k-online-setup.js"></script>
+  <script src="js/14-main-loop.js"></script>
+  <script src="js/13f-device-gate.js"></script>
+</body>
+</html>
