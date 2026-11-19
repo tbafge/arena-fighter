@@ -488,8 +488,10 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 
 ## Online step 0: GitHub repo + version number
 - Git repo initialised (branch main). .gitignore excludes tools/out/, node_modules/, dist/ (rebuild with build.py), .env / keys.
-- Remote: GitHub tbafge/arena-fighter (private). Pushing needs the owner's GitHub account linked to Claude
-  (claude.ai/connect-github + Claude GitHub App on the repo); then add_repo and `git push -u origin main`.
+- Remote: GitHub https://github.com/tbafge/arena-fighter (private), branch main, pushed. GitHub account + Claude
+  GitHub App are connected. New cloud session: attach the repo (add_repo tbafge/arena-fighter) and clone it.
+- Workflow addition: after each finished change, commit + push to GitHub (the container is temporary; GitHub is
+  the real copy of the source).
 - js/00v-version.js: GAME_VERSION = '0.82' (loaded first). Shown bottom-right of the title screen (#gameVersion,
   .title-version, also on the splash). BUMP IT ON EVERY LIVE PUSH; the lobby will refuse different versions.
   "v0.82" has no 2-letter word, so i18n leaves it alone (coverage still 0 misses).
