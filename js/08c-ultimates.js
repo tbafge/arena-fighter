@@ -153,7 +153,7 @@
         return;
       }
       if (f.spirit < ULT_COST) {
-        if (f.slot === 0) spawnCallout(f.x, f.y, f.z + 25, `⏳ ULTIMATE: ${Math.floor(f.spirit)}%`, '#94a3b8', 0.9);
+        if (f.slot === localSlot) spawnCallout(f.x, f.y, f.z + 25, `⏳ ULTIMATE: ${Math.floor(f.spirit)}%`, '#94a3b8', 0.9);
         return;
       }
       f.spirit = 0;
@@ -704,7 +704,7 @@
         if (f.stateTimer >= f.stateDuration || (f.whipHookedOpp && !opp.pulledByWhip && f.stateTimer > 12)) {
           if (f.whipHookedOpp && opp.state !== 'KO') {
             ultSetState(f, 'ULT_WHIP_HOOK', 70);
-            if (f.slot === 0) spawnCallout(f.x, f.y, f.z + 40, '▶ PRESS LMB!', '#f5c542', 1.1);
+            if (f.slot === localSlot) spawnCallout(f.x, f.y, f.z + 40, '▶ PRESS LMB!', '#f5c542', 1.1);
           } else {
             f.whipHookedOpp = false;
             ultEnd(f);

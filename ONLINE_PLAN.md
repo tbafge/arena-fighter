@@ -46,6 +46,32 @@ PROJECT_NOTES.md (latest state + workflow).
   Optionally a setting.
 - Hit-stop / global freezes (ult cut-ins, KO) are part of the simulation, so they roll back like everything else.
 
+### Step 2 progress (parts 1-2 built, no server yet)
+- Part 1 — snapshots: js/14y-sim-snapshot.js. simSave() / simLoad(snap): fighters (fields copied, identity kept),
+  SIM_GLOBALS (round flow, stats, PvE, RNG, frame, fighters list...), SIM_ARRAYS restored in place (projectiles,
+  ground AoEs, healing fields, ult waves, fan trails + the visual particles / shockwaves / callouts so effects don't
+  double up). ~0.05-0.1 ms each. simInputHook (inputs come from netplay / a replay instead of the keyboard),
+  simReplaying (sounds muted while re-simulating). simOnce(key, fn) = real-world side effects once per match
+  (Battle coin payout, Shapes Land payout + save). Test: tools/rollback-test.js (random 1-8 frame rollbacks every
+  ~3 frames over full matches must reproduce the straight run exactly; it catches a missing state field).
+- Part 2 — rollback session: js/15-netplay.js. netStart({ localSlot, humans, delay, send, onDesync }) right after
+  the match starts (frame 0, same JS task), netReceive(msg) for incoming messages, the main loop calls netTick()
+  instead of updateGamePhysics(). Input packets carry every unacknowledged local frame (<= 24) => packet loss and
+  reordering are harmless. Missing remote inputs are predicted (same move / aim / held, no presses); a different
+  real input => load the snapshot before that frame and re-simulate. Max prediction 8 frames (then stall), GGPO-style
+  time sync (the side that runs ahead gives up a few ticks), checksum of the confirmed state every 30 frames
+  ('ck' messages) => onDesync. netAutoDelay(rtt): 1 frame nearby .. 4 for ~250 ms.
+  Messages are JSON objects today ({t:'in', s, f0, in:[[move,ax,ay,held,press],...], ack, fr, adv, ts, echo} and
+  {t:'ck', frame, sum}); binary packing can come with the server.
+  Test: tools/netplay-test.js — two pages, real 60 Hz main loop, relay with latency / jitter / loss.
+- Remote humans: simHuman[slot] / isHuman(f) for every gameplay "is this the player?" check (bots only run AI on
+  non-human slots); "only your callouts" use localSlot.
+- Still to do for online 1v1 (parts 3-4): server (rooms + relay), lobby wiring of the Multiplayer screen (room
+  codes, version check, ping + auto delay, both sides start the match with the same seed / configs / arena), and
+  the "you = slot 0" display assumptions: left HUD name, victory text + coin payout (use localSlot's team),
+  gachaSanitize strips gacha cosmetics from every slot but 0 (remote humans must keep theirs). Desyncs are only
+  detected so far (resync by sending a snapshot could follow if they ever show up with real players).
+
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
 - Basic float math (+ − × ÷, sqrt) is IEEE-exact across browsers, so NO full fixed-point rewrite.

@@ -108,7 +108,7 @@
       const t0 = performance.now();
       let steps = 0;
       while (_simBacklog >= SIM_STEP_MS && steps < MAX_STEPS_PER_FRAME) {
-        updateGamePhysics();
+        if (netSession) netTick(); else updateGamePhysics(); // online: the rollback session drives the sim (15)
         _simBacklog -= SIM_STEP_MS;
         steps++;
       }

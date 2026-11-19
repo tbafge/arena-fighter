@@ -22,7 +22,7 @@
       f.clericChannelOn = true;
       f.clericChannel = 0;
       // bots decide up front how long they'll pray (the player holds the key)
-      if (f.slot !== 0) {
+      if (!isHuman(f)) {
         const base = aiDifficulty === 'NOVICE' ? 90 : (aiDifficulty === 'ADEPT' ? 150 : 200);
         f.clericHoldTarget = base + Math.floor(simRand() * 240);
       }

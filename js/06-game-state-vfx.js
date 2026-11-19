@@ -129,7 +129,7 @@
     // In 1v1 that is everything; in 2v2 the ally-vs-rival exchanges stay silent.
     function calloutIsMine(x, y) {
       if (typeof is2v2 === 'undefined' || !is2v2 || !fighters || !fighters[0]) return true;
-      const me = fighters[0];
+      const me = fighters[localSlot] || fighters[0];
       let subject = null, best = 90;
       for (const f of fighters) { const d = Math.hypot(f.x - x, f.y - y); if (d < best) { best = d; subject = f; } }
       if (subject === me) return true;

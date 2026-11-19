@@ -234,15 +234,19 @@
       pveRun.done = true;
       gameState = 'MATCH_OVER';
       const st = PVE_STAGES[pveStage];
-      const firstClear = clear && !pveCleared[pveStage];
-      const bonus = clear ? st.bonus : 0;
-      const first = firstClear ? st.first : 0;
-      const total = pveRun.coins + bonus + first;
-      const before = pveCoins;
-      pveCoins += total;
-      if (clear) pveCleared[pveStage] = true;
-      pveSave();
-      pveRun.result = { clear, bonus, first, total, before, after: pveCoins, firstClear };
+      const coins = pveRun.coins;
+      // paid once per run, even if rollback replays this frame (simOnce caches the result)
+      pveRun.result = Object.assign({}, simOnce('pveFinish', () => {
+        const firstClear = clear && !pveCleared[pveStage];
+        const bonus = clear ? st.bonus : 0;
+        const first = firstClear ? st.first : 0;
+        const total = coins + bonus + first;
+        const before = pveCoins;
+        pveCoins += total;
+        if (clear) pveCleared[pveStage] = true;
+        pveSave();
+        return { clear, bonus, first, total, before, after: pveCoins, firstClear };
+      }));
       updateCoinBadges();
       showCenterBanner(st.name.toUpperCase(), clear ? 'STAGE CLEAR!' : 'SQUASHED!', 2000);
       sfx.play(clear ? 'justDunk' : 'gong');

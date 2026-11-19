@@ -498,7 +498,7 @@
         let rawTx = isHuman(f) ? simInputs[f.slot].ax : opp.x;
         let rawTy = isHuman(f) ? simInputs[f.slot].ay : opp.y;
         // AI Bot occasionally aims Basic 1-2 at its own feet when hurt to self-heal 2% HP
-        if (f.slot !== 0 && step <= 2 && f.hp < f.maxHp * 0.65 && simRand() < 0.35) {
+        if (!isHuman(f) && step <= 2 && f.hp < f.maxHp * 0.65 && simRand() < 0.35) {
           rawTx = f.x;
           rawTy = f.y;
         }

@@ -19,7 +19,11 @@
     }
     const fxRand = Math.random.bind(Math);
     let nextMatchSeed = null; // set by the online lobby / tests before a match starts; otherwise a fresh random seed
-    function seedMatch() { simSeed(nextMatchSeed !== null ? nextMatchSeed : newMatchSeed()); nextMatchSeed = null; }
+    function seedMatch() { simSeed(nextMatchSeed !== null ? nextMatchSeed : newMatchSeed()); nextMatchSeed = null; _simOnce.clear(); }
+    // Real-world side effects inside the sim (coin payouts, saves) must happen once per match even though rollback
+    // can simulate the same frame several times: simOnce runs fn the first time and returns its cached result after.
+    const _simOnce = new Map();
+    function simOnce(key, fn) { if (!_simOnce.has(key)) _simOnce.set(key, fn()); return _simOnce.get(key); }
     function newMatchSeed() { return (Math.random() * 4294967296) >>> 0; }
 
     // ---------- checksum ----------

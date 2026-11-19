@@ -57,8 +57,9 @@
       }
 
       simFrame++;
-      // Inputs for this frame: the local keyboard/mouse fill your record, then every human's presses fire
-      simGatherLocalInput();
+      // Inputs for this frame: the local keyboard/mouse fill your record (or netplay / a replay supplies every
+      // record for frame simFrame), then every human's presses fire
+      if (simInputHook) simInputHook(simFrame); else simGatherLocalInput();
       simDispatchPresses();
       // Between rounds: the next round starts after an exact number of frames
       if (gameState === 'ROUND_OVER' && roundOverFrames > 0 && --roundOverFrames === 0) {

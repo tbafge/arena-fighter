@@ -593,7 +593,7 @@
         gameState = 'MATCH_OVER';
         // Battle pays coins too: 30 for a win, 15 for a loss (Shapes Land wallet, 13d)
         const matchCoins = winnerSlot === 0 ? 30 : 15;
-        if (gameMode === 'AI' && typeof pveCoins === 'number') { pveCoins += matchCoins; pveSave(); updateCoinBadges(); }
+        if (gameMode === 'AI' && typeof pveCoins === 'number') simOnce('matchPay', () => { pveCoins += matchCoins; pveSave(); updateCoinBadges(); });
         showCenterBanner('CELESTIAL VERDICT', `${winner.name} TRIUMPH${is2v2 ? '' : 'S'}!`, 2600);
         setTimeout(() => {
           if (uiScreen !== 'MATCH' || gameState !== 'MATCH_OVER') return; // player already left the match
