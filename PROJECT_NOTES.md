@@ -514,3 +514,11 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Test: `node tools/twin-sim-test.js [frames] [scenarios]` (quick: 1500 9; full matches:
   `RENDER_EVERY=6 node tools/twin-sim-test.js 21600 15`). Must print PASS. Debug a divergence with
   `SCEN=k DUMP_AT=frame DUMP_PART=projectiles node tools/twin-sim-test.js ...` (prints both pages' state).
+
+## Online step 2, parts 1-2: snapshots + rollback netcode (no server yet) — details in ONLINE_PLAN.md "Step 2 progress"
+- js/14y-sim-snapshot.js (simSave / simLoad / simInputHook / simReplaying), js/15-netplay.js (netStart / netReceive /
+  netTick / netStop / netAutoDelay). Main loop: `if (netSession) netTick(); else updateGamePhysics();` — Battle vs AI,
+  Shapes Land, Training and bot-filled rooms never start a session, so they run locally with no delay or rollback.
+- RULE: new sim state must be in SIM_GLOBALS / SIM_ARRAYS (14y) or on a Fighter, AND in SIM_STATE (00s) for the checksum;
+  real-world side effects (coins, saves) inside the sim go through simOnce(key, fn).
+- Tests: node tools/rollback-test.js [frames] [scenarios] (must PASS), node tools/netplay-test.js [secs] [lan,near,mid,far,awful].

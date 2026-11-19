@@ -64,6 +64,9 @@ PROJECT_NOTES.md (latest state + workflow).
   Messages are JSON objects today ({t:'in', s, f0, in:[[move,ax,ay,held,press],...], ack, fr, adv, ts, echo} and
   {t:'ck', frame, sum}); binary packing can come with the server.
   Test: tools/netplay-test.js — two pages, real 60 Hz main loop, relay with latency / jitter / loss.
+  Result (150 s runs, scripted players that change aim every frame = worst case for prediction): all 5 profiles
+  (lan 5 ms, near 25 ms, mid 60 ms + 2% loss, far 95±30 ms + 5% loss, awful 140±60 ms + 12% loss) stayed in sync,
+  0 desyncs, 60 frames/s, both sides ended with the same score; max correction 8 frames, stalls only on 'awful'.
 - Remote humans: simHuman[slot] / isHuman(f) for every gameplay "is this the player?" check (bots only run AI on
   non-human slots); "only your callouts" use localSlot.
 - Still to do for online 1v1 (parts 3-4): server (rooms + relay), lobby wiring of the Multiplayer screen (room
