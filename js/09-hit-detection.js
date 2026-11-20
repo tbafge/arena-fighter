@@ -685,7 +685,7 @@
       const dealer = comboAttackerOf(victim);
       statsDamage(victim, dealer, amount);
       if (dealer && dealer !== victim && amount > 0 && dealer.comboCounter > 0) dealer.comboDamage = (dealer.comboDamage || 0) + amount;
-      // Absorb incoming damage with Titan Berserker's 50% HP Shield first!
+      // Absorb incoming damage with Titan Berserker's shield first!
       if (victim.shieldHp > 0) {
         const absorbed = Math.min(victim.shieldHp, remaining);
         victim.shieldHp -= absorbed;

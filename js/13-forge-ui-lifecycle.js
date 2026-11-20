@@ -43,7 +43,7 @@
     const CLASS_Q = {
       KENSEI: ['Flash Step', 'Dash through with a slash, then Chase', 5],
       ONMYO: ['Stun Orb', 'Homing orb that stuns 1.25s', 12],
-      TITAN: ['Iron Will', '50% HP shield for 8s', 16],
+      TITAN: ['Iron Will', '40% HP shield for 8s', 16],
       MIKO: ['Lift Slam', 'Point-blank slam that lifts into a Chase', 10],
       MAGE: ['Blink', 'Teleport to your cursor', 6],
       CLERIC: ['Prayer Circle', 'Hold: heal you + allies nearby 1.5% / 0.5s (CD 4-12s by hold time)', 4],
