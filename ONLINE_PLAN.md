@@ -202,5 +202,6 @@ PROJECT_NOTES.md (latest state + workflow).
    frame counter instead of wall clock, checksums, twin-sim test). Replays are now possible.
 2. BUILT (v0.84): online 1v1 + 2v2 — rollback, rooms, auto input delay, ping display, version check (EN + ES), peer-to-peer.
 3. BUILT with step 2 (4-player mesh, no relay). Left: real-world test with friends, Cloudflare TURN for players behind strict NATs.
-4. Accounts + server economy (coins, shop, gacha, fighters) with a one-time import of local saves.
+4. Accounts + server economy (coins, shop, gacha, fighters) — owner will decide later. NO import needed: nobody played the
+   claude.ai version, everyone starts fresh on the Cloudflare site (its local save is the only one that matters).
 Test each step with real friends (including the farthest pair, e.g. Mexico–Argentina) before moving on.

@@ -534,3 +534,6 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 
 - LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
+
+- The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
+  import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
