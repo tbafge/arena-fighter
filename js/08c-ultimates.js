@@ -18,7 +18,7 @@
     const ULT_INFO = {
       KENSEI:  { name: 'Phantom Crossing',  icon: '⚔️', color: '#38bdf8', desc: 'Immune dash; on hit: stun, dash back through them, launch + Chase' },
       ONMYO:   { name: 'Spirit Vortex',     icon: '🌀', color: '#c084fc', desc: 'Spin out a wave that stuns 3s; recast once within 3s' },
-      TITAN:   { name: "Titan's Rebirth",   icon: '🛡️', color: '#f5c542', desc: 'Heal 35% HP, then +25% over 10s; 80% HP shield for 4s' },
+      TITAN:   { name: "Titan's Rebirth",   icon: '🛡️', color: '#f5c542', desc: 'Heal 35% HP, then +25% over 10s; 64% HP shield for 4s' },
       MIKO:    { name: 'Triple Quake',      icon: '🔨', color: '#fb7185', desc: '3 slams, unstaggerable; the last one lifts + Chase' },
       MAGE:    { name: 'Astral Ascension',  icon: '✨', color: '#38bdf8', desc: 'Knocks nearby enemies away, then 8s: +40% speed, +20% damage, auto-aimed LMB with double range; LMB 2 staggers too' },
       GUNNER:  { name: 'Cataclysm Round',   icon: '💥', color: '#fb923c', desc: 'Huge explosive shot: heavy damage + big knockback' },
@@ -339,7 +339,7 @@
     }
 
     // ---------------------------------------------------------------------------
-    // 3. TITAN: Titan's Rebirth (heal 35% + 80% shield for 4s + regen)
+    // 3. TITAN: Titan's Rebirth (heal 35% + 64% shield for 4s + regen)
     // ---------------------------------------------------------------------------
     const TITAN_REGEN_FRAMES = 600;   // 10 s
     // Titan's Rebirth regeneration: +2.5% max HP every second for 10 s (runs after the ultimate itself)
@@ -363,7 +363,7 @@
         healFighter(f, f.maxHp * 0.35, '35% REBIRTH');
         f.titanRegen = TITAN_REGEN_FRAMES;   // then another 25% over 10 s (2.5% per second)
         f.titanRegenTick = 0;
-        f.maxShieldHp = Math.round(f.maxHp * 0.8);
+        f.maxShieldHp = Math.round(f.maxHp * 0.64);
         f.shieldHp = f.maxShieldHp;
         f.shieldTimer = 240;                  // 4 s
         camera.shake = Math.max(camera.shake, 14);
@@ -1193,8 +1193,8 @@
           ctx.fill();
         }
       }
-      if (f.state === 'ULT_TITAN' || (f.shieldHp > 0 && f.maxShieldHp > f.maxHp * 0.6 && f.shieldTimer > 0)) {
-        // golden rebirth dome while the 80% Rebirth shield holds
+      if (f.state === 'ULT_TITAN' || (f.shieldHp > 0 && f.maxShieldHp > f.maxHp * 0.5 && f.shieldTimer > 0)) {
+        // golden rebirth dome while the 64% Rebirth shield holds
         const hold = f.state === 'ULT_TITAN' ? Math.min(1, f.stateTimer / 6) : Math.min(1, f.shieldTimer / 30);
         ctx.globalAlpha = 0.35 * hold;
         ctx.strokeStyle = '#f5c542';

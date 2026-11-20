@@ -560,7 +560,7 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Kensei ult (R) dashes at nearestEnemy(f) (05b) when within dash reach, else mouse / bot aim; Onmyo Stun Orb (Q) locks f.orbTarget = nearest enemy at cast.
 - No healing while shielded: canBeHealed(f) (shieldHp > 0 blocks healFighter + Cleric fields; Titan's own Rebirth regen is the one exception).
 - Abyssal Dragon Sovereign: horned crown removed.
-- v0.94: Titan shields -20%: Q 40% HP (8s), Rebirth ult 80% HP (4s); the gold dome check is maxShieldHp > 60% maxHp.
+- v0.94: Titan shields cut twice by 20%: Q 32% HP (8s), Rebirth ult 64% HP (4s); the gold dome check is maxShieldHp > 50% maxHp.
 
 ## Shapes Land Endless (game v0.92)
 - Unlocks after all 5 stages. One wave per round (pveEndlessWave(r)), prompt after each round: next round / cash out.

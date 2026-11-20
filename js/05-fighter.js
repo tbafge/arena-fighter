@@ -102,9 +102,9 @@
         this.wakeUpIframes = false; // set by an Air Finisher: i-frames when getting back up
         this.comboBreakCooldown = 0; // 12 seconds (720 frames at 60fps)
         this.specialCooldown = 0;    // Class Q Special Ability cooldown
-        this.shieldHp = 0;           // Titan Berserker 40% HP Shield
+        this.shieldHp = 0;           // Titan Berserker 32% HP Shield
         this.shieldTimer = 0;        // 8 seconds (480 frames) shield duration
-        this.maxShieldHp = Math.round(this.maxHp * 0.40);
+        this.maxShieldHp = Math.round(this.maxHp * 0.32);
         this.isStunned = false;      // True when stunned by Onmyo Mystic's Ranged Stun Orb
         this.stunTimer = 0;          // Uncleansable stun timer (75 frames = 1.25s)
         this.dummyResetTimer = 0;    // Timer to return Training Dummy to spawn position
