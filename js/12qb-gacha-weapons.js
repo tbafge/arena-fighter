@@ -200,16 +200,19 @@
       },
       // ---- Abyss Harvester: black haft with soul-green runes, a twin crescent blade, ghost-fire at the joint
       REAPER(ctx, t, ink, slash, aura) {
-        ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.scale(1, -1);
+        ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         _gwGrip(ctx, -20, 58, 2.2, '#0f0f14', '#14532d', ink);
         ctx.fillStyle = '#4ade80'; for (let x = -14; x < 52; x += 10) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 0.1 + x); ctx.fillRect(x, -0.6, 3, 1.2); } ctx.globalAlpha = 1;
-        const outer = _crescentPath(48, 18, 22, 53, 25, 19), inner = _crescentPath(50, 14, 14, 54, 19, 12);
+        // same placement as the other scythe styles: the blade hangs off the head and curls back toward the wielder
+        const outer = _crescentPath(44, 19, 22, 35, 13, 19.5), inner = _crescentPath(45, 21, 15, 37, 16, 13.5);
+        ctx.save();
         _gwGlow(ctx, aura, t, slash, () => {
           const bg = ctx.createLinearGradient(40, -6, 60, 40); bg.addColorStop(0, '#d1fae5'); bg.addColorStop(0.4, '#1f2937'); bg.addColorStop(1, '#030712');
           ctx.fillStyle = bg; ctx.fill(outer);
         });
         ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.stroke(outer);
         ctx.fillStyle = 'rgba(74,222,128,0.85)'; ctx.fill(inner); ctx.strokeStyle = ink; ctx.lineWidth = 0.6; ctx.stroke(inner);
+        ctx.restore();
         ctx.fillStyle = _metalGrad(ctx, 0, -4, 0, 4, '#9ca3af'); ctx.beginPath(); ctx.roundRect(52, -3.8, 8, 7.6, 2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
         for (let k = 0; k < 3; k++) { // ghost-fire
           const y = -5 - k * 3 - ((t * 0.3 + k * 4) % 6), a = 1 - ((t * 0.3 + k * 4) % 6) / 6;
@@ -313,7 +316,7 @@
         : (ctx, trim, glow, t, ink, slash) => {
           const [, aura, len] = GACHA_WEAPONS[cls];
           draw(ctx, t, ink, slash, aura);
-          if (len) { ctx.save(); if (cls === 'REAPER') ctx.scale(1, -1); _gwSparkles(ctx, t, len, aura); ctx.restore(); }
+          if (len) { ctx.save(); _gwSparkles(ctx, t, len, aura); ctx.restore(); }
         };
     }
     (function () {
