@@ -1,6 +1,6 @@
     // ============================================================================
     // 16B. NEW VERSION CHECK (hosted site only): build.py writes dist/site/version.json with GAME_VERSION. The game
-    //   fetches it at load, every 60 s, and whenever the tab comes back into focus. If the deployed version differs
+    //   fetches it as soon as the page opens, every 60 s, and whenever the tab comes back into focus. If the deployed version differs
     //   from the one running here, a full-screen "New version available · Reload" screen appears (same look as the
     //   "Window too small" one). It waits until you are out of a fight (never pops up mid-match).
     // ============================================================================
@@ -27,7 +27,7 @@
       el.classList.add('on');
     }
     (function () {
-      window.addEventListener('load', () => setTimeout(checkGameVersion, 1500));
+      checkGameVersion(); // right away on opening the page (the fetch runs while the rest loads)
       setInterval(checkGameVersion, 60000);
       setInterval(showVersionScreenIfIdle, 2000); // found mid-match: show it once the match is over
       document.addEventListener('visibilitychange', () => { if (!document.hidden) checkGameVersion(); });

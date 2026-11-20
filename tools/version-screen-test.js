@@ -11,7 +11,7 @@ const VJ = path.join(__dirname, '../dist/site/version.json');
   await require('./withtw')(p);
   const out = {};
   try {
-    await p.goto(BASE + '/?desktop'); await p.waitForTimeout(2500);
+    await p.goto(BASE + '/?desktop'); await p.waitForTimeout(1500);
     out.sameVersion = await p.evaluate(() => !document.getElementById('versionScreen').classList.contains('on'));
     // a newer version gets deployed while you are in a fight
     fs.writeFileSync(VJ, '{"version": "9.99"}\n');
