@@ -303,9 +303,9 @@
         spawnCallout(f.x, f.y, f.z + 35, '🔮 CHARGING STUN ORB (0.5s)...', '#c084fc', 1.15);
 
       } else if (cls === 'TITAN') {
-        // 3. TITAN BERSERKER: 32% HP Shield for 8 Seconds (16s CD)
+        // 3. TITAN BERSERKER: 30% HP Shield for 8 Seconds (16s CD)
         f.specialCooldown = 960;
-        f.maxShieldHp = Math.round(f.maxHp * 0.32);
+        f.maxShieldHp = Math.round(f.maxHp * 0.30);
         f.shieldHp = f.maxShieldHp;
         f.shieldTimer = 480; // 8.0 seconds at 60fps
         f.state = 'GUARD';
