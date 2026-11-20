@@ -18,7 +18,7 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
 - Hit-stop: only the fighters in a hit freeze (`fighter.hitStop`, `hitStopOn(frames, [a, b], keepLonger)`); `hitStopFrames` is the GLOBAL freeze, used only for the Ultimate flash and KO. When all fighters are frozen (always in 1v1) the frame behaves exactly like the old global freeze. Projectiles / floor circles / waves / healing fields pause while their owner is frozen.
 - 2v2 rules: no friendly fire; Cleric LMB 1-2, Q field/burst and Ultimate wave also heal allies; you can be interrupted mid-combo (peeling). Random 2v2 = everyone random; Your Teams = customize everyone.
 
-- **Never change faces.** A masculine male-face redesign was rejected and reverted; faces are the original code (plus the Shinobi mask on male outfit 4).
+- **Faces:** the original faces stay until the new-proportions art project (see "Art direction decided" at the end): the owner allowed redesigning faces for that style. (Earlier, a masculine male-face redesign was rejected and reverted.)
 - **No hair "shine band" / angel ring.** It was removed on request; hair shading is tips/back shadow/rim only.
 - **Art changes go to the preview page first**, with before/after images; the live page is updated only after approval.
 - Outfits 8..11 and the upgrade layers for 0..7 are APPROVED and live.
@@ -537,3 +537,15 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 
 - The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
   import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
+
+## Art direction decided (not built yet): taller anime proportions
+- Owner picked from mock-ups (existing art re-proportioned at runtime in a throwaway page, no code changed):
+  MEN ~5 heads tall ("option A": legs ~1.32x, torso ~1.12x, head ~0.8x, a bit slimmer),
+  WOMEN ~4.75 heads (legs ~1.25x, torso ~1.1x, head ~0.82x) — very slightly shorter than men.
+  Rejected: ~7 heads ("too stretched"), ~6 heads.
+- Faces MAY now be redesigned for the new style (the old "never change faces" rule is lifted for this project).
+- Hitboxes, reach, movement and all gameplay stay exactly the same (world units, independent of drawing); arenas fit.
+- Plan when started: pilot (1 male + 1 female properly redrawn body/limbs + new face + 1 outfit + 1 hair, idle/run/
+  attack) on the PREVIEW behind a switch, then convert outfits / hair in reviewed batches.
+- Mock script for reference: renders via runtime wrappers around drawArticulatedLegs / drawCoatTails /
+  drawSculptedTorso / drawNeckSegment / arm drawers / drawMatureHeadAndFace / drawHairLayer (feet at y +9.5).
