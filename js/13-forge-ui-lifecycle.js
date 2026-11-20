@@ -19,6 +19,7 @@
     // ---- Forge layout: three sections (Build / Style / Colors) and one colour channel at a time ----
     let forgeSection = 'BUILD';
     let forgeColorChannel = 'outfitColor';
+    let forgeKeysOpen = true; // Customize > class: the Controls list starts open (remembers if you close it)
     function selectForgeSection(sec) {
       forgeSection = sec;
       sfx.play('ui');
@@ -76,7 +77,7 @@
         <div class="fg-move"><kbd>Q</kbd><div><b>${q[0]}</b> <span class="fg-cd">${q[2]}s</span><p>${q[1]}</p></div></div>
         <div class="fg-move ult"><kbd>R</kbd><div><b>${ult.icon || ''} ${ult.name}</b><p>${ult.desc}</p></div></div>
         <div class="fg-perk">🌿 <b>${perk.name}</b> · ${perk.desc}</div>
-        <details class="fg-keys">
+        <details class="fg-keys"${forgeKeysOpen ? ' open' : ''} ontoggle="forgeKeysOpen = this.open">
           <summary>Controls</summary>
           <div class="fg-keygrid">
             <span><kbd>WASD</kbd> Move</span><span><kbd>Mouse</kbd> Aim</span>
