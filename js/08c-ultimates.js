@@ -194,8 +194,10 @@
     // ---------------------------------------------------------------------------
     const KENSEI_DASH_FRAMES = 16;
     function startKenseiUlt(f, opp) {
-      const near = nearestEnemy(f); // auto-aimed at the closest enemy (everyone, players included)
-      if (near) { f.target = near; f.facing = Math.atan2(near.y - f.y, near.x - f.x); } else f.facing = ultAim(f, opp);
+      // auto-aimed at the closest enemy IF it is within the dash's reach; otherwise aimed as before (mouse / bot target)
+      const near = nearestEnemy(f), reach = KENSEI_DASH_FRAMES * 30 * f.perkObj.spdBonus + 74;
+      if (near && isAliveF(near) && Math.hypot(near.x - f.x, near.y - f.y) <= reach) { f.target = near; f.facing = Math.atan2(near.y - f.y, near.x - f.x); }
+      else f.facing = ultAim(f, opp);
       f.ultDashAng = f.facing;
       ultSetState(f, 'ULT_KENSEI_DASH', KENSEI_DASH_FRAMES);
       f.iframeTimer = KENSEI_DASH_FRAMES + 10; // immune for the dash only (the freeze frames are added on top)
@@ -346,8 +348,7 @@
       if (f.state === 'KO') { f.titanRegen = 0; return; }
       f.titanRegen--;
       if (++f.titanRegenTick >= 60) {
-        f.titanRegenTick = 0;
-        if (!canBeHealed(f)) return; // shielded: this tick is lost
+        f.titanRegenTick = 0; // (the only heal that still works while shielded: Titan's own Rebirth regen)
         const hpB = f.hp;
         f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * 0.025));
         statsHeal(f, f.hp - hpB);

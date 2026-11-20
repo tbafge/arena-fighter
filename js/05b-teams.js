@@ -27,7 +27,7 @@
       for (const e of enemiesOf(f)) { if (!isAliveF(e)) continue; const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < bd) { bd = d; best = e; } }
       return best || oppOf(f);
     }
-    // Shielded fighters can't be healed (any heal source)
+    // Shielded fighters can't be healed (every heal source except Titan's own Rebirth regeneration, 08c)
     function canBeHealed(f) { return !(f.shieldHp > 0); }
 
     function hitOrder(f) {
