@@ -550,11 +550,15 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,
   node tools/accounts-ui-test.js.
 
-- LIVE claude.ai page = game v0.96 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
+- LIVE claude.ai page = game v0.97 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
 
 - The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
   import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
+
+## Bottom HUD: only yours (game v0.97)
+- The bottom cooldown / ult bar shows only YOUR fighter (.hud-cd.left = localSlot), centred; the opponent's
+  (.hud-cd.right) is hidden by CSS in every mode.
 
 ## Name locked to the account (game v0.96)
 - While logged in, fighterConfigs[0].name = account name (upper case); the Customize name field is read-only for your
