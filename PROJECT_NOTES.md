@@ -531,3 +531,6 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Workflow: every push to GitHub main redeploys the hosted site + matchmaker (once connected in Cloudflare). Bump GAME_VERSION
   when pushing: rooms refuse players on a different version.
 - Display code must use localSlot for "you" (never fighters[0] / slot 0) and localSlot % 2 for "your team".
+
+- LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
+  Controls list open by default in Customize). Preview v126 = same build.
