@@ -67,6 +67,14 @@
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
     });
+    // Alt-tab / switching tabs: the browser never sends the key-up, so let go of everything (no fighter walking on
+    // by itself, no guard stuck on)
+    function releaseAllInputs() {
+      for (const k in keys) keys[k] = false;
+      mouse.leftDown = false; mouse.rightDown = false;
+    }
+    window.addEventListener('blur', releaseAllInputs);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllInputs(); });
 
     const canvas = document.getElementById('gameCanvas');
 

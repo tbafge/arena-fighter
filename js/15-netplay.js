@@ -223,7 +223,14 @@
       for (const k of n.sums.keys()) { if (k < keepFrom - 600) n.sums.delete(k); else break; }
 
       // 2. too far ahead of confirmed remote inputs -> wait (keep sending so they can catch up)
-      if (simFrame + 1 - minConf > NET_MAX_PREDICTION) { n.stats.stalls++; _netSend(); return; }
+      if (simFrame + 1 - minConf > NET_MAX_PREDICTION) {
+        n.stats.stalls++; n.stallRun = (n.stallRun || 0) + 1;
+        // who we are waiting for (the slot with the oldest confirmed input) — shown by 16-online after a moment
+        let w = null; for (const s of n.remotes) if (w === null || n.confirmed[s] < n.confirmed[w]) w = s;
+        n.waitingFor = w;
+        _netSend(); return;
+      }
+      n.stallRun = 0;
       // time sync: if we are ahead of the others on average, give up a tick now and then (GGPO-style)
       // spread out: at most one skipped tick every 4 ticks (a single 16 ms frame is invisible; 4 in a row is a hitch)
       if (n.waitFrames > 0 && n.tick % 4 === 0) { n.waitFrames--; n.stats.timeSyncWaits++; _netSend(); return; }

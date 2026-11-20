@@ -116,6 +116,16 @@ PROJECT_NOTES.md (latest state + workflow).
   the healthy PC 141 -> 40 (near) and 163 -> 58 (far) frames per 45 s, game speed 55 -> 58.5 fps; alt-tab 233 -> 0.
 - Next real test: ask players to press F3 and screenshot the overlay; check chrome "graphics acceleration" on slow PCs.
 
+### v0.86: seats + frozen tabs
+- Lobby: anyone can click "🪑 Sit here" on an empty / bot seat ('seat' message; server refuses taken seats and seat
+  changes during a match). E.g. a friend joins (rival seat 1) and sits in the ally seat 2 -> 2 friends vs 2 bots.
+  The host's bot flag is cleared for a seat a person sits in.
+- Tab switching: Chrome can FREEZE a background tab (Energy Saver etc.: no JS at all, not even the worker ticker).
+  That was ending matches (5 s "stopped responding"). Now a silent player pauses the match for everyone with
+  "⏳ Waiting for NAME…" (banner after ~1/3 s of waiting), and the match only ends after 30 s of silence or a
+  closed connection. When the tab comes back, the match continues in sync (tested by pausing a page's JS 12 s).
+- Keys / mouse buttons are released on window blur or hidden tab (no fighter walking on by itself after alt-tab).
+
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
 - Basic float math (+ − × ÷, sqrt) is IEEE-exact across browsers, so NO full fixed-point rewrite.

@@ -141,6 +141,13 @@ export class Room {
         }
         await this.ctx.storage.put('meta', meta);
         this.broadcastRoom(meta); break;
+      case 'seat': { // anyone: move to a free seat (lobby only) — e.g. a friend joins your team in 2v2
+        const seat = msg.seat | 0;
+        if (meta.started || seat < 0 || seat >= MAX_PLAYERS) return;
+        if (this.sockets().some(s => s !== ws && this.info(s).seat === seat)) return; // taken
+        me.seat = seat; ws.serializeAttachment(me);
+        this.broadcastRoom(meta); break;
+      }
       case 'start': // host: everybody starts the same match (seed, setup, configs per slot)
         if (!isHost) return;
         meta.started = true; await this.ctx.storage.put('meta', meta);

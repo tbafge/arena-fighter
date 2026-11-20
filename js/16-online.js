@@ -81,6 +81,8 @@
           for (const id of [...online.peers.keys()]) if (!ids.has(id)) onlineClosePeer(id);
           for (const p of online.players) if (p.id !== online.id && !online.peers.has(p.id)) onlineMakePeer(p.id);
           if (netSession === null) localSlot = onlineMySeat(); // the setup screen is drawn from your seat
+          // host: a seat a person sat down in is no longer a bot seat
+          if (onlineIsHost()) for (const p of online.players) if (p.seat > 0 && onlineSlots[p.seat] === 'BOT') onlineSlots[p.seat] = 'WAIT';
           if (onlineIsHost()) onlineSendSettings();
           if (uiScreen === 'SETUP' && battleOnline) refreshSetupScreen();
           break;
@@ -233,11 +235,25 @@
         for (const p of online.players) {
           if (p.id === online.id || !onlineMatchSetup.humans.includes(p.seat)) continue;
           const t = online.lastHeard[p.id] || onlineMatchSetup.startedAt;
-          if (now - t > 5000) { onlineMatchAborted('🔌 A player stopped responding — match ended'); break; }
+          // a frozen background tab is a pause, not a disconnect: everyone waits up to 30 s for that player
+          if (now - t > 30000) { onlineMatchAborted('🔌 A player stopped responding — match ended'); break; }
         }
       }
+      onlineWaitBanner();
       if (uiScreen === 'SETUP' && battleOnline) onlineRefreshPings();
     }, 500);
+
+    // "Waiting for NAME…" while the match is paused for someone (frozen tab, hiccup) for more than ~1/3 s
+    function onlineWaitBanner() {
+      let el = document.getElementById('netWaitBanner');
+      const n = netSession;
+      const show = !!(n && onlineMatchSetup && gameState !== 'MATCH_OVER' && (n.stallRun || 0) > 20 && n.waitingFor !== null);
+      if (!show) { if (el) el.classList.remove('on'); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'netWaitBanner'; el.className = 'gacha-toast'; document.body.appendChild(el); }
+      const h = onlineHumanAt(n.waitingFor);
+      el.textContent = `⏳ Waiting for ${h ? h.name : 'a player'}…`;
+      el.classList.add('on');
+    }
 
     // ---------- starting a match ----------
     function onlineActiveSeats() { return is2v2 ? [0, 1, 2, 3] : [0, 1]; }
@@ -312,6 +328,15 @@
       onlineMatchSetup = null;
       localSlot = onlineMySeat();
       if (onlineIsHost()) onlineSend({ t: 'ended' });
+    }
+
+    // move yourself to a free seat (card d on screen = seat d XOR your seat)
+    function onlineTakeSeat(d) {
+      if (!onlineConnected() || online.started || netSession) return;
+      const seat = d ^ onlineMySeat();
+      if (onlineHumanAt(seat)) return;
+      sfx.play('ui');
+      onlineSend({ t: 'seat', seat });
     }
 
     // ---------- Multiplayer screen ----------
@@ -397,13 +422,15 @@
             setText('setupName-' + d, '? ? ?');
             setText('setupClass-' + d, 'Random bot');
             setText('setupPerk-' + d, 'Generated when the match starts');
-            if (btns) btns.innerHTML = host ? `<button onclick="onlineSetSlot(${d}, 'WAIT')" class="bot-btn">✕ Remove bot</button><span class="bot-tag">🎲 Random</span>` : '<span class="bot-tag">🎲 Random</span>';
+            if (btns) btns.innerHTML = `<button onclick="onlineTakeSeat(${d})" class="bot-btn">🪑 Sit here</button>` +
+              (host ? `<button onclick="onlineSetSlot(${d}, 'WAIT')" class="bot-btn">✕ Remove bot</button>` : '<span class="bot-tag">🎲 Random</span>');
           } else {
             if (card) card.dataset.random = '1';
             setText('setupName-' + d, 'Waiting for player…');
             setText('setupClass-' + d, is2v2 ? 'A friend can join with your room code' : 'Share your room code');
             setText('setupPerk-' + d, '');
-            if (btns) btns.innerHTML = host && is2v2 ? `<button onclick="onlineSetSlot(${d}, 'BOT')" class="bot-btn">🎲 Add random bot</button>` : '';
+            if (btns) btns.innerHTML = (onlineConnected() ? `<button onclick="onlineTakeSeat(${d})" class="bot-btn">🪑 Sit here</button>` : '') +
+              (host && is2v2 ? `<button onclick="onlineSetSlot(${d}, 'BOT')" class="bot-btn">🎲 Add random bot</button>` : '');
           }
         }
         onlineRefreshPings();
