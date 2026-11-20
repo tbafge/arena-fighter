@@ -84,7 +84,8 @@ PROJECT_NOTES.md (latest state + workflow).
   create / join, refuses wrong version ('version'), unknown room ('no-room'), full (4), code taken, match running;
   host = first player (passes on when the host leaves); seats in join order (0 host, 1 rival, 2 ally, 3 rival 2);
   relays WebRTC signals, host settings ({is2v2, arena, time, arenaRandom, difficulty, bots}), 'start' (setup) and
-  'ended'. /api/ice = Cloudflare STUN (+ Cloudflare TURN if the TURN_KEY_ID / TURN_KEY_API_TOKEN secrets are set).
+  'ended'. /api/ice = Cloudflare STUN + TURN when a secret is set: METERED_ICE_URL (Metered Open Relay, free ~20 GB/month,
+  no card — the chosen option; Cloudflare's TURN asks for a payment method) or TURN_KEY_ID / TURN_KEY_API_TOKEN (Cloudflare).
 - js/16-online.js: Battle · Multiplayer creates a room on the server; Join connects to a friend's code. Every pair
   of players gets a WebRTC data channel (unordered, no retransmits); lower id makes the offer. Ping = median of 9
   data-channel round trips, shown on the seat cards; input delay = netAutoDelay(max ping). Host-only: mode, arena,

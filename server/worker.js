@@ -4,7 +4,8 @@
 //   - keeps rooms by 5-character code (create / join, max 4 people, same game version only)
 //   - tells everyone who is in the room (seats, names, host) and passes WebRTC "signals" between them
 //   - relays the host's room settings and the "start" message (seed + setup) to everyone
-//   - hands out ICE servers (Cloudflare STUN; Cloudflare TURN if TURN_KEY_ID / TURN_KEY_API_TOKEN secrets exist)
+//   - hands out ICE servers (Cloudflare STUN; TURN from Metered (METERED_ICE_URL secret) or Cloudflare
+//     (TURN_KEY_ID / TURN_KEY_API_TOKEN secrets) when configured)
 // Static files (the game itself) are served from dist/site by the assets binding.
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;   // no 0 / O / 1 / I (same alphabet as the client)
@@ -33,6 +34,18 @@ function json(obj) {
 
 async function iceServers(env) {
   const servers = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+  // Metered "Open Relay" TURN (free tier, no card): secret METERED_ICE_URL =
+  //   https://<your-app>.metered.live/api/v1/turn/credentials?apiKey=<key>   (returns an array of ICE servers)
+  if (env.METERED_ICE_URL) {
+    try {
+      const r = await fetch(env.METERED_ICE_URL);
+      if (r.ok) {
+        const data = await r.json();
+        const list = Array.isArray(data) ? data : (data && data.iceServers) || [];
+        if (list.length) return { iceServers: servers.concat(list), turn: true };
+      }
+    } catch (e) { /* fall through */ }
+  }
   if (env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN) {
     // current endpoint first, older one as a fallback (both return { iceServers })
     for (const path of ['generate-ice-servers', 'generate']) {
