@@ -121,21 +121,22 @@
     <div class="gacha-stage"><canvas id="gachaWheelCanvas"></canvas></div>
     <div class="gacha-info pointer-events-auto" tabindex="0" aria-label="Drop rates">?
       <div class="gacha-info-tip">
-        <div><span>👊 Storm Fist</span><b>1%</b></div>
-        <div><span>😇 Seraph's Grace</span><b>1%</b></div>
+        <div><span id="gachaOddsBig">👘 An outfit of your choice</span><b>1%</b></div>
         <div><span>✨ Effect or title</span><b>30%</b></div>
-        <div><span>· Nothing</span><b>68%</b></div>
-        <small>Outfit guaranteed by the 60th draw · duplicates refund 5 🪙</small>
+        <div><span>· Nothing</span><b>69%</b></div>
+        <small id="gachaOddsNote">Outfit guaranteed by the 60th draw · duplicates refund 5 🪙</small>
       </div>
     </div>
     <div class="gacha-panel donghua-panel pointer-events-auto">
       <header class="shop-head">
         <div>
-          <h2 class="font-cinzel shop-title">CELESTIAL WHEEL</h2>
+          <h2 id="gachaTitle" class="font-cinzel shop-title">OUTFIT WHEEL</h2>
           <p class="shop-sub">15 🪙 per draw · <span id="gachaOwned">0/8 collected</span></p>
         </div>
         <div class="coin-badge">🪙 <span class="coin-count">0</span></div>
       </header>
+      <div class="gacha-tabs"><button class="gacha-tab on" data-kind="outfit" onclick="gachaSetKind('outfit')">👘 Outfit Wheel</button><button class="gacha-tab" data-kind="weapon" onclick="gachaSetKind('weapon')">⚔️ Weapon Wheel</button></div>
+      <button id="gachaPickBtn" class="gacha-pick-btn hidden" onclick="gachaOpenPicker(gachaKind)">🎁 Choose your outfit (1)</button>
       <div class="gacha-pity">
         <div class="gacha-pity-row"><span id="gachaPityText">Outfit guaranteed within 60 draws</span></div>
         <div class="gacha-pity-track"><div id="gachaPityBar" class="gacha-pity-fill"></div></div>
@@ -714,6 +715,7 @@
   <script src="js/12o-extra-outfits.js"></script>
   <script src="js/12p-outfit-upgrades.js"></script>
   <script src="js/12q-weapon-skins.js"></script>
+  <script src="js/12qb-gacha-weapons.js"></script>
   <script src="js/12r-face-v2.js"></script>
   <script src="js/12s-face-alt.js"></script>
   <script src="js/12t-city-arena.js"></script>
@@ -721,6 +723,7 @@
   <script src="js/12v-prop-volumes.js"></script>
   <script src="js/12w-shapes-land-art.js"></script>
   <script src="js/12x-gacha-outfits.js"></script>
+  <script src="js/12xb-gacha-outfits-2.js"></script>
   <script src="js/12y-wasteland-arena.js"></script>
   <script src="js/13-forge-ui-lifecycle.js"></script>
   <script src="js/13b-menus.js"></script>

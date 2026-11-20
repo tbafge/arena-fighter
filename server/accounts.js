@@ -15,7 +15,8 @@
 //   /api/account/logout  auth                   -> {ok}
 //   /api/account/save    auth {fighters?, trials?} -> {ok}
 //   /api/shop/buy        auth {id}              -> {profile}
-//   /api/gacha/draw      auth {n: 1|10}         -> {results, profile}
+//   /api/gacha/draw      auth {n: 1|10, wheel: 'outfit'|'weapon'} -> {results, profile}
+//   /api/gacha/pick      auth {kind: 'outfit'|'weapon', id} -> {profile}   (use a pick won on that wheel)
 //   /api/pay/battle      auth {win, key}        -> {coins: paid, profile}
 //   /api/pay/pve         auth {stage, clear, coins} -> {result, profile}
 //   /api/admin/reset-pin header Authorization: Bearer <ADMIN_TOKEN secret>  {name, pin} -> {ok}
@@ -38,7 +39,7 @@ const PVE_GAP_MS = 5 * 1000;
 const ERR = {
   'bad-name': 400, 'bad-pin': 400, 'bad-request': 400, 'name-taken': 409, 'wrong-pin': 401, 'no-account': 401,
   'locked': 429, 'too-many': 429, 'auth': 401, 'unknown-item': 400, 'owned': 409, 'coins': 402,
-  'too-fast': 429, 'daily-cap': 429, 'locked-stage': 400, 'admin': 403, 'not-found': 404
+  'too-fast': 429, 'no-pick': 409, 'daily-cap': 429, 'locked-stage': 400, 'admin': 403, 'not-found': 404
 };
 class ApiError extends Error { constructor(code, extra) { super(code); this.code = code; this.extra = extra; } }
 const fail = (code, extra) => { throw new ApiError(code, extra); };
@@ -63,7 +64,14 @@ const cleanName = n => String(n || '').trim().replace(/\s+/g, ' ');
 const nameKey = n => cleanName(n).toLowerCase();
 
 // every item id the game knows (shop + gacha) — anything else in an import is dropped
-const GACHA_IDS = new Set([...Object.values(CATALOG.gacha.outfits), ...CATALOG.gacha.fx.map(f => f.id)]);
+const GACHA_IDS = new Set([...CATALOG.gacha.outfits, ...CATALOG.gacha.weapons, ...CATALOG.gacha.fx.map(f => f.id)]);
+const BIG = { outfit: { list: CATALOG.gacha.outfits, pity: 'pity', total: 'total', pick: 'pickO' }, weapon: { list: CATALOG.gacha.weapons, pity: 'wpity', total: 'wtotal', pick: 'pickW' } };
+function cleanGacha(g) {
+  const s = { pity: 0, total: 0, wpity: 0, wtotal: 0, pickO: 0, pickW: 0 };
+  if (g && typeof g === 'object') for (const k in s) s[k] = Math.max(0, g[k] | 0);
+  s.pity = Math.min(CATALOG.gacha.pity - 1, s.pity); s.wpity = Math.min(CATALOG.gacha.pity - 1, s.wpity);
+  return s;
+}
 const knownItem = id => typeof id === 'string' && (id in CATALOG.shop || GACHA_IDS.has(id));
 
 function blob(v, fallback) { // JSON-able value, size-limited
@@ -120,6 +128,7 @@ export class Accounts {
         case 'account/save': return json(this.save(await this.who(auth), body));
         case 'shop/buy': return json(this.buy(await this.who(auth), body));
         case 'gacha/draw': return json(this.draw(await this.who(auth), body));
+        case 'gacha/pick': return json(this.pick(await this.who(auth), body));
         case 'pay/battle': return json(this.payBattle(await this.who(auth), body));
         case 'pay/pve': return json(this.payPve(await this.who(auth), body));
         case 'admin/reset-pin': return json(await this.adminReset(auth, body));
@@ -139,7 +148,7 @@ export class Accounts {
   byName(name) { return this.sql.exec('SELECT * FROM accounts WHERE name_key = ?', nameKey(name)).toArray()[0]; }
   profile(a) {
     const pve = JSON.parse(a.pve || '{}');
-    return { name: a.name, coins: a.coins, owned: JSON.parse(a.owned), gacha: JSON.parse(a.gacha), fighters: JSON.parse(a.fighters),
+    return { name: a.name, coins: a.coins, owned: JSON.parse(a.owned), gacha: cleanGacha(JSON.parse(a.gacha)), fighters: JSON.parse(a.fighters),
       pve: { cleared: pve.cleared || {} }, trials: JSON.parse(a.trials) };
   }
   async who(token) {
@@ -189,8 +198,11 @@ export class Accounts {
     const im = body.import && typeof body.import === 'object' ? body.import : {};
     const coins = Math.max(0, Math.min(IMPORT_MAX_COINS, Math.floor(Number(im.coins) || 0)));
     const owned = [...new Set(Array.isArray(im.owned) ? im.owned.filter(knownItem) : [])];
-    const g = im.gacha || {};
-    const gacha = { pity: Math.max(0, Math.min(CATALOG.gacha.pity - 1, g.pity | 0)), total: Math.max(0, g.total | 0) };
+    const gacha = cleanGacha(im.gacha);
+    for (const kind in BIG) { // imported picks can't exceed what is left to choose
+      const left = BIG[kind].list.filter(id => !owned.includes(id)).length;
+      gacha[BIG[kind].pick] = Math.min(gacha[BIG[kind].pick], left, 3);
+    }
     const pve = { cleared: cleanCleared(im.pve && im.pve.cleared) };
     this.sql.exec(`INSERT INTO accounts (name, name_key, salt, hash, created, coins, owned, gacha, fighters, pve, trials)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, name, nameKey(name), salt, hash, now, coins, JSON.stringify(owned),
@@ -250,37 +262,46 @@ export class Accounts {
     return { profile: this.profile(this.row(a.id)) };
   }
 
-  // Same rules as the game's gacha wheel (js/13j): odds in percent, pity on the 60th draw without an outfit
-  // (an unowned outfit when possible), duplicates refund coins.
+  // Same rules as the game's gacha wheels (js/13j): wheel 'outfit' or 'weapon'; odds in percent; the big prize
+  // (1%, or the 60th draw without it) gives a PICK (choose which one with /api/gacha/pick) while any is left to
+  // choose, else it refunds like a duplicate. Effects / titles: duplicates refund coins.
   draw(a, body) {
     const n = body.n === 10 ? 10 : body.n === 1 ? 1 : fail('bad-request');
+    const B = BIG[body.wheel || 'outfit'] || fail('bad-request');
     const G = CATALOG.gacha, cost = G.cost * n;
     if (a.coins < cost) fail('coins');
     let coins = a.coins - cost;
-    const owned = new Set(JSON.parse(a.owned)), st = JSON.parse(a.gacha);
-    const results = [];
+    const owned = new Set(JSON.parse(a.owned)), st = cleanGacha(JSON.parse(a.gacha));
+    const kind = body.wheel || 'outfit', results = [];
     for (let i = 0; i < n; i++) {
       let tier, pity = false;
-      if (st.pity >= G.pity - 1) {
-        pity = true;
-        const unowned = ['M', 'F'].filter(t => !owned.has(G.outfits[t]));
-        const pool = unowned.length ? unowned : ['M', 'F'];
-        tier = pool[Math.floor(rand01() * pool.length)];
-      } else {
-        const r = rand01() * 100;
-        tier = r < G.odds.M ? 'M' : r < G.odds.M + G.odds.F ? 'F' : r < G.odds.M + G.odds.F + G.odds.FX ? 'FX' : 'NONE';
+      if (st[B.pity] >= G.pity - 1) { pity = true; tier = 'BIG'; }
+      else { const r = rand01() * 100; tier = r < G.odds.BIG ? 'BIG' : r < G.odds.BIG + G.odds.FX ? 'FX' : 'NONE'; }
+      st[B.total]++;
+      if (tier === 'NONE') { st[B.pity]++; results.push({ tier }); continue; }
+      if (tier === 'FX') {
+        const id = G.fx[Math.floor(rand01() * G.fx.length)].id, dup = owned.has(id);
+        st[B.pity]++;
+        if (dup) coins += G.dupRefund; else owned.add(id);
+        results.push({ tier, id, dup, pity }); continue;
       }
-      st.total++;
-      if (tier === 'NONE') { st.pity++; results.push({ tier }); continue; }
-      let id;
-      if (tier === 'FX') { id = G.fx[Math.floor(rand01() * G.fx.length)].id; st.pity++; }
-      else { id = G.outfits[tier]; st.pity = 0; }
-      const dup = owned.has(id);
-      if (dup) coins += G.dupRefund; else owned.add(id);
-      results.push({ tier, id, dup, pity });
+      st[B.pity] = 0;
+      const left = B.list.filter(id => !owned.has(id)).length - st[B.pick];
+      if (left > 0) { st[B.pick]++; results.push({ tier, kind, pick: true, pity }); }
+      else { coins += G.dupRefund; results.push({ tier, kind, dup: true, pity }); }
     }
     this.sql.exec('UPDATE accounts SET coins = ?, owned = ?, gacha = ? WHERE id = ?', coins, JSON.stringify([...owned]), JSON.stringify(st), a.id);
     return { results, profile: this.profile(this.row(a.id)) };
+  }
+  pick(a, body) {
+    const B = BIG[body.kind] || fail('bad-request');
+    const owned = JSON.parse(a.owned), st = cleanGacha(JSON.parse(a.gacha));
+    if (!B.list.includes(body.id)) fail('unknown-item');
+    if (owned.includes(body.id)) fail('owned');
+    if (!st[B.pick]) fail('no-pick');
+    st[B.pick]--; owned.push(body.id);
+    this.sql.exec('UPDATE accounts SET owned = ?, gacha = ? WHERE id = ?', JSON.stringify(owned), JSON.stringify(st), a.id);
+    return { profile: this.profile(this.row(a.id)) };
   }
 
   // Payouts: the fights run in the players' browsers, so the server can only keep them sane:

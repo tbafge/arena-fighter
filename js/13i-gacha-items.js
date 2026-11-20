@@ -39,6 +39,7 @@
     function gachaSanitize() {
       fighterConfigs.forEach((cfg, slot) => {
         if (isGachaOutfit(cfg.gender, cfg.outfitId) && (slot !== 0 || !shopOwns(`gacha:outfit:${cfg.gender}:${cfg.outfitId}`))) cfg.outfitId = 0;
+        if (isGachaWeapon(cfg.classId, cfg.weaponSkin) && (slot !== 0 || !shopOwns(`gacha:weapon:${cfg.classId}:${cfg.weaponSkin}`))) cfg.weaponSkin = 0;
         for (const kind in GACHA_FX_KEYS) {
           const key = GACHA_FX_KEYS[kind], v = cfg[key] || 0;
           const ok = slot === 0 && GACHA_FX[kind].some(i => i.id === v) && gachaOwns(kind, v);
@@ -290,6 +291,12 @@
             Object.assign(cfg, preset); fighterPool[0].applyConfig(cfg); turntableDummy.applyConfig(cfg); renderForgeUI();
             return r0;
           }
+        }
+        if (key === 'weaponSkin' && currentForgeTab === 0 && isGachaWeapon(fighterConfigs[0].classId, value) && !shopOwns(`gacha:weapon:${fighterConfigs[0].classId}:${value}`)) {
+          turntableDummy.applyConfig(Object.assign({}, fighterConfigs[0], { weaponSkin: value })); // locked: preview only
+          sfx.play('ui');
+          _gachaToast(`👁 Previewing ${WEAPON_SKIN_NAMES[fighterConfigs[0].classId][value]} · 🎰 win it on the Weapon Wheel`);
+          return;
         }
         if (currentForgeTab === 0) forgeOutfitPreview = null;
         const r = _update.apply(this, arguments);

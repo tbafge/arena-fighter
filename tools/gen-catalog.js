@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '..');
   await p.waitForTimeout(400);
   const cat = await p.evaluate(() => ({
     shop: Object.fromEntries(shopCatalog().map(i => [i.id, i.price])),
-    gacha: { cost: GACHA_COST, pity: GACHA_PITY, dupRefund: GACHA_DUP_REFUND, odds: GACHA_ODDS, outfits: GACHA_OUTFIT_IDS,
+    gacha: { cost: GACHA_COST, pity: GACHA_PITY, dupRefund: GACHA_DUP_REFUND, odds: GACHA_ODDS, outfits: GACHA_OUTFIT_LIST, weapons: GACHA_WEAPON_LIST,
       fx: gachaFxPool().map(i => ({ id: i.id, name: i.name, kind: i.kind })) },
     battle: { win: 30, lose: 15 },
     pve: PVE_STAGES.map(s => ({ bonus: s.bonus, first: s.first,

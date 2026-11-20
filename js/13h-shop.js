@@ -39,7 +39,7 @@
       }
       for (const c of CLASSES) {
         const names = (typeof WEAPON_SKIN_NAMES !== 'undefined' && WEAPON_SKIN_NAMES[c.id]) || [];
-        names.forEach((n, i) => { if (i > 0) items.push({ id: `weapon:${c.id}:${i}`, cat: 'weapon', cls: c.id, ws: i, name: n, desc: `${c.weapon} style · ${c.name}`, price: 150 }); });
+        names.forEach((n, i) => { if (i > 0 && !isGachaWeapon(c.id, i)) items.push({ id: `weapon:${c.id}:${i}`, cat: 'weapon', cls: c.id, ws: i, name: n, desc: `${c.weapon} style · ${c.name}`, price: 150 }); });
       }
       _shopCatalog = items;
       return items;
@@ -49,7 +49,7 @@
     // ---------- What your fighter may wear ----------
     function shopOutfitOk(g, id) { if ((OUTFITS[g][id] || {}).gacha) return shopOwns(`gacha:outfit:${g}:${id}`); return id < SHOP_FREE_OUTFITS || SHOP_FREE_EXTRA.has(`outfit:${g}:${id}`) || shopOwns(`outfit:${g}:${id}`); }
     function shopHairOk(g, id) { return id < SHOP_FREE_HAIR || SHOP_FREE_EXTRA.has(`hair:${g}:${id}`) || shopOwns(`hair:${g}:${id}`); }
-    function shopWeaponOk(cls, i) { return !i || shopOwns(`weapon:${cls}:${i}`); }
+    function shopWeaponOk(cls, i) { if (isGachaWeapon(cls, i)) return shopOwns(`gacha:weapon:${cls}:${i}`); return !i || shopOwns(`weapon:${cls}:${i}`); }
     // Colours are entirely free (swatches + custom picker)
     function shopSwatchLocked(key, idx) { return false; }
     function shopColorOk(key, hex) { return true; }
@@ -129,7 +129,7 @@
           });
         };
         const g = cfg.gender;
-        if (!you) { const ob = document.getElementById('outfitButtonsContainer'); if (ob) [...ob.children].forEach(btn => { if ((OUTFITS[g][tileId(btn)] || {}).gacha) btn.remove(); }); }
+        if (!you) { const ob = document.getElementById('outfitButtonsContainer'); if (ob) [...ob.children].forEach(btn => { if ((OUTFITS[g][tileId(btn)] || {}).gacha) btn.remove(); }); const wb = document.getElementById('weaponSkinButtonsContainer'); if (wb) [...wb.children].forEach((btn, i) => { if (isGachaWeapon(cfg.classId, i)) btn.remove(); }); }
         lockTiles('outfitButtonsContainer', id => id < SHOP_FREE_OUTFITS || SHOP_FREE_EXTRA.has(`outfit:${g}:${id}`), id => shopOutfitOk(g, id), id => (shopItem(`outfit:${g}:${id}`) || {}).price);
         lockTiles('hairButtonsContainer', id => id < SHOP_FREE_HAIR || SHOP_FREE_EXTRA.has(`hair:${g}:${id}`), id => shopHairOk(g, id), id => (shopItem(`hair:${g}:${id}`) || {}).price);
         lockTiles('weaponSkinButtonsContainer', id => id === 0, id => shopWeaponOk(cfg.classId, id), id => (shopItem(`weapon:${cfg.classId}:${id}`) || {}).price);

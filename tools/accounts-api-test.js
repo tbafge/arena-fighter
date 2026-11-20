@@ -43,12 +43,21 @@ async function api(path, body, token, ip) {
   check((await api('/api/shop/buy', { id: 'gacha:outfit:MALE:12' }, tok)).error === 'unknown-item', 'gacha item not sold');
   // gacha: pity is at 59, so the next draw is a guaranteed outfit (the unowned female one)
   r = await api('/api/gacha/draw', { n: 1 }, tok);
-  check(r.results && r.results[0].pity && r.results[0].id === 'gacha:outfit:FEMALE:12' && r.profile.coins === 835 && r.profile.gacha.pity === 0, 'pity draw = unowned outfit', r);
+  check(r.results && r.results[0].pity && r.results[0].pick && r.profile.coins === 835 && r.profile.gacha.pity === 0 && r.profile.gacha.pickO === 1, 'pity draw = an outfit pick', r);
+  check((await api('/api/gacha/pick', { kind: 'outfit', id: 'gacha:outfit:MALE:12' }, tok)).error === 'owned', 'cannot pick an owned outfit');
+  check((await api('/api/gacha/pick', { kind: 'weapon', id: 'gacha:weapon:KENSEI:3' }, tok)).error === 'no-pick', 'no weapon pick without winning one');
+  r = await api('/api/gacha/pick', { kind: 'outfit', id: 'gacha:outfit:FEMALE:13' }, tok);
+  check(r.profile && r.profile.owned.includes('gacha:outfit:FEMALE:13') && r.profile.gacha.pickO === 0, 'pick the outfit you choose', r);
+  check((await api('/api/gacha/pick', { kind: 'outfit', id: 'gacha:outfit:MALE:13' }, tok)).error === 'no-pick', 'a pick is used once');
   r = await api('/api/gacha/draw', { n: 10 }, tok);
   const refunds = r.results ? r.results.filter(x => x.dup).length * 5 : 0;
   check(r.results && r.results.length === 10 && r.profile.coins === 835 - 150 + refunds && r.profile.gacha.total === 23, 'x10 draw + refunds', r);
+  const picksWon = r.results ? r.results.filter(x => x.pick).length : 0;
   check((await api('/api/gacha/draw', { n: 3 }, tok)).error === 'bad-request', 'only 1 or 10 draws');
+  r = await api('/api/gacha/draw', { n: 1, wheel: 'weapon' }, tok);
+  check(r.results && r.profile.gacha.wtotal === 1 && r.profile.gacha.total === 23, 'weapon wheel has its own counters', r.profile && r.profile.gacha);
   let coins = r.profile.coins;
+  r = await api('/api/account/me', undefined, tok); coins = r.profile.coins;
   // payouts
   r = await api('/api/pay/battle', { win: true, key: 'm1' }, tok);
   check(r.coins === 30 && r.profile.coins === coins + 30, 'battle win pays 30', r);

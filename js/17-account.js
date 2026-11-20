@@ -49,7 +49,7 @@
       pveCoins = Math.max(0, p.coins | 0);
       pveCleared = Object.assign({}, (p.pve && p.pve.cleared) || {});
       shopOwned = new Set(Array.isArray(p.owned) ? p.owned : []);
-      if (p.gacha) gachaState = { pity: p.gacha.pity | 0, total: p.gacha.total | 0 };
+      if (p.gacha) gachaState = gachaCleanState(p.gacha);
       trials.done = Object.assign({}, p.trials || {});
       if (withFighters && p.fighters) loadProfile(p.fighters);
       if (shopSanitizeYou() || withFighters) turntableDummy.applyConfig(fighterConfigs[0]);
@@ -89,9 +89,18 @@
       acctApplyProfile(r.profile);
       return true;
     }
-    async function acctDraw(n) {
+    async function acctPick(kind, id) {
+      if (acct.busy) return false;
+      acct.busy = true;
+      const r = await acctCall('/api/gacha/pick', { kind, id });
+      acct.busy = false;
+      if (r.error) { onlineToast('⚠️ ' + tr(acctErrText(r.error))); return false; }
+      acctApplyProfile(r.profile);
+      return true;
+    }
+    async function acctDraw(n, wheel) {
       acct.busy = true; renderGachaPanel();
-      const r = await acctCall('/api/gacha/draw', { n });
+      const r = await acctCall('/api/gacha/draw', { n, wheel });
       acct.busy = false;
       if (r.error) { onlineToast('⚠️ ' + tr(acctErrText(r.error))); return null; }
       acctApplyProfile(r.profile);

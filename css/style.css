@@ -689,3 +689,25 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .online-join input { flex: 1; min-width: 0; padding: 5px 9px; border-radius: 8px; background: #0b0814; border: 1px solid #334155; color: #fff; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; font-size: 13px; }
 .online-join input:focus { outline: none; border-color: #38bdf8; }
 #setupStartBtn.waiting, #setupStartBtn[disabled] { filter: grayscale(0.8) brightness(0.7); cursor: not-allowed; }
+/* gacha: wheel tabs + prize picker */
+.gacha-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 12px; background: rgba(6, 4, 11, 0.6); }
+.gacha-tab { padding: 8px 6px; border-radius: 9px; font-weight: 800; font-size: 13px; color: #a5a1c4; background: transparent; border: 0; }
+.gacha-tab.on { background: linear-gradient(100deg, #f0abfc, #a855f7); color: #1a0524; }
+.gacha-tab[disabled] { opacity: .6; }
+.gacha-pick-btn { padding: 10px; border-radius: 12px; font-weight: 900; color: #1a0524; background: linear-gradient(100deg, #fde68a, #f59e0b); border: 0; animation: gpPulse 1.4s ease-in-out infinite; }
+@keyframes gpPulse { 50% { box-shadow: 0 0 18px rgba(253, 230, 138, 0.7); } }
+.gacha-picker { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(5, 3, 15, 0.72); padding: 16px; }
+.gacha-picker.hidden { display: none; }
+.gp-card { position: relative; width: min(760px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.gp-card h3 { text-align: center; font-size: 22px; font-weight: 900; color: #fde68a; letter-spacing: .06em; }
+.gp-body { display: flex; gap: 14px; align-items: stretch; }
+.gp-body canvas { width: 300px; height: 350px; flex: none; border-radius: 14px; background: rgba(6, 4, 11, 0.6); }
+.gp-list { flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 350px; }
+.gp-item { text-align: left; padding: 8px 12px; border-radius: 10px; background: rgba(6, 4, 11, 0.65); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0; }
+.gp-item b { display: block; font-size: 14px; } .gp-item small { color: #94a3b8; font-size: 11px; }
+.gp-item.on { border-color: #f0abfc; background: rgba(88, 28, 135, 0.6); box-shadow: 0 0 12px rgba(240, 171, 252, 0.35); }
+.gp-item[disabled] { opacity: .4; }
+.gp-claim { width: 100%; padding: 12px; font-size: 15px; }
+.gp-note { text-align: center; font-size: 11px; color: #94a3b8; }
+.gp-close { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 99px; background: rgba(6, 4, 11, 0.7); color: #e2e8f0; border: 1px solid rgba(148,163,184,.3); }
+.gp-list.grid2 { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }

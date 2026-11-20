@@ -53,14 +53,27 @@ export const CATALOG = {
   "pity": 60,
   "dupRefund": 5,
   "odds": {
-   "M": 1,
-   "F": 1,
+   "BIG": 1,
    "FX": 30
   },
-  "outfits": {
-   "M": "gacha:outfit:MALE:12",
-   "F": "gacha:outfit:FEMALE:12"
-  },
+  "outfits": [
+   "gacha:outfit:MALE:12",
+   "gacha:outfit:FEMALE:12",
+   "gacha:outfit:MALE:13",
+   "gacha:outfit:FEMALE:13"
+  ],
+  "weapons": [
+   "gacha:weapon:KENSEI:3",
+   "gacha:weapon:TITAN:3",
+   "gacha:weapon:ONMYO:3",
+   "gacha:weapon:MIKO:3",
+   "gacha:weapon:MAGE:3",
+   "gacha:weapon:CLERIC:3",
+   "gacha:weapon:WHIPPER:3",
+   "gacha:weapon:GUNNER:3",
+   "gacha:weapon:REAPER:3",
+   "gacha:weapon:FAN:3"
+  ],
   "fx": [
    {
     "id": "gacha:trail:1",
