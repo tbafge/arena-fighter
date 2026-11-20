@@ -6,7 +6,13 @@
 //   - relays the host's room settings and the "start" message (seed + setup) to everyone
 //   - hands out ICE servers (Cloudflare STUN; TURN from Metered (METERED_ICE_URL secret) or Cloudflare
 //     (TURN_KEY_ID / TURN_KEY_API_TOKEN secrets) when configured)
+//   - routes /api/account|shop|gacha|pay|admin/* to the Accounts Durable Object (server/accounts.js)
 // Static files (the game itself) are served from dist/site by the assets binding.
+
+export { Accounts } from './accounts.js';
+
+const ACCOUNT_ROUTES = /^\/api\/(account|shop|gacha|pay|admin)\//;
+const accountsStub = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName('main'));
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;   // no 0 / O / 1 / I (same alphabet as the client)
 const MAX_PLAYERS = 4;
@@ -19,9 +25,23 @@ export default {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
       const code = (url.searchParams.get('room') || '').toUpperCase();
       if (!CODE_RE.test(code)) return new Response('bad room code', { status: 400 });
+      // the name shown in the room is the ACCOUNT name, looked up from the login token (never taken from the URL)
+      const fwd = new URL(request.url);
+      fwd.searchParams.delete('aname');
+      const token = fwd.searchParams.get('token') || '';
+      fwd.searchParams.delete('token');
+      if (token && env.ACCOUNTS) {
+        try {
+          const r = await accountsStub(env).fetch('https://accounts/api/internal/whoami', { headers: { Authorization: 'Bearer ' + token } });
+          const who = await r.json();
+          if (who && who.name) fwd.searchParams.set('aname', who.name);
+        } catch (e) { /* no account name: falls back to the fighter name */ }
+      }
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
-      return stub.fetch(request);
+      return stub.fetch(new Request(fwd, request));
     }
+    if (url.pathname.startsWith('/api/internal/')) return new Response('not found', { status: 404 });
+    if (ACCOUNT_ROUTES.test(url.pathname)) return accountsStub(env).fetch(request);
     if (url.pathname === '/api/ice') return json(await iceServers(env));
     if (url.pathname === '/api/health') return json({ ok: true });
     return env.ASSETS ? env.ASSETS.fetch(request) : new Response('not found', { status: 404 });
@@ -82,7 +102,8 @@ export class Room {
     const url = new URL(request.url);
     const create = url.searchParams.get('create') === '1';
     const version = (url.searchParams.get('v') || '').slice(0, 16);
-    const name = (url.searchParams.get('name') || 'PLAYER').slice(0, 24);
+    const aname = url.searchParams.get('aname'); // set by the Worker from the login token (account name)
+    const name = (aname || url.searchParams.get('name') || 'PLAYER').slice(0, 24);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -109,7 +130,7 @@ export class Room {
     // seat: the first free one in join order (0 host, then 1 rival, 2 ally, 3 rival 2); the host can rearrange
     const taken = new Set(others.map(ws => this.info(ws).seat));
     let seat = 0; while (taken.has(seat)) seat++;
-    server.serializeAttachment({ id, name, seat, cfg: null, ready: false });
+    server.serializeAttachment({ id, name, seat, cfg: null, ready: false, account: !!aname });
     await this.ctx.storage.put('meta', meta);
     server.send(JSON.stringify({ t: 'welcome', id, seat, host: meta.host, settings: meta.settings }));
     this.broadcastRoom(meta);
@@ -130,7 +151,7 @@ export class Room {
         me.ready = !!msg.on; ws.serializeAttachment(me);
         this.broadcastRoom(meta); break;
       case 'profile': // my fighter design (+ cosmetics) for the match
-        me.cfg = msg.cfg || null; me.links = msg.links | 0; if (typeof msg.name === 'string') me.name = msg.name.slice(0, 24);
+        me.cfg = msg.cfg || null; me.links = msg.links | 0; if (typeof msg.name === 'string' && !me.account) me.name = msg.name.slice(0, 24);
         ws.serializeAttachment(me); this.broadcastRoom(meta); break;
       case 'signal': { // WebRTC offer / answer / ICE candidate for one other player
         const to = this.sockets().find(s => this.info(s).id === msg.to);
