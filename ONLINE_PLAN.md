@@ -218,6 +218,8 @@ PROJECT_NOTES.md (latest state + workflow).
 
 ## 8. Accounts & economy on the server (last phase)
 
+### BUILT (game v0.90) — see PROJECT_NOTES.md "Accounts". Change vs the design below: storage is a SQLite Durable
+### Object (server/accounts.js) instead of D1, so the owner had nothing to set up. Only ADMIN_TOKEN (secret) for PIN resets.
 ### DECIDED DESIGN (owner): account = NAME + PIN (no passwords, no email)
 - One small screen on first launch: Name + PIN (4-6 digits) -> Create account / Log in. The browser then keeps a
   long-lived login token (no typing again on that PC). Same name + PIN on another PC brings everything back.
@@ -252,6 +254,6 @@ PROJECT_NOTES.md (latest state + workflow).
    frame counter instead of wall clock, checksums, twin-sim test). Replays are now possible.
 2. BUILT (v0.84): online 1v1 + 2v2 — rollback, rooms, auto input delay, ping display, version check (EN + ES), peer-to-peer.
 3. BUILT with step 2 (4-player mesh, no relay). Left: real-world test with friends, Cloudflare TURN for players behind strict NATs.
-4. Accounts + server economy (coins, shop, gacha, fighters) — owner will decide later. NO import needed: nobody played the
+4. BUILT (v0.90): accounts (name + PIN) + server economy (coins, shop, gacha, payouts, fighters, Shapes Land, trials). NO import needed: nobody played the
    claude.ai version, everyone starts fresh on the Cloudflare site (its local save is the only one that matters).
 Test each step with real friends (including the farthest pair, e.g. Mexico–Argentina) before moving on.

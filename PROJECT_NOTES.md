@@ -532,6 +532,24 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
   when pushing: rooms refuse players on a different version.
 - Display code must use localSlot for "you" (never fighters[0] / slot 0) and localSlot % 2 for "your team".
 
+## Accounts (game v0.90) — name + PIN, progress on the server
+- Server: server/accounts.js = `Accounts` Durable Object (SQLite; binding ACCOUNTS in wrangler.jsonc, migration v2).
+  NOT D1 (no Cloudflare setup needed). API list at the top of that file. Worker routes /api/account|shop|gacha|pay|admin/*.
+- Prices / gacha pool / Shapes Land caps: server/catalog.js is GENERATED from the game data by `node tools/gen-catalog.js`
+  (after python3 build.py). RE-RUN IT whenever shop items, prices, gacha items or Shapes Land stages change
+  (`CHECK=1 node tools/gen-catalog.js` tells if it is out of date).
+- Client: js/17-account.js. Hosted site only (onlineAvailable()); the claude.ai preview / file:// keep the old local save.
+  Login screen covers the title until logged in; token in localStorage 'afge_token'. While logged in, pveSave /
+  shopSaveOwned / gachaSaveState / saveProfile / trialsSaveDone go to the server (never localStorage); shopBuy, gachaDraw,
+  Battle payout (simOnce 'matchPay' -> acctPayBattle) and Shapes Land payout (pveFinish -> acctPayPve) are server calls.
+  Creating an account imports the local save once ('afge_imported'). Rooms show the account name (token -> Worker -> aname).
+- Limits: 5 wrong PINs = name locked 5 min (20 per IP); 5 new accounts / hour / IP; payouts: 12 s min between Battle
+  matches, 5 s between Shapes Land runs, 4000 coins/day cap; import capped at 50,000 coins.
+- Admin PIN reset (owner): secret ADMIN_TOKEN on the Worker (Cloudflare: Settings > Variables and Secrets), then
+  curl -X POST https://<site>/api/admin/reset-pin -H "Authorization: Bearer <ADMIN_TOKEN>" -d '{"name":"Ana","pin":"1234"}'
+- Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,
+  node tools/accounts-ui-test.js.
+
 - LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
 

@@ -242,6 +242,7 @@
         const first = firstClear ? st.first : 0;
         const total = coins + bonus + first;
         const before = pveCoins;
+        if (acctActive()) { acctPayPve(pveStage, clear, coins); return { clear, bonus, first, total, before, after: before + total, firstClear }; }
         pveCoins += total;
         if (clear) pveCleared[pveStage] = true;
         pveSave();

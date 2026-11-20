@@ -159,14 +159,15 @@
       sfx.play('justDunk');
       titleFx.slash = null; titleFx.nextSlash = performance.now(); // a slash right as the menu opens
     }
+    const _acctOpen = () => typeof acctOverlayOpen === 'function' && acctOverlayOpen(); // login screen on top: it gets the input
     window.addEventListener('keydown', (e) => {
-      if (!titleSplash || uiScreen !== 'TITLE') return;
+      if (!titleSplash || uiScreen !== 'TITLE' || _acctOpen()) return;
       if (['F3', 'F5', 'F11', 'F12'].includes(e.code)) return;
       e.preventDefault(); e.stopImmediatePropagation();
       titleDismissSplash();
     }, true);
     window.addEventListener('pointerdown', (e) => {
-      if (!titleSplash || uiScreen !== 'TITLE') return;
+      if (!titleSplash || uiScreen !== 'TITLE' || _acctOpen()) return;
       e.preventDefault(); e.stopPropagation();
       titleFx.swallowClick = true; // the menu appears under the pointer: don't let this click press a button
       titleDismissSplash();

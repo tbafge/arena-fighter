@@ -36,7 +36,7 @@
       online.wantCreate = !!create;
       onlineRoomCode = code;
       const name = (fighterConfigs[0].name || 'PLAYER').slice(0, 24);
-      const url = `${onlineWsBase()}/ws?room=${code}&create=${create ? 1 : 0}&v=${encodeURIComponent(GAME_VERSION)}&name=${encodeURIComponent(name)}`;
+      const url = `${onlineWsBase()}/ws?room=${code}&create=${create ? 1 : 0}&v=${encodeURIComponent(GAME_VERSION)}&name=${encodeURIComponent(name)}${acct.token ? '&token=' + acct.token : ''}`;
       let ws;
       try { ws = new WebSocket(url); } catch (e) { onlineToast('⚠️ Could not reach the online server'); return; }
       online.ws = ws;

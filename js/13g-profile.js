@@ -27,9 +27,9 @@
       if (!(cfg.weaponSkin <= skins)) cfg.weaponSkin = 0;
     }
 
-    function loadProfile() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) { saved = null; }
+    function loadProfile(fromAccount) {
+      let saved = fromAccount === undefined ? null : fromAccount;
+      if (fromAccount === undefined) try { saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) { saved = null; }
       if (!saved || !Array.isArray(saved.fighters)) return false;
       saved.fighters.slice(0, fighterConfigs.length).forEach((s, i) => {
         if (!s || typeof s !== 'object') return;

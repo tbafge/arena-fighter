@@ -245,10 +245,14 @@
       if (!it || shopOwns(id) || pveCoins < it.price) return;
       if (shopConfirm !== id) { shopConfirm = id; sfx.play('ui'); renderShop(); setTimeout(() => { if (shopConfirm === id) { shopConfirm = null; renderShop(); } }, 2600); return; }
       shopConfirm = null;
+      if (acctActive()) { acctBuy(id).then(ok => { if (ok) _shopBought(id, it); else renderShop(); }); return; }
       pveCoins -= it.price;
       pveSave();
       shopOwned.add(id);
       shopSaveOwned();
+      _shopBought(id, it);
+    }
+    function _shopBought(id, it) {
       updateCoinBadges();
       sfx.play('gong');
       if (shopEquipState(it).ok) shopEquip(id); // wear it right away when it fits your fighter

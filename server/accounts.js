@@ -32,8 +32,8 @@ const CREATES_PER_HOUR = 5;               // per IP
 const MAX_BLOB = 32 * 1024;               // fighters / trials JSON
 const IMPORT_MAX_COINS = 50000;
 const DAILY_PAY_CAP = 4000;               // coins from Battle + Shapes Land per UTC day
-const BATTLE_GAP_MS = 20 * 1000;          // a Battle match can't end faster than this
-const PVE_GAP_MS = 10 * 1000;
+const BATTLE_GAP_MS = 12 * 1000;          // a Battle match can't end faster than this
+const PVE_GAP_MS = 5 * 1000;
 
 const ERR = {
   'bad-name': 400, 'bad-pin': 400, 'bad-request': 400, 'name-taken': 409, 'wrong-pin': 401, 'no-account': 401,

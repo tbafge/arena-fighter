@@ -599,7 +599,7 @@
         // Battle pays coins too: 30 for a win, 15 for a loss (Shapes Land wallet, 13d)
         const myTeam = localSlot % 2; // offline always team 0
         const matchCoins = winnerSlot === myTeam ? 30 : 15;
-        if (gameMode === 'AI' && typeof pveCoins === 'number') simOnce('matchPay', () => { pveCoins += matchCoins; pveSave(); updateCoinBadges(); });
+        if (gameMode === 'AI' && typeof pveCoins === 'number') simOnce('matchPay', () => { if (acctActive()) acctPayBattle(winnerSlot === myTeam); else { pveCoins += matchCoins; pveSave(); } updateCoinBadges(); });
         showCenterBanner('CELESTIAL VERDICT', `${winner.name} TRIUMPH${is2v2 ? '' : 'S'}!`, 2600);
         setTimeout(() => {
           if (uiScreen !== 'MATCH' || gameState !== 'MATCH_OVER') return; // player already left the match
@@ -607,7 +607,7 @@
           document.getElementById('victorySub').textContent = is2v2 ? `${winner.classObj.name} • 2v2 Champions` : `${winner.classObj.name} • ${winner.perkObj.name} Sovereign`;
           renderMatchStats('ALL');
           const mc = document.getElementById('victoryCoins');
-          if (mc) mc.innerHTML = gameMode === 'AI' ? `+${matchCoins} 🪙 <small>${winnerSlot === myTeam ? 'victory' : 'good fight'} · wallet ${pveCoins.toLocaleString()}</small>` : '';
+          if (mc) mc.innerHTML = gameMode !== 'AI' ? '' : acctActive() ? (acct.battleHtml || '…') : `+${matchCoins} 🪙 <small>${winnerSlot === myTeam ? 'victory' : 'good fight'} · wallet ${pveCoins.toLocaleString()}</small>`;
           const modal = document.getElementById('victoryModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');

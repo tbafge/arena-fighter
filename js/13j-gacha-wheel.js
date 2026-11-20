@@ -50,13 +50,25 @@
     }
 
     function gachaDraw(n) {
-      if (gachaWheel.spinning) return null;
+      if (gachaWheel.spinning || acct.busy) return null;
       const cost = GACHA_COST * n;
       if (pveCoins < cost) { sfx.play('ui'); return null; }
+      if (acctActive()) { acctDraw(n).then(results => { if (results) _gachaShow(results); else renderGachaPanel(); }); return null; }
       pveCoins -= cost;
       const results = [];
       for (let i = 0; i < n; i++) results.push(gachaRollOne());
-      shopSaveOwned(); pveSave(); gachaSaveState(); updateCoinBadges();
+      shopSaveOwned(); pveSave(); gachaSaveState();
+      return _gachaShow(results);
+    }
+    // a server draw result {tier, id, dup, pity} -> what the wheel shows
+    function gachaDescribe(r) {
+      if (r.tier === 'NONE') return { tier: 'NONE', name: 'Nothing', sub: 'Better luck next spin' };
+      if (r.tier === 'FX') { const it = gachaFxPool().find(x => x.id === r.id) || { name: r.id, kind: 'title' }; return Object.assign({}, r, { name: it.name, sub: GACHA_KIND_LABEL[it.kind] }); }
+      const o = OUTFITS[r.tier === 'M' ? 'MALE' : 'FEMALE'][12];
+      return Object.assign({}, r, { name: o.name, sub: `${r.tier === 'M' ? 'Male' : 'Female'} outfit` });
+    }
+    function _gachaShow(results) {
+      updateCoinBadges();
       const rank = { M: 3, F: 3, FX: 2, NONE: 1 };
       const best = results.reduce((a, b) => rank[b.tier] > rank[a.tier] ? b : a, results[0]);
       gachaStartSpin(best, results);
@@ -190,7 +202,7 @@
       const oc = document.getElementById('gachaOwned'); if (oc) oc.textContent = `${owned}/8 collected`;
       [['gachaBtn1', 1], ['gachaBtn10', 10]].forEach(([id, n]) => {
         const b = document.getElementById(id); if (!b) return;
-        b.disabled = gachaWheel.spinning || pveCoins < GACHA_COST * n;
+        b.disabled = gachaWheel.spinning || acct.busy || pveCoins < GACHA_COST * n;
       });
       const back = document.getElementById('gachaBack'); if (back) back.disabled = gachaWheel.spinning;
     }

@@ -66,6 +66,7 @@
     const trials = { idx: 0, step: 0, count: 0, idle: 0, cls: null, last: null, done: {}, flash: 0, clearedAt: 0 };
     try { trials.done = JSON.parse(localStorage.getItem('afge_trials') || '{}') || {}; } catch (e) { trials.done = {}; }
 
+    function trialsSaveDone() { try { localStorage.setItem('afge_trials', JSON.stringify(trials.done)); } catch (e) { /* storage blocked */ } }
     function trialList() { return COMBO_TRIALS[fighters[0].classObj.id] || COMBO_TRIALS.KENSEI; }
     function currentTrial() { return trialList()[trials.idx]; }
 
@@ -140,7 +141,7 @@
       if (trials.step >= tr.steps.length) {
         const key = fighters[0].classObj.id + ':' + trials.idx;
         trials.done[key] = true;
-        try { localStorage.setItem('afge_trials', JSON.stringify(trials.done)); } catch (e) { /* storage blocked */ }
+        trialsSaveDone();
         trials.flash = 90;
         trials.clearedAt = 90;
         showCenterBanner(tr.name, 'TRIAL CLEAR!', 1300);
