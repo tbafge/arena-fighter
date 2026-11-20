@@ -46,3 +46,14 @@ print(f"Built {SITE.relative_to(ROOT)} (hosted site)")
 ver = re.search(r"GAME_VERSION = '([^']+)'", (ROOT / "js" / "00v-version.js").read_text(encoding="utf-8")).group(1)
 (SITE.parent / "version.json").write_text('{"version": "%s"}\n' % ver, encoding="utf-8")
 print(f"Built dist/site/version.json (v{ver})")
+
+# _headers (Cloudflare static assets): browsers must re-check the page on every load (it's one file that changes on
+# every release), so an update is picked up by a normal reload; the version file is never cached at all.
+(SITE.parent / "_headers").write_text("""/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-store
+""", encoding="utf-8")
+print("Built dist/site/_headers (no-cache for the page)")

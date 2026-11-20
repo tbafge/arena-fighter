@@ -564,6 +564,8 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - build.py writes dist/site/version.json; js/16b-version-check.js fetches it (load, every 60 s, tab focus) and shows
   #versionScreen ("New version available · Reload") when it differs from GAME_VERSION. Never mid-match (waits).
   Test: node tools/version-screen-test.js (local Worker).
+- build.py also writes dist/site/_headers: Cache-Control no-cache for the page, no-store for version.json, so a
+  normal reload always picks up a new release (before this, browsers could keep showing an old cached page).
 
 ## Combat tweaks (game v0.93)
 - Kensei ult (R) dashes at nearestEnemy(f) (05b) when within dash reach, else mouse / bot aim; Onmyo Stun Orb (Q) locks f.orbTarget = nearest enemy at cast.
