@@ -116,6 +116,11 @@ PROJECT_NOTES.md (latest state + workflow).
   the healthy PC 141 -> 40 (near) and 163 -> 58 (far) frames per 45 s, game speed 55 -> 58.5 fps; alt-tab 233 -> 0.
 - Next real test: ask players to press F3 and screenshot the overlay; check chrome "graphics acceleration" on slow PCs.
 
+### Real-world result (v0.89): 4-player 2v2 Argentina + Colombia + Mexico + USA
+- Owner: "ran excellently, barely any lag", smooth and responsive; one or two isolated, non-disruptive oddities.
+- Online steps 0-3 are DONE and validated with real players. Remaining: optional desync recovery / binary packets
+  (only if problems show up), and step 4 (accounts) whenever the owner decides.
+
 ### v0.86: seats + frozen tabs
 - Lobby: anyone can click "🪑 Sit here" on an empty / bot seat ('seat' message; server refuses taken seats and seat
   changes during a match). E.g. a friend joins (rival seat 1) and sits in the ally seat 2 -> 2 friends vs 2 bots.
