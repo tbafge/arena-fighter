@@ -550,11 +550,20 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,
   node tools/accounts-ui-test.js.
 
-- LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
+- LIVE claude.ai page = game v0.91 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
 
 - The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
   import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
+
+## Gacha wave 2 (game v0.91)
+- Two wheels on the gacha screen (tabs): OUTFIT and WEAPON. Both: 0.8% "outfit / weapon OF YOUR CHOICE", 30% effect or
+  title, 69.2% nothing; separate 60-draw pity each. The big prize gives a pick (gachaState.pickO / pickW), used in the
+  picker (live preview) any time; if everything is owned it refunds 5. Server: /api/gacha/draw {n, wheel}, /api/gacha/pick.
+- New outfits (js/12xb): MALE 13 Abyssal Dragon Sovereign, FEMALE 13 Starfall Oracle.
+- Gacha weapons (js/12qb): weapon style 3 for every class, item 'gacha:weapon:<CLASS>:3', own designs + glow.
+  Whip / pistol go through wrapped drawWhipSkin / drawPistolSkin. Never sold, bots never use them.
+- After changing any gacha / shop item: python3 build.py && node tools/gen-catalog.js (server prices + prize lists).
 
 ## Art direction decided (not built yet): taller anime proportions
 - Owner picked from mock-ups (existing art re-proportioned at runtime in a throwaway page, no code changed):
