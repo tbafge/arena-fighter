@@ -148,6 +148,16 @@ export class Room {
         me.seat = seat; ws.serializeAttachment(me);
         this.broadcastRoom(meta); break;
       }
+      case 'swap': { // host: two seats trade places (players and/or empty / bot seats), lobby only
+        const a = msg.a | 0, b = msg.b | 0;
+        if (!isHost || meta.started || a === b || a < 0 || b < 0 || a >= MAX_PLAYERS || b >= MAX_PLAYERS) return;
+        for (const s of this.sockets()) {
+          const info = this.info(s);
+          if (info.seat === a) { info.seat = b; s.serializeAttachment(info); }
+          else if (info.seat === b) { info.seat = a; s.serializeAttachment(info); }
+        }
+        this.broadcastRoom(meta); break;
+      }
       case 'start': // host: everybody starts the same match (seed, setup, configs per slot)
         if (!isHost) return;
         meta.started = true; await this.ctx.storage.put('meta', meta);

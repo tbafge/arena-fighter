@@ -303,7 +303,7 @@
       'WAITING FOR THE HOST': 'ESPERANDO AL ANFITRIÓN', 'CONNECTING PLAYERS': 'CONECTANDO JUGADORES', 'Connecting': 'Conectando',
       'Waiting for the host': 'Esperando al anfitrión', 'A {}v{} is for exactly {} players': 'Un {}v{} es para exactamente {} jugadores',
       'That room runs v{}': 'Esa sala usa la v{}', 'you have v{}. Reload the page to update': 'vos tenés la v{}. Recargá la página para actualizar',
-      '{}/{} players': '{}/{} jugadores', 'You are the host': 'Sos el anfitrión', 'Online': 'En línea', 'Waiting for a player': 'Esperando a un jugador', 'Sit here': 'Sentarme acá', 'Your Ally · Player': 'Tu aliado · Jugador',
+      '{}/{} players': '{}/{} jugadores', 'You are the host': 'Sos el anfitrión', 'Online': 'En línea', 'Waiting for a player': 'Esperando a un jugador', 'Sit here': 'Sentarme acá', 'Swap': 'Intercambiar', 'Swap here': 'Intercambiar acá', 'Cancel': 'Cancelar', 'Your Ally · Player': 'Tu aliado · Jugador',
       'Rival 1 · Player': 'Rival 1 · Jugador', 'Rival 2 · Player': 'Rival 2 · Jugador', 'Opponent · Player': 'Oponente · Jugador',
       '☢️ Wastelands': '☢️ Tierras Baldías', 'Ruined highway, wrecks and rusted drums': 'Autopista en ruinas, chatarra y tambores oxidados',
       'SCORCHED WASTELANDS DUEL': 'DUELO EN LAS TIERRAS BALDÍAS CALCINADAS', 'ASHEN WASTELANDS DUEL': 'DUELO EN LAS TIERRAS BALDÍAS CENICIENTAS',

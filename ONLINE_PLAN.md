@@ -125,6 +125,8 @@ PROJECT_NOTES.md (latest state + workflow).
   "⏳ Waiting for NAME…" (banner after ~1/3 s of waiting), and the match only ends after 30 s of silence or a
   closed connection. When the tab comes back, the match continues in sync (tested by pausing a page's JS 12 s).
 - Keys / mouse buttons are released on window blur or hidden tab (no fighter walking on by itself after alt-tab).
+- v0.87: host-only "⇄ Swap" on every 2v2 seat card (own card too): pick one, then "⇄ Swap here" on another; the two
+  seats trade places (people, bots, empty). Server 'swap' message (host only, lobby only). Works with a full room.
 
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).

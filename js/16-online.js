@@ -339,6 +339,24 @@
       onlineSend({ t: 'seat', seat });
     }
 
+    // host, 2v2: pick a seat card, then another one -> the two seats trade places (people and bot / empty seats)
+    let onlineSwapPick = null; // absolute seat picked first
+    function onlineSwapClick(d) {
+      if (!onlineConnected() || !onlineIsHost() || !is2v2 || netSession) return;
+      const seat = d ^ onlineMySeat();
+      sfx.play('ui');
+      if (onlineSwapPick === null) { onlineSwapPick = seat; refreshSetupScreen(); return; }
+      const a = onlineSwapPick; onlineSwapPick = null;
+      if (a !== seat) {
+        // bot flags travel with their seat's contents (seat 0 never holds a bot)
+        const ba = a > 0 && onlineSlots[a] === 'BOT', bb = seat > 0 && onlineSlots[seat] === 'BOT';
+        if (a > 0) onlineSlots[a] = bb ? 'BOT' : 'WAIT';
+        if (seat > 0) onlineSlots[seat] = ba ? 'BOT' : 'WAIT';
+        onlineSend({ t: 'swap', a, b: seat });
+      }
+      refreshSetupScreen();
+    }
+
     // ---------- Multiplayer screen ----------
     function onlineRefreshPings() {
       for (let d = 0; d < 4; d++) {
@@ -433,6 +451,16 @@
               (host && is2v2 ? `<button onclick="onlineSetSlot(${d}, 'BOT')" class="bot-btn">🎲 Add random bot</button>` : '');
           }
         }
+        // host swap buttons on every card (2v2): "⇄ Swap" -> then "⇄ Swap here" on the other card
+        if (host && is2v2 && onlineConnected()) {
+          for (let d = 0; d < 4; d++) {
+            const btns = document.getElementById('setupBotBtns-' + d);
+            if (!btns) continue;
+            const seat = d ^ mine;
+            const label = onlineSwapPick === null ? '⇄ Swap' : (onlineSwapPick === seat ? '✕ Cancel' : '⇄ Swap here');
+            btns.insertAdjacentHTML('beforeend', `<button onclick="onlineSwapClick(${d})" class="bot-btn${onlineSwapPick === seat ? ' on' : ''}">${label}</button>`);
+          }
+        } else onlineSwapPick = null;
         onlineRefreshPings();
         const start = document.getElementById('setupStartBtn');
         if (start && onlineConnected()) {
