@@ -104,6 +104,18 @@ PROJECT_NOTES.md (latest state + workflow).
 - Deploy: Cloudflare dashboard > Workers & Pages > Create > Import a repository (tbafge/arena-fighter), build
   command `python3 build.py`, deploy command `npx wrangler deploy`. Every push to main redeploys.
 
+### First real test (Argentina-Argentina) + tuning (game v0.85)
+- Worked, but short freezes + lag. Main cause: the friend's PC ran at 15 FPS (drawing too slow), so its inputs came in
+  clumps and it fell behind -> the other player's game waited.
+- Fixes: main loop (14) online never throws time away (up to 1 s), up to 30 catch-up steps per frame, skips drawing
+  while behind (at most 200 ms without a picture); hidden tab keeps the match running (worker timer, no drawing);
+  prediction window 8 -> 12 frames (snapshots 24); time sync waits spread out (1 tick per 4, max 3 per check);
+  netAutoDelay ~80% of one-way trip (30 ms -> 1, 60 -> 2, 100 -> 3, 150 -> 4, 200+ -> 5); F3 overlay shows ping,
+  input delay, frames guessed ahead, freezes, sync waits, skipped draws, desyncs, corrections; HUD says "Online".
+- Measured (tools/netplay-test.js SLOW=1 = one PC at ~15 FPS with 250 ms hiccups; HIDE=1 = alt-tab 4 s): freezes on
+  the healthy PC 141 -> 40 (near) and 163 -> 58 (far) frames per 45 s, game speed 55 -> 58.5 fps; alt-tab 233 -> 0.
+- Next real test: ask players to press F3 and screenshot the overlay; check chrome "graphics acceleration" on slow PCs.
+
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
 - Basic float math (+ − × ÷, sqrt) is IEEE-exact across browsers, so NO full fixed-point rewrite.

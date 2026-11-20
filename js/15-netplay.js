@@ -15,16 +15,18 @@
     //       movement / aim / held buttons, no new presses)
     //   Every NET_CHECK_EVERY frames the confirmed state's checksum is exchanged: a mismatch = desync (reported).
     // ============================================================================
-    const NET_MAX_PREDICTION = 8;  // frames we may run ahead of the slowest confirmed remote input
+    const NET_MAX_PREDICTION = 12; // frames we may run ahead of the slowest confirmed remote input (~200 ms: a slow
+                                   // PC's hiccup or a Wi-Fi burst makes corrections a bit bigger instead of freezing)
     const NET_CHECK_EVERY = 30;    // checksum exchange interval (frames)
-    const NET_SNAPSHOTS = 16;      // how many past frames can be rolled back to
+    const NET_SNAPSHOTS = 24;      // how many past frames can be rolled back to (> prediction window + delay)
     const NET_MAX_RESEND = 24;     // max input frames per packet
 
     let netSession = null;
 
     // Input delay from the round-trip time measured in the lobby: hides most of the one-way trip so rollbacks
     // stay short (~1 frame on a nearby link, 3-4 for Mexico <-> Argentina).
-    function netAutoDelay(rttMs) { return Math.max(1, Math.min(4, Math.round((rttMs / 2) / (1000 / 60) * 0.6))); }
+    // ~80% of the one-way trip: ping 30 ms -> 1 frame, 60 -> 2, 100 -> 3, 150 -> 4, 200+ -> 5
+    function netAutoDelay(rttMs) { return Math.max(1, Math.min(5, Math.round((rttMs / 2) / (1000 / 60) * 0.8 + 0.5))); }
 
     function _netRec(r) { return [r.move | 0, r.ax | 0, r.ay | 0, r.held | 0, r.press | 0]; }
     function _netObj(a) { return { move: a[0], ax: a[1], ay: a[2], held: a[3], press: a[4] }; }
@@ -60,10 +62,12 @@
       for (let f = 1; f <= netSession.delay; f++) netSession.local.set(simFrame + f, _NET_EMPTY);
       netSession.snaps.set(simFrame, simSave());
       simInputHook = _netInputsFor;
+      if (typeof netBackgroundTicker === 'function') netBackgroundTicker(true); // keep running in a hidden tab (14)
       return netSession;
     }
 
     function netStop() {
+      if (typeof netBackgroundTicker === 'function') netBackgroundTicker(false);
       simInputHook = null;
       netSession = null;
       localSlot = 0;
@@ -221,11 +225,12 @@
       // 2. too far ahead of confirmed remote inputs -> wait (keep sending so they can catch up)
       if (simFrame + 1 - minConf > NET_MAX_PREDICTION) { n.stats.stalls++; _netSend(); return; }
       // time sync: if we are ahead of the others on average, give up a tick now and then (GGPO-style)
-      if (n.waitFrames > 0) { n.waitFrames--; n.stats.timeSyncWaits++; _netSend(); return; }
-      if (n.tick % 20 === 0) {
+      // spread out: at most one skipped tick every 4 ticks (a single 16 ms frame is invisible; 4 in a row is a hitch)
+      if (n.waitFrames > 0 && n.tick % 4 === 0) { n.waitFrames--; n.stats.timeSyncWaits++; _netSend(); return; }
+      if (n.tick % 30 === 0) {
         let worst = 0;
         for (const s of n.remotes) worst = Math.max(worst, ((simFrame - n.confirmed[s]) - (n.peerAdv[s] || 0)) / 2);
-        if (worst >= 1.5) n.waitFrames = Math.min(4, Math.floor(worst));
+        n.waitFrames = worst >= 1.5 ? Math.min(3, Math.floor(worst)) : 0;
       }
 
       // 3. local input for (now + delay), then send

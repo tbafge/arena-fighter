@@ -17,9 +17,15 @@ const PROFILES = {
 };
 const pick = process.argv[3] ? process.argv[3].split(',') : Object.keys(PROFILES);
 
-async function setupPage(p, { scen, slot, delay }) {
-  await p.evaluate(({ scen, slot, delay }) => {
+async function setupPage(p, { scen, slot, delay, slow }) {
+  await p.evaluate(({ scen, slot, delay, slow }) => {
+    window.__slow = !!slow;
     renderArenaAndScene = () => {}; drawMenuPreviews = () => {};          // no drawing: keeps 60 Hz in headless
+    // SLOW=1: page B plays the "15 FPS PC": every drawn frame costs ~60 ms of CPU, and every ~2 s one costs 250 ms
+    if (window.__slow) {
+      let k = 0;
+      renderArenaAndScene = () => { const ms = (++k % 30 === 0) ? 250 : 60; const t = performance.now(); while (performance.now() - t < ms) { /* busy */ } };
+    }
     const nativeRandom = Math.random;
     let s = (scen * 7919 + 13) >>> 0;
     Math.random = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -50,7 +56,7 @@ async function setupPage(p, { scen, slot, delay }) {
     // start the session in the same JS task as the match: both sides must begin at frame 0
     window.__desyncs = [];
     netStart({ localSlot: slot, humans: [0, 1], delay, send: m => window.__netOut(m), onDesync: d => window.__desyncs.push(d) });
-  }, { scen, slot, delay });
+  }, { scen, slot, delay, slow });
 }
 
 (async () => {
@@ -80,7 +86,15 @@ async function setupPage(p, { scen, slot, delay }) {
     }
     const scen = pi;
     await setupPage(A, { scen, slot: 0, delay: prof.delay });
-    await setupPage(B, { scen, slot: 1, delay: prof.delay });
+    await setupPage(B, { scen, slot: 1, delay: prof.delay, slow: !!process.env.SLOW });
+    if (process.env.HIDE) setTimeout(() => {
+      B.evaluate(() => {
+        const raf = window.requestAnimationFrame;
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        window.requestAnimationFrame = () => 0;                 // what a background tab does
+        setTimeout(() => { delete document.hidden; window.requestAnimationFrame = raf; raf(gameLoop); }, 4000);
+      }).catch(() => {});
+    }, 8000);
     const t0 = Date.now();
     while (Date.now() - t0 < SECS * 1000) {
       await A.waitForTimeout(1000);
@@ -90,7 +104,7 @@ async function setupPage(p, { scen, slot, delay }) {
     const wall = (Date.now() - t0) / 1000;
     const res = await Promise.all(pages.map(p => p.evaluate(() => {
       const n = netSession;
-      return { frame: simFrame, state: gameState, rounds: fighters[0].roundsWon + '-' + fighters[1].roundsWon,
+      return { drawsSkipped: n.stats.drawsSkipped || 0, frame: simFrame, state: gameState, rounds: fighters[0].roundsWon + '-' + fighters[1].roundsWon,
         hp: fighters.map(f => Math.round(f.hp)), stats: n.stats, rtt: Math.round(n.rtt), desyncs: window.__desyncs,
         sums: [...n.sums.entries()].filter(([f]) => f <= n.checkedTo), roster: fighters.map(f => f.classObj.id).join(' v ') };
     })));

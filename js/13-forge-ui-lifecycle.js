@@ -517,7 +517,7 @@
       const diff = aiDifficulty.charAt(0) + aiDifficulty.slice(1).toLowerCase();
       document.getElementById('hudModeText').textContent = gameMode === 'TRAINING'
         ? 'TRAINING · DUMMY RESETS AFTER 2s'
-        : `${is2v2 ? '2v2' : '1v1'} · ${diff} bots · First to 2`;
+        : `${is2v2 ? '2v2' : '1v1'} · ${onlineMatchSetup ? 'Online' : diff + ' bots'} · First to 2`;
       document.getElementById('hudTopP1').textContent = is2v2 ? 'YOUR TEAM' : fighters[localSlot].name;
       document.getElementById('hudTopP2').textContent = gameMode === 'TRAINING' ? 'DUMMY' : (is2v2 ? 'RIVALS' : fighters[localSlot ^ 1].name);
       document.getElementById('combatHud').classList.toggle('training', gameMode === 'TRAINING');

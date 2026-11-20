@@ -72,13 +72,23 @@
         `CPU work ${perfMeter.workMs.toFixed(1)} ms · frame ${perfMeter.gapMs.toFixed(0)} ms (browser/GPU ${Math.max(0, perfMeter.gapMs - perfMeter.workMs).toFixed(0)} ms)`,
         `Graphics: ${GFX.level}${GFX.auto ? ' (auto)' : ''} · [G] change`
       ];
+      if (netSession) { // online: what the connection is doing (for testing with friends)
+        const n = netSession, st = n.stats;
+        const ping = typeof onlineMaxRtt === 'function' ? Math.round(onlineMaxRtt()) : Math.round(n.rtt);
+        let ahead = 0; for (const s of n.remotes) ahead = Math.max(ahead, simFrame - n.confirmed[s]);
+        lines.push(`Online: ping ${ping} ms · input delay ${n.delay} · guessing ${ahead} frames ahead`);
+        lines.push(`Freezes ${st.stalls} · sync waits ${st.timeSyncWaits} · skipped draws ${st.drawsSkipped || 0} · desyncs ${st.desyncs}`);
+        lines.push(`Corrections ${st.rollbacks} (biggest ${st.maxDepth} frames) · ${(st.replayed / Math.max(1, simFrame)).toFixed(2)} replayed per frame`);
+      }
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.font = '700 12px "Rajdhani", monospace';
       ctx.fillStyle = 'rgba(9, 6, 18, 0.78)';
-      ctx.fillRect(8, canvas.height - 64, 330, 56);
+      const boxH = 8 + lines.length * 16, boxW = lines.length > 3 ? 470 : 330;
+      const bottom = canvas.height - (typeof uiScreen !== 'undefined' && uiScreen === 'MATCH' ? 76 : 8); // above the skill bar
+      ctx.fillRect(8, bottom - boxH, boxW, boxH);
       ctx.fillStyle = perfMeter.fps >= 55 ? '#86efac' : (perfMeter.fps >= 40 ? '#fde68a' : '#fca5a5');
-      lines.forEach((l, i) => ctx.fillText(l, 16, canvas.height - 46 + i * 16));
+      lines.forEach((l, i) => ctx.fillText(l, 16, bottom - boxH + 14 + i * 16));
       ctx.restore();
     }
 
@@ -97,25 +107,47 @@
       }
     });
 
-    function gameLoop(now) {
-      if (typeof now !== 'number') now = performance.now();
+    // Online matches: the other players' games wait for ours, so a slow PC must keep the GAME on time even if it can't
+    // keep the PICTURE on time. Online we never throw time away (up to 1 s), allow more catch-up steps per frame, and
+    // skip drawing while we are behind (at least one picture every 200 ms). Offline nothing changes.
+    const NET_MAX_STEPS_PER_FRAME = 30;
+    let _lastDrawAt = 0;
+    function _simSteps(now) {
       if (_lastFrameAt === null) _lastFrameAt = now - SIM_STEP_MS;
       let dt = now - _lastFrameAt;
       _lastFrameAt = now;
-      if (dt > 250) dt = SIM_STEP_MS; // tab was in the background: don't fast-forward
+      if (netSession) { if (dt > 1000) dt = 1000; }
+      else if (dt > 250) dt = SIM_STEP_MS; // tab was in the background: don't fast-forward
       _simBacklog += dt;
-
-      const t0 = performance.now();
+      const maxSteps = netSession ? NET_MAX_STEPS_PER_FRAME : MAX_STEPS_PER_FRAME;
       let steps = 0;
-      while (_simBacklog >= SIM_STEP_MS && steps < MAX_STEPS_PER_FRAME) {
+      while (_simBacklog >= SIM_STEP_MS && steps < maxSteps) {
         if (netSession) netTick(); else updateGamePhysics(); // online: the rollback session drives the sim (15)
         _simBacklog -= SIM_STEP_MS;
         steps++;
       }
-      if (steps === MAX_STEPS_PER_FRAME) _simBacklog = 0;
+      if (steps === maxSteps) _simBacklog = 0;
+      return steps;
+    }
+    // behind = more than 2 frames of game time still to simulate, or the others are clearly ahead of us
+    function _netBehind() {
+      if (!netSession) return false;
+      if (_simBacklog >= SIM_STEP_MS * 2) return true;
+      for (const s of netSession.remotes) if ((netSession.peerFrame[s] || 0) > simFrame + 3) return true;
+      return false;
+    }
+
+    function gameLoop(now) {
+      if (typeof now !== 'number') now = performance.now();
+      const t0 = performance.now();
+      const steps = _simSteps(now);
+      // online + behind: catch up first, draw later (but never freeze the picture for more than 200 ms)
+      const skipDraw = steps > 0 && _netBehind() && now - _lastDrawAt < 200;
+      if (skipDraw && netSession) netSession.stats.drawsSkipped = (netSession.stats.drawsSkipped || 0) + 1;
 
       // Draw when the game advanced (menus animate every frame)
-      if (steps > 0 || gameState === 'MENU') {
+      if (!skipDraw && (steps > 0 || gameState === 'MENU')) {
+        _lastDrawAt = now;
         const ctx = canvas.getContext('2d');
         renderArenaAndScene(ctx, canvas.width, canvas.height);
         if (steps > 0) drawMenuPreviews();
@@ -123,6 +155,18 @@
       }
       updatePerfMeter(now, steps, performance.now() - t0);
       requestAnimationFrame(gameLoop);
+    }
+
+    // Hidden tab (alt-tab to Discord...): the browser stops calling requestAnimationFrame, which would freeze an online
+    // match for everyone. A tiny worker timer keeps the game logic running (no drawing) while the tab is hidden.
+    let _bgTicker = null;
+    function netBackgroundTicker(on) {
+      if (on && !_bgTicker) {
+        try {
+          _bgTicker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},16)'], { type: 'text/javascript' })));
+          _bgTicker.onmessage = () => { if (document.hidden && netSession) _simSteps(performance.now()); };
+        } catch (e) { _bgTicker = null; } // workers blocked (e.g. inside an artifact): nothing to do
+      } else if (!on && _bgTicker) { _bgTicker.terminate(); _bgTicker = null; }
     }
 
     window.onload = function () {
