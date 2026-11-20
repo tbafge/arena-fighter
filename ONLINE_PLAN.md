@@ -228,8 +228,8 @@ PROJECT_NOTES.md (latest state + workflow).
   Server performs shop purchases (price check), gacha draws (same odds / pity / refunds, server RNG), Battle payouts
   (30 / 15) and Shapes Land payouts (sanity caps). Client only shows results.
 - Forgotten PIN: owner-only admin reset (secret ADMIN_TOKEN on the Worker + a small /api/admin/reset-pin endpoint).
-- Suggested defaults (owner to confirm): accounts REQUIRED; on account creation, import that browser's current local
-  save once; online rooms use the account name.
+- CONFIRMED by owner: accounts REQUIRED; on account creation, import that browser's current local save ONCE;
+  online rooms show the ACCOUNT name. Clearing browser storage = just log in again (progress is on the server).
 - Build after the weekly usage reset, in a fresh session: "build accounts from ONLINE_PLAN step 4".
 - Simple login (username + password, or a friend code).
 - Clearing the browser / a new PC / another browser: with accounts nothing is lost. The browser only keeps a login
