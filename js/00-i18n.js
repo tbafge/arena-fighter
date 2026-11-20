@@ -329,7 +329,7 @@
       'That room runs v{}': 'Esa sala usa la v{}', 'you have v{}. Reload the page to update': 'vos tenés la v{}. Recargá la página para actualizar',
       '{}/{} players': '{}/{} jugadores', 'You are the host': 'Sos el anfitrión', 'Online': 'En línea', 'Waiting for a player': 'Esperando a un jugador', 'Sit here': 'Sentarme acá', 'Swap': 'Intercambiar', 'Swap here': 'Intercambiar acá', 'Cancel': 'Cancelar', "I'M READY": 'ESTOY LISTO', 'READY TO FIGHT': 'LISTO PARA PELEAR', 'WAITING FOR EVERYONE TO BE READY': 'ESPERANDO QUE TODOS ESTÉN LISTOS', 'Your Ally · Player': 'Tu aliado · Jugador',
       // ---------- accounts ----------
-      'Welcome': 'Bienvenido',
+      'Welcome': 'Bienvenido', 'Your name is your account name': 'Tu nombre es el de tu cuenta',
       'New account': 'Cuenta nueva', 'Log in': 'Entrar', 'NAME': 'NOMBRE', 'Your name': 'Tu nombre', 'PIN (4 to 6 digits)': 'PIN (de 4 a 6 números)',
       'Create account': 'Crear cuenta', 'Write your PIN down.': 'Anotá tu PIN.',
       'Your name + PIN is how you get your progress back on any PC.': 'Con tu nombre + PIN recuperás tu progreso en cualquier PC.',

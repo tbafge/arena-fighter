@@ -45,12 +45,16 @@ const check = (ok, what, extra) => { console.log((ok ? 'ok   ' : 'FAIL ') + what
   const s4 = await A.evaluate(() => ({ coins: pveCoins, html: acct.battleHtml }));
   check(s4.coins === c0 + 30 && /\+30/.test(s4.html), 'battle win paid by the server', s4);
   // fighter design saved to the account
-  await A.evaluate(() => { fighterConfigs[0].name = 'ANA FIGHTER'; saveProfile(true); });
+  await A.evaluate(() => { fighterConfigs[0].hairColor = '#123456'; saveProfile(true); });
+  // the name is locked to the account name in Customize
+  const nm = await A.evaluate(() => { openForge(0, 'TITLE'); const i = document.getElementById('fighterNameInput'); updateFighterConfig('name', 'HACKER'); return { ro: i.readOnly, val: i.value, cfg: fighterConfigs[0].name }; });
+  check(nm.ro && nm.val === NAME.toUpperCase() && nm.cfg === NAME.toUpperCase(), 'fighter name locked to the account name', nm);
+  await A.evaluate(() => openTitle());
   await A.waitForTimeout(600);
   // reload: logged in again with the token, same progress
   await A.reload(); await A.waitForFunction(() => acctActive(), null, { timeout: 8000 }).catch(() => {});
-  const s5 = await A.evaluate(() => ({ active: acctActive(), open: acctOverlayOpen(), coins: pveCoins, fname: fighterConfigs[0].name }));
-  check(s5.active && !s5.open && s5.coins === s4.coins && s5.fname === 'ANA FIGHTER', 'reload keeps you logged in', s5);
+  const s5 = await A.evaluate(() => ({ active: acctActive(), open: acctOverlayOpen(), coins: pveCoins, fname: fighterConfigs[0].hairColor }));
+  check(s5.active && !s5.open && s5.coins === s4.coins && s5.fname === '#123456', 'reload keeps you logged in', s5);
   // another PC: log in with name + PIN
   const ctxB = await b.newContext({ viewport: { width: 1280, height: 720 } });
   const B = await ctxB.newPage(); B.on('pageerror', e => errs.push(e.message));
@@ -61,8 +65,8 @@ const check = (ok, what, extra) => { console.log((ok ? 'ok   ' : 'FAIL ') + what
   check(await B.evaluate(() => document.getElementById('acctErr').textContent === 'Wrong PIN' && document.getElementById('acctPin').value === ''), 'wrong PIN message');
   await B.fill('#acctPin', '1234'); await B.click('#acctGo');
   await B.waitForFunction(() => acctActive(), null, { timeout: 8000 }).catch(() => {});
-  const s6 = await B.evaluate(() => ({ coins: pveCoins, fname: fighterConfigs[0].name, own: shopOwns('outfit:MALE:3') }));
-  check(s6.coins === s4.coins && s6.fname === 'ANA FIGHTER' && s6.own, 'other PC gets everything back', s6);
+  const s6 = await B.evaluate(() => ({ coins: pveCoins, fname: fighterConfigs[0].hairColor, own: shopOwns('outfit:MALE:3') }));
+  check(s6.coins === s4.coins && s6.fname === '#123456' && s6.own, 'other PC gets everything back', s6);
   // Shapes Land payout goes through the server (stage 1 already cleared by the import: no first-clear bonus)
   const c1 = await B.evaluate(() => pveCoins);
   await B.evaluate(() => startPveStage(0)); await B.waitForTimeout(1200);

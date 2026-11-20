@@ -52,6 +52,7 @@
       if (p.gacha) gachaState = gachaCleanState(p.gacha);
       trials.done = Object.assign({}, p.trials || {});
       if (withFighters && p.fighters) loadProfile(p.fighters);
+      acctLockName();
       if (shopSanitizeYou() || withFighters) turntableDummy.applyConfig(fighterConfigs[0]);
       updateCoinBadges();
     }
@@ -61,6 +62,34 @@
       if (_lsGet(ACCT_IMPORTED_KEY)) return { fighters };
       return { coins: pveCoins, owned: [...shopOwned], gacha: gachaState, pve: { cleared: pveCleared }, trials: trials.done, fighters };
     }
+
+    // ---------- your fighter's name = your account name (not editable in Customize while logged in) ----------
+    function acctLockName() {
+      if (!acct.active || !acct.name) return;
+      const n = acct.name.toUpperCase().slice(0, 24);
+      if (fighterConfigs[0].name !== n) { fighterConfigs[0].name = n; if (fighterPool[0]) fighterPool[0].applyConfig(fighterConfigs[0]); }
+    }
+    (function () {
+      const render = renderForgeUI;
+      renderForgeUI = function () {
+        acctLockName();
+        const r = render.apply(this, arguments);
+        const nameIn = document.getElementById('fighterNameInput');
+        if (nameIn) {
+          const locked = acct.active && currentForgeTab === 0;
+          nameIn.readOnly = locked;
+          nameIn.classList.toggle('locked', locked);
+          nameIn.title = locked ? 'Your name is your account name' : '';
+          if (locked) nameIn.value = fighterConfigs[0].name;
+        }
+        return r;
+      };
+      const update = updateFighterConfig;
+      updateFighterConfig = function (key) {
+        if (key === 'name' && acct.active && currentForgeTab === 0) { acctLockName(); return; }
+        return update.apply(this, arguments);
+      };
+    })();
 
     // ---------- while logged in: saves go to the server, never to localStorage ----------
     (function () {

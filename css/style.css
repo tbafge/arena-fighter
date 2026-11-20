@@ -731,3 +731,4 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 #versionScreen .vs-btn { margin-top: 22px; padding: 12px 34px; border-radius: 12px; border: 0; font-weight: 900; font-size: 16px; letter-spacing: 0.08em;
   color: #1a0b02; background: linear-gradient(100deg, #fde047, #f59e0b); box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); cursor: pointer; }
 #versionScreen .vs-btn:hover { filter: brightness(1.08); }
+.fg-input.locked { opacity: 0.7; cursor: not-allowed; border-style: dashed; }
