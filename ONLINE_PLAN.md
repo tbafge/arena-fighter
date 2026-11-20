@@ -130,6 +130,10 @@ PROJECT_NOTES.md (latest state + workflow).
 - v0.88 fix: a room with only you + bots froze at the start (_netSend with no peers looped forever). Now a match with
   one human runs as a plain local match (no netplay session; simHuman = your seat), and _netSend returns when there
   are no remotes. Test: tools/online-solo-test.js.
+- v0.89: Ready check. Guests' big button = "✋ I'M READY" / "✅ READY TO FIGHT · WAITING FOR THE HOST" (toggle, server
+  'ready' message, refused during a match); ✅ after ready players' names; the host's Begin unlocks only when every
+  other player is ready ("⏳ WAITING FOR EVERYONE TO BE READY…"). Ready resets when a match starts (Rematch from the
+  victory screen still starts straight away). online-e2e-test checks the host is blocked until guests are ready.
 
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).

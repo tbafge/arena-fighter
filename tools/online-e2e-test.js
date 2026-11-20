@@ -33,7 +33,11 @@ const N = MODE === '2v2' ? 4 : 2;
     await g.evaluate(code => { openBattleOnline(); document.getElementById('onlineJoinInput').value = code; onlineJoinRoom(); }, code);
     await g.waitForFunction(c => online.id > 0 && onlineRoomCode === c, code, { timeout: 15000 });
   }
-  // wait until everyone is directly connected and the host can start
+  // nobody is ready yet: once connected, the host must still wait for "I'm ready"
+  await host.waitForFunction(() => onlineEveryoneLinked() && online.players.length > 1, null, { timeout: 30000, polling: 250 }).catch(() => {});
+  out.blockedUntilReady = await host.evaluate(() => !onlineCanStart() && /READY/.test(document.getElementById('setupStartBtn').textContent));
+  for (const g of guests) await g.evaluate(() => startBattle()); // a guest's big button = "I'm ready"
+  // wait until everyone is directly connected + ready and the host can start
   const t0 = Date.now();
   await host.waitForFunction(() => onlineCanStart(), null, { timeout: 30000, polling: 250 }).catch(() => {});
   out.connectSecs = ((Date.now() - t0) / 1000).toFixed(1);
@@ -42,7 +46,8 @@ const N = MODE === '2v2' ? 4 : 2;
     label: document.getElementById('setupModeLabel').textContent }))));
   out.canStart = await host.evaluate(() => onlineCanStart());
   // a guest can't start or change settings
-  out.guestStartBlocked = await guests[0].evaluate(() => { const before = gameState; startBattle(); return gameState === before && !netSession; });
+  out.guestStartBlocked = await guests[0].evaluate(() => { const before = gameState; onlineHostStart(); return gameState === before && !netSession; });
+  out.guestReadyLabel = await guests[0].evaluate(() => document.getElementById('setupStartBtn').textContent);
 
   // scripted players + no drawing, then the host presses BEGIN
   for (const [i, p] of pages.entries()) {
@@ -114,8 +119,8 @@ const N = MODE === '2v2' ? 4 : 2;
   const sameRoster = new Set(out.started.map(s => s && s.roster + s.arena)).size === 1;
   const sameScore = new Set(res.map(r => r.state + r.score)).size === 1;
   const desyncs = res.reduce((a, r) => a + (r.stats ? r.stats.desyncs : 1), 0);
-  const ok = out.canStart && out.guestStartBlocked && out.started.every(Boolean) && sameRoster && compared > 0 && diff === 0 && desyncs === 0 && !errs.length && sameScore;
-  console.log(JSON.stringify({ mode: MODE, code: out.code, connectSecs: out.connectSecs, lobby: out.lobby, guestStartBlocked: out.guestStartBlocked }, null, 1));
+  const ok = out.canStart && out.guestStartBlocked && out.blockedUntilReady && /READY TO FIGHT/.test(out.guestReadyLabel) && out.started.every(Boolean) && sameRoster && compared > 0 && diff === 0 && desyncs === 0 && !errs.length && sameScore;
+  console.log(JSON.stringify({ mode: MODE, code: out.code, connectSecs: out.connectSecs, lobby: out.lobby, guestStartBlocked: out.guestStartBlocked, blockedUntilReady: out.blockedUntilReady, guestReadyLabel: out.guestReadyLabel }, null, 1));
   console.log('started:', JSON.stringify(out.started, null, 1));
   res.forEach((r, i) => console.log(`page ${i}: ${r.state} ${r.score} frame ${r.frame} | rollbacks ${r.stats && r.stats.rollbacks} stalls ${r.stats && r.stats.stalls} desyncs ${r.stats && r.stats.desyncs} | ${r.victory} | ${r.coins}`));
   console.log(`checksums compared ${compared}, differ ${diff}`);

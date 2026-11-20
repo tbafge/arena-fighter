@@ -109,7 +109,7 @@ export class Room {
     // seat: the first free one in join order (0 host, then 1 rival, 2 ally, 3 rival 2); the host can rearrange
     const taken = new Set(others.map(ws => this.info(ws).seat));
     let seat = 0; while (taken.has(seat)) seat++;
-    server.serializeAttachment({ id, name, seat, cfg: null });
+    server.serializeAttachment({ id, name, seat, cfg: null, ready: false });
     await this.ctx.storage.put('meta', meta);
     server.send(JSON.stringify({ t: 'welcome', id, seat, host: meta.host, settings: meta.settings }));
     this.broadcastRoom(meta);
@@ -125,6 +125,10 @@ export class Room {
     const isHost = meta.host === me.id;
     switch (msg.t) {
       case 'ping': ws.send(JSON.stringify({ t: 'pong', ts: msg.ts })); break;
+      case 'ready': // a player says they're ready (or not) — the host can only start when every other player is
+        if (meta.started) return;
+        me.ready = !!msg.on; ws.serializeAttachment(me);
+        this.broadcastRoom(meta); break;
       case 'profile': // my fighter design (+ cosmetics) for the match
         me.cfg = msg.cfg || null; me.links = msg.links | 0; if (typeof msg.name === 'string') me.name = msg.name.slice(0, 24);
         ws.serializeAttachment(me); this.broadcastRoom(meta); break;
@@ -161,6 +165,7 @@ export class Room {
       case 'start': // host: everybody starts the same match (seed, setup, configs per slot)
         if (!isHost) return;
         meta.started = true; await this.ctx.storage.put('meta', meta);
+        for (const s of this.sockets()) { const a = this.info(s); if (a.ready) { a.ready = false; s.serializeAttachment(a); } } // fresh "ready" next time
         this.broadcast({ t: 'start', setup: msg.setup });
         break;
       case 'ended': // host: match over, room open again (rematch / changes)
@@ -193,7 +198,7 @@ export class Room {
     for (const ws of this.sockets()) { try { ws.send(s); } catch (e) { /* closing */ } }
   }
   broadcastRoom(meta) {
-    const players = this.sockets().map(ws => { const a = this.info(ws); return { id: a.id, name: a.name, seat: a.seat, cfg: a.cfg, links: a.links || 0 }; });
+    const players = this.sockets().map(ws => { const a = this.info(ws); return { id: a.id, name: a.name, seat: a.seat, cfg: a.cfg, links: a.links || 0, ready: !!a.ready }; });
     this.broadcast({ t: 'room', host: meta.host, version: meta.version, settings: meta.settings, started: !!meta.started, players });
   }
 }

@@ -271,7 +271,15 @@
       if (!onlineConnected() || !onlineIsHost()) return false;
       if (online.players.some(p => !onlineActiveSeats().includes(p.seat))) return false; // someone has no seat in this mode
       if (!onlineActiveSeats().every(s => onlineSeatState(s) !== 'WAIT')) return false;
-      return onlineEveryoneLinked();
+      return onlineEveryoneLinked() && onlineEveryoneReady();
+    }
+    // every player except the host pressed "I'm ready" (the host's ready = pressing Begin)
+    function onlineEveryoneReady() { return online.players.every(p => p.id === online.host || p.ready); }
+    function onlineToggleReady() {
+      const me = onlineMe();
+      if (!me || onlineIsHost() || netSession) return;
+      sfx.play('ui');
+      onlineSend({ t: 'ready', on: !me.ready });
     }
 
     function onlineHostStart() {
@@ -438,7 +446,7 @@
           if (st === 'HUMAN' && h.cfg) {
             if (card) card.dataset.random = '';
             const cls = CLASSES.find(c => c.id === h.cfg.classId) || CLASSES[0];
-            setText('setupName-' + d, h.name + (h.id === online.host ? ' 👑' : ''));
+            setText('setupName-' + d, h.name + (h.id === online.host ? ' 👑' : (h.ready ? ' ✅' : '')));
             setText('setupClass-' + d, `${cls.name} · ${cls.weapon}`);
             setText('setupPerk-' + d, '🔗 Connecting…');
             const pf = setupPreviewFighters[d]; pf.applyConfig(h.cfg); pf.facing = d % 2 === 0 ? Math.PI * 0.12 : Math.PI * 1.12;
@@ -472,19 +480,26 @@
         onlineRefreshPings();
         const start = document.getElementById('setupStartBtn');
         if (start && onlineConnected()) {
-          const ready = onlineCanStart();
-          start.disabled = !ready;
-          start.classList.toggle('waiting', !ready);
-          start.textContent = !host ? '⏳ WAITING FOR THE HOST…'
-            : (ready ? (is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL')
-              : (onlineActiveSeats().every(s => onlineSeatState(s) !== 'WAIT') ? '🔗 CONNECTING PLAYERS…' : '⏳ WAITING FOR PLAYERS…'));
+          if (!host) { // guests: the big button is your Ready toggle
+            const me = onlineMe(), r = !!(me && me.ready);
+            start.disabled = false;
+            start.classList.toggle('waiting', r);
+            start.textContent = r ? '✅ READY TO FIGHT · WAITING FOR THE HOST' : "✋ I'M READY";
+          } else {
+            const ready = onlineCanStart();
+            const seatsFull = onlineActiveSeats().every(s => onlineSeatState(s) !== 'WAIT');
+            start.disabled = !ready;
+            start.classList.toggle('waiting', !ready);
+            start.textContent = ready ? (is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL')
+              : (!seatsFull ? '⏳ WAITING FOR PLAYERS…' : (!onlineEveryoneLinked() ? '🔗 CONNECTING PLAYERS…' : '⏳ WAITING FOR EVERYONE TO BE READY…'));
+          }
         }
         return r;
       };
 
       const _startBattle = startBattle;
       startBattle = function () {
-        if (battleOnline && onlineAvailable() && onlineConnected()) { onlineHostStart(); return; }
+        if (battleOnline && onlineAvailable() && onlineConnected()) { if (onlineIsHost()) onlineHostStart(); else onlineToggleReady(); return; }
         return _startBattle.apply(this, arguments);
       };
       const _rematch = rematch;
