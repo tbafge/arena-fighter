@@ -526,15 +526,15 @@ body, html {
 #titleScreen.splash { cursor: pointer; }
 
 /* Phones / tablets are not supported (desktop; console browsers later): 13f-device-gate.js */
-#unsupportedScreen { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 28px;
+#versionScreen, #unsupportedScreen { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 28px;
   background: radial-gradient(ellipse at 50% 35%, #3b0d24 0%, #130a22 55%, #07050f 100%); color: #e2e8f0; text-align: center; }
-#unsupportedScreen.on { display: flex; }
-#unsupportedScreen .us-seal { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px;
+#unsupportedScreen.on, #versionScreen.on { display: flex; }
+#unsupportedScreen .us-seal, #versionScreen .us-seal { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 14px;
   background: #b91c1c; color: #fff7ed; font-size: 34px; font-weight: 900; transform: rotate(-6deg); box-shadow: inset 0 0 0 3px rgba(255,237,213,0.5), 0 8px 24px rgba(0,0,0,0.6); }
-#unsupportedScreen h1 { margin: 22px 0 6px; font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 26px; letter-spacing: 0.06em; color: #fcd34d; }
-#unsupportedScreen .us-title { font-family: 'Cinzel Decorative', serif; font-size: 13px; letter-spacing: 0.25em; color: #fda4af; text-transform: uppercase; }
-#unsupportedScreen p { max-width: 360px; margin: 14px auto 0; font-size: 15px; line-height: 1.5; color: #cbd5e1; }
-#unsupportedScreen .us-small { font-size: 12px; color: #94a3b8; }
+#unsupportedScreen h1, #versionScreen h1 { margin: 22px 0 6px; font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 26px; letter-spacing: 0.06em; color: #fcd34d; }
+#unsupportedScreen .us-title, #versionScreen .us-title { font-family: 'Cinzel Decorative', serif; font-size: 13px; letter-spacing: 0.25em; color: #fda4af; text-transform: uppercase; }
+#unsupportedScreen p, #versionScreen p { max-width: 360px; margin: 14px auto 0; font-size: 15px; line-height: 1.5; color: #cbd5e1; }
+#unsupportedScreen .us-small, #versionScreen .us-small { font-size: 12px; color: #94a3b8; }
 
 /* ---------- Shop ---------- */
 .title-menu-row { grid-template-columns: repeat(4, 1fr); }
@@ -725,3 +725,9 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .pep-btns small { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.8; }
 .pep-go { background: linear-gradient(100deg, #f472b6, #f59e0b); color: #fff; }
 .pep-stop { background: #1e293b; color: #fde68a; border: 1px solid #fbbf24 !important; }
+
+/* New version available (js/16b-version-check.js): same look as the device gate, above everything */
+#versionScreen { z-index: 9500; }
+#versionScreen .vs-btn { margin-top: 22px; padding: 12px 34px; border-radius: 12px; border: 0; font-weight: 900; font-size: 16px; letter-spacing: 0.08em;
+  color: #1a0b02; background: linear-gradient(100deg, #fde047, #f59e0b); box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); cursor: pointer; }
+#versionScreen .vs-btn:hover { filter: brightness(1.08); }

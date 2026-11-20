@@ -41,3 +41,8 @@ SITE = ROOT / "dist" / "site" / "index.html"
 SITE.parent.mkdir(parents=True, exist_ok=True)
 SITE.write_text(art, encoding="utf-8")
 print(f"Built {SITE.relative_to(ROOT)} (hosted site)")
+
+# version.json: the running game compares its GAME_VERSION with this to show "New version, reload" (js/16b)
+ver = re.search(r"GAME_VERSION = '([^']+)'", (ROOT / "js" / "00v-version.js").read_text(encoding="utf-8")).group(1)
+(SITE.parent / "version.json").write_text('{"version": "%s"}\n' % ver, encoding="utf-8")
+print(f"Built dist/site/version.json (v{ver})")

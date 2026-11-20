@@ -26,6 +26,17 @@
     </div>
   </div>
 
+  <div id="versionScreen">
+    <div>
+      <div class="us-seal">新</div>
+      <h1>New version available</h1>
+      <div class="us-title">The Best Arena Fighter Game Ever</div>
+      <p id="vsMsg">The game was updated. Reload the page to get the new version (your progress is saved).</p>
+      <button class="vs-btn" onclick="location.reload()">↻ Reload</button>
+      <p class="us-small" id="vsVers"></p>
+    </div>
+  </div>
+
   <div id="titleScreen" class="fixed inset-0 z-20 flex flex-col items-center justify-center p-4 pointer-events-none title-bg">
     <!-- top bar -->
     <div class="title-topbar pointer-events-auto">
@@ -740,6 +751,7 @@
   <script src="js/14y-sim-snapshot.js"></script>
   <script src="js/15-netplay.js"></script>
   <script src="js/16-online.js"></script>
+  <script src="js/16b-version-check.js"></script>
   <script src="js/17-account.js"></script>
   <script src="js/14z-sim-wrap.js"></script>
 </body>
