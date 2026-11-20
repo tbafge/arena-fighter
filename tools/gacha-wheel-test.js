@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   await p.screenshot({ path: 'tools/out/gacha-picker-weapon.png' });
   console.log(JSON.stringify(out, null, 1));
   const R = out.rates;
-  const ok = Math.abs(R.BIG - 1) < 0.15 && Math.abs(R.FX - 30) < 0.6 && Math.abs(R.NONE - 69) < 0.6 && out.fxSpread.length === 6
+  const ok = Math.abs(R.BIG - 0.8) < 0.12 && Math.abs(R.FX - 30) < 0.6 && Math.abs(R.NONE - 69.2) < 0.6 && out.fxSpread.length === 6
     && out.pity.first59None && out.pity.draw60 === 'BIG' && out.pity.draw61 === 'NONE' && out.pityUnowned.pick && out.pityUnowned.picks === 1 && out.pityWeapon.pick && out.pityWeapon.picks === 1 && out.pityWeapon.opity === 0 && out.picked && out.dup.dup && out.dup.coins === 5
     && out.afterOne.n === 1 && out.afterOne.coins === 5 && out.tenBlocked && out.saved && !out.afterSpin.spinning && out.afterSpin.rows === 10;
   console.log(ok ? 'PASS' : 'FAIL', 'errors', errs.slice(0, 4));

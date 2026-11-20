@@ -1,6 +1,6 @@
     // ============================================================================
     // 12XB. GACHA OUTFITS, WAVE 2 (won from the Outfit Wheel; never sold, never worn by bots)
-    //   MALE 13: ABYSSAL DRAGON SOVEREIGN - open sleeveless war-coat (bare chest + abs), standing collar, violet
+    //   MALE 13: ABYSSAL DRAGON SOVEREIGN - open sleeveless war-coat over a fitted dark shirt (muscles show), standing collar, violet
     //   lining with glowing rune trim, wide sash with a gold dragon-head buckle, split coat tails, one dragon-scale
     //   pauldron, rune bracers, scale greaves. Ambient: a spectral dragon coils behind him; horned crown.
     //   FEMALE 13: STARFALL ORACLE - star-dusted crop halter (bare midriff, navel star chain), low crescent sash,
@@ -96,8 +96,16 @@
         });
         tail(-4.0, (r.legL_hip || 0) * 0.45 - sway * 0.02, -9.4, -5.2, -1.2, -2.0);
         tail(4.6, (r.legR_hip || 0) * 0.45 - sway * 0.02, 9.8, 5.6, 2.6, 3.6);
-        // bare chest + abs
-        _swChest(ctx, skin, ink);
+        // fitted dark under-shirt (chest covered, musculature still shows through the cloth)
+        const shirt = shadeHexColor(C.under, 0.22);
+        _swChest(ctx, { base: shirt, shadow: shadeHexColor(shirt, -0.35) }, ink);
+        ctx.save(); _xoMaleBody(ctx, -35); ctx.clip(); // faint scale weave on the cloth
+        ctx.strokeStyle = 'rgba(196, 181, 253, 0.06)'; ctx.lineWidth = 0.35;
+        for (let y = -62; y < -35; y += 2.2) for (let x = -12 + ((y / 2.2) % 2 ? 1.1 : 0); x < 12; x += 2.2) { ctx.beginPath(); ctx.arc(x, y, 1.1, 0.2, Math.PI - 0.2); ctx.stroke(); }
+        ctx.restore();
+        ctx.fillStyle = shirt; // high neck
+        ctx.beginPath(); ctx.moveTo(-4.4, -66.6); ctx.quadraticCurveTo(0.8, -65.0, 5.8, -66.4); ctx.lineTo(6.0, -62.4); ctx.quadraticCurveTo(0.8, -60.6, -4.6, -62.6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.stroke();
         // open sleeveless coat: side panels from the shoulders to the waist, chest left open
         const panel = (outer, inner) => {
           ctx.beginPath();

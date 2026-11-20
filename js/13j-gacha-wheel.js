@@ -1,14 +1,14 @@
     // ============================================================================
     // 13J. GACHA WHEELS ("Celestial Wheel"): an OUTFIT wheel and a WEAPON wheel, 15 coins per draw (x10 = 150).
-    //   Odds (both): 1% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 6 effects / titles
-    //   (uniform), 69% nothing. Pity per wheel: the 60th draw without the big prize gives it; the counter resets
+    //   Odds (both): 0.8% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 6 effects / titles
+    //   (uniform), 69.2% nothing. Pity per wheel: the 60th draw without the big prize gives it; the counter resets
     //   whenever it drops. Winning the big prize gives a "pick": you choose which unowned outfit / weapon you get,
     //   with a preview (picks are saved until used). If you already own every one, it refunds like a duplicate.
     //   Duplicates refund 5 coins. State: localStorage 'afge_gacha' {pity, total, wpity, wtotal, pickO, pickW}
     //   (on the hosted site the account server keeps it and does the draws: server/accounts.js).
     // ============================================================================
     const GACHA_COST = 15, GACHA_PITY = 60, GACHA_DUP_REFUND = 5;
-    const GACHA_ODDS = { BIG: 1, FX: 30 }; // percent; the rest is nothing
+    const GACHA_ODDS = { BIG: 0.8, FX: 30 }; // percent; the rest is nothing
     const GACHA_OUTFIT_LIST = ['gacha:outfit:MALE:12', 'gacha:outfit:FEMALE:12', 'gacha:outfit:MALE:13', 'gacha:outfit:FEMALE:13'];
     const GACHA_WEAPON_LIST = Object.keys(GACHA_WEAPONS).map(c => `gacha:weapon:${c}:${GACHA_WEAPON_STYLE}`);
     const gachaBigList = kind => kind === 'weapon' ? GACHA_WEAPON_LIST : GACHA_OUTFIT_LIST;

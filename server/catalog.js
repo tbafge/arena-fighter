@@ -53,7 +53,7 @@ export const CATALOG = {
   "pity": 60,
   "dupRefund": 5,
   "odds": {
-   "BIG": 1,
+   "BIG": 0.8,
    "FX": 30
   },
   "outfits": [
