@@ -5,6 +5,7 @@
   "name": "arena-fighter",
   "main": "server/worker.js",
   "compatibility_date": "2026-06-01",
+  "workers_dev": true,          // public address https://arena-fighter.<account>.workers.dev (the link for friends)
   "assets": { "directory": "./dist/site", "run_worker_first": ["/ws", "/api/*"] },
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
