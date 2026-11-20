@@ -159,8 +159,7 @@
       ov.innerHTML = `
         <div class="acct-card">
           <div style="font-size:34px">⚔️</div>
-          <h2>Welcome, fighter</h2>
-          <div class="acct-sub">Your account keeps your coins, items and fighters</div>
+          <h2 style="margin-bottom:16px">Welcome</h2>
           <div id="acctForm">
             <div class="acct-tabs"><button id="acctTabCreate" onclick="acctSetMode('create')">New account</button><button id="acctTabLogin" onclick="acctSetMode('login')">Log in</button></div>
             <label for="acctName">NAME</label>
