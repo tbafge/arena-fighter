@@ -121,9 +121,9 @@
       const mc = document.getElementById('victoryCoins'), modal = document.getElementById('victoryModal');
       if (mc && modal && !modal.classList.contains('hidden')) mc.innerHTML = acct.battleHtml;
     }
-    async function acctPayPve(stage, clear, coins) {
+    async function acctPayPve(stage, clear, coins, extra) {
       const run = pveRun;
-      const r = await acctCall('/api/pay/pve', { stage, clear: !!clear, coins });
+      const r = await acctCall('/api/pay/pve', Object.assign({ stage, clear: !!clear, coins }, extra || {}));
       if (r.profile) acctApplyProfile(r.profile);
       if (!run || !run.result) return;
       if (r.result) Object.assign(run.result, { bonus: r.result.bonus, first: r.result.first, firstClear: r.result.firstClear, total: r.result.total, before: r.result.before, after: r.result.after });

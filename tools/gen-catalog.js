@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..');
     gacha: { cost: GACHA_COST, pity: GACHA_PITY, dupRefund: GACHA_DUP_REFUND, odds: GACHA_ODDS, outfits: GACHA_OUTFIT_LIST, weapons: GACHA_WEAPON_LIST,
       fx: gachaFxPool().map(i => ({ id: i.id, name: i.name, kind: i.kind })) },
     battle: { win: 30, lose: 15 },
+    endless: Object.assign({}, PVE_ENDLESS, { cube: SHAPE_TYPES.CUBE.coins, circle: SHAPE_TYPES.CIRCLE.coins, big: BIG_SHAPE.coins, triangle: SHAPE_TYPES.TRIANGLE.coins }),
     pve: PVE_STAGES.map(s => ({ bonus: s.bonus, first: s.first,
       maxCoins: s.waves.reduce((a, w) => a + w[0] * SHAPE_TYPES.CUBE.coins + w[1] * SHAPE_TYPES.CIRCLE.coins + (w[2] + w[3]) * BIG_SHAPE.coins, 0) }))
   }));

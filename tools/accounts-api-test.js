@@ -68,6 +68,12 @@ async function api(path, body, token, ip) {
   check(r.error === 'locked-stage', 'locked stage refused', r);
   r = await api('/api/pay/pve', { stage: 2, clear: true, coins: 9999 }, tok);
   check(r.result && r.result.coins === 55 && r.result.first === 75 && r.result.bonus === 45 && r.result.total === 175 && r.profile.pve.cleared[2], 'pve capped + first clear', r);
+  // Endless: locked until every stage is cleared; coins capped by the rounds claimed (+100 per Golden Triangle)
+  check((await api('/api/pay/pve', { stage: 'endless', rounds: 3, coins: 50, triangles: 0 }, tok)).error === 'locked-stage', 'endless locked until all stages cleared');
+  const e = await api('/api/account/create', { name: 'Endless ' + tag, pin: '2468', import: { pve: { cleared: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1 } } } }, null, '10.9.' + (Date.now() % 250) + '.2');
+  r = await api('/api/pay/pve', { stage: 'endless', clear: true, rounds: 3, coins: 9999, triangles: 5 }, e.token);
+  check(r.result && r.result.total === 51 + 100 && r.profile.coins === 151 && !r.profile.pve.cleared[5], 'endless payout capped (3 rounds + 1 triangle max)', r);
+  check((await api('/api/pay/pve', { stage: 'endless', clear: true, rounds: 20, coins: 500, triangles: 0 }, e.token)).error === 'too-fast', 'endless rounds must fit the time');
   // save
   r = await api('/api/account/save', { fighters: { v: 1, fighters: [{ name: 'Y' }] }, trials: { 'GUNNER:1': true } }, tok);
   r = await api('/api/account/me', undefined, tok);

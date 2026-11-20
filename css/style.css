@@ -711,3 +711,17 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .gp-note { text-align: center; font-size: 11px; color: #94a3b8; }
 .gp-close { position: absolute; top: 10px; right: 12px; width: 30px; height: 30px; border-radius: 99px; background: rgba(6, 4, 11, 0.7); color: #e2e8f0; border: 1px solid rgba(148,163,184,.3); }
 .gp-list.grid2 { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+/* Shapes Land: Endless */
+.pve-stage.pve-endless:not(.locked) { border-color: rgba(250, 204, 21, 0.6); background: linear-gradient(100deg, rgba(66, 44, 8, 0.85), rgba(60, 20, 70, 0.75)); }
+.pve-stage.pve-endless .pve-stage-num { background: linear-gradient(135deg, #fde047, #f59e0b); font-size: 22px; }
+.pve-endless-prompt { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; width: min(380px, 92vw); padding: 18px 20px; border-radius: 18px; text-align: center; }
+.pve-endless-prompt.hidden { display: none; }
+.pve-endless-prompt .pep-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: #fde047; }
+.pve-endless-prompt h3 { font-size: 24px; font-weight: 900; color: #fff; margin: 2px 0 6px; }
+.pve-endless-prompt p { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }
+.pve-endless-prompt p b { color: #fde68a; }
+.pep-btns { display: flex; gap: 10px; justify-content: center; }
+.pep-btns button { flex: 1; padding: 11px 10px; border-radius: 12px; font-weight: 900; font-size: 14px; border: 0; }
+.pep-btns small { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.8; }
+.pep-go { background: linear-gradient(100deg, #f472b6, #f59e0b); color: #fff; }
+.pep-stop { background: #1e293b; color: #fde68a; border: 1px solid #fbbf24 !important; }

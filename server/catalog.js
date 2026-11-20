@@ -111,6 +111,24 @@ export const CATALOG = {
   "win": 30,
   "lose": 15
  },
+ "endless": {
+  "base": 3,
+  "step": 0.5,
+  "maxN": 10,
+  "bigEvery": 4,
+  "maxBig": 3,
+  "hpStep": 0.05,
+  "hpMax": 2.2,
+  "dmgStep": 0.025,
+  "dmgMax": 1.5,
+  "paceStep": 0.01,
+  "paceMax": 1.2,
+  "triangleChance": 0.02,
+  "cube": 3,
+  "circle": 2,
+  "big": 12,
+  "triangle": 100
+ },
  "pve": [
   {
    "bonus": 15,

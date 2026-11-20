@@ -12,12 +12,14 @@
     // Per-shape rewards and base stats (scaled per stage)
     const SHAPE_TYPES = {
       CUBE:   { name: 'Cube',   hp: 220, dmg: 22, coins: 3, size: 1 },
-      CIRCLE: { name: 'Circle', hp: 170, dmg: 16, coins: 2, size: 1 }
+      CIRCLE: { name: 'Circle', hp: 170, dmg: 16, coins: 2, size: 1 },
+      TRIANGLE: { name: 'Golden Triangle', hp: 240, dmg: 14, coins: 100, size: 1.35 } // Endless only, rare
     };
     const BIG_SHAPE = { hpMul: 5, dmgMul: 1.6, size: 1.7, coins: 12 };
     const SHAPE_COLORS = {
       CUBE: ['#f87171', '#fb923c', '#60a5fa', '#f472b6', '#facc15'],
-      CIRCLE: ['#4ade80', '#a78bfa', '#2dd4bf', '#fbbf24', '#f472b6']
+      CIRCLE: ['#4ade80', '#a78bfa', '#2dd4bf', '#fbbf24', '#f472b6'],
+      TRIANGLE: ['#facc15']
     };
 
     // Stages: waves = [cubes, circles, big cubes, big circles]
@@ -34,6 +36,22 @@
         waves: [[4, 4, 0, 0], [4, 4, 1, 0], [4, 4, 1, 1]] }
     ];
 
+    // ENDLESS (unlocks once every stage is cleared): one wave per round, a choice after each round (next round or cash
+    // out), slowly harder. Round r: n = min(maxN, base + floor((r-1)*step)) shapes, of which min(maxBig, floor(r/bigEvery))
+    // are big; hp / dmg / pace grow a little each round (capped). 2% per round: a Golden Triangle drops too (+100).
+    // The account server uses the same numbers (tools/gen-catalog.js copies PVE_ENDLESS) to cap Endless payouts.
+    const PVE_ENDLESS = { base: 3, step: 0.5, maxN: 10, bigEvery: 4, maxBig: 3, hpStep: 0.05, hpMax: 2.2, dmgStep: 0.025, dmgMax: 1.5,
+      paceStep: 0.01, paceMax: 1.2, triangleChance: 0.02 };
+    const PVE_ENDLESS_INDEX = PVE_STAGES.length; // pveStage value while playing Endless
+    function pveEndlessWave(r) {
+      const E = PVE_ENDLESS, n = Math.min(E.maxN, E.base + Math.floor((r - 1) * E.step)), bigs = Math.min(E.maxBig, Math.floor(r / E.bigEvery));
+      const smalls = n - bigs;
+      return { name: 'Endless', bonus: 0, first: 0, hpMul: Math.min(E.hpMax, 1 + E.hpStep * (r - 1)), dmgMul: Math.min(E.dmgMax, 1 + E.dmgStep * (r - 1)),
+        pace: Math.min(E.paceMax, 1 + E.paceStep * (r - 1)), waves: [[Math.ceil(smalls / 2), Math.floor(smalls / 2), Math.ceil(bigs / 2), Math.floor(bigs / 2)]] };
+    }
+    function pveIsEndless() { return pveStage === PVE_ENDLESS_INDEX; }
+    function pveStageDef() { return pveIsEndless() ? pveEndlessWave(pveRun ? pveRun.round || 1 : 1) : PVE_STAGES[pveStage]; }
+
     // ---------- Wallet + progress (localStorage; works without it, just not saved) ----------
     let pveCoins = 0;
     let pveCleared = {}; // stage index -> true
@@ -48,6 +66,7 @@
       } catch (e) { /* storage blocked */ }
     }
     function pveUnlocked(i) { return i === 0 || !!pveCleared[i - 1]; }
+    function pveEndlessUnlocked() { return PVE_STAGES.every((_, i) => !!pveCleared[i]); }
 
     // ---------- Run state ----------
     let pveStage = 0;
@@ -103,14 +122,15 @@
 
     // ---------- Stage flow ----------
     function startPveStage(i) {
-      if (!pveUnlocked(i)) return;
+      if (i === PVE_ENDLESS_INDEX ? !pveEndlessUnlocked() : !pveUnlocked(i)) return;
+      pveEndlessPrompt(false);
       if (currentArena !== 'SHAPES') pveSavedArena = currentArena;
       gameMode = 'PVE';
       is2v2 = false;
       seedMatch();
       pveStage = i;
       pveWave = 0;
-      pveRun = { kills: { CUBE: 0, CIRCLE: 0, BIG: 0 }, coins: 0, waveDelay: 0, done: false, frames: 0, hitsTaken: 0 };
+      pveRun = { kills: { CUBE: 0, CIRCLE: 0, BIG: 0, TRIANGLE: 0 }, coins: 0, waveDelay: 0, done: false, frames: 0, hitsTaken: 0, round: 1, awaitChoice: false };
       currentArena = 'SHAPES';
       arenaTime.SHAPES = 'DAY';
       fighters = [fighterPool[0]];
@@ -132,13 +152,14 @@
 
     // Replace the shape list with the next wave (they fall from the sky, staggered)
     function pveSpawnWave(initial) {
-      const st = PVE_STAGES[pveStage];
+      const st = pveStageDef();
       const [cubes, circles, bigCubes, bigCircles] = st.waves[pveWave];
       const kinds = [];
       for (let k = 0; k < cubes; k++) kinds.push(['CUBE', false]);
       for (let k = 0; k < circles; k++) kinds.push(['CIRCLE', false]);
       for (let k = 0; k < bigCubes; k++) kinds.push(['CUBE', true]);
       for (let k = 0; k < bigCircles; k++) kinds.push(['CIRCLE', true]);
+      if (pveIsEndless() && simRand() < PVE_ENDLESS.triangleChance) kinds.push(['TRIANGLE', false]); // the rare golden one
       const p = fighterPool[0];
       const list = [p];
       kinds.forEach(([kind, big], n) => {
@@ -161,7 +182,7 @@
       if (!initial) {
         for (const s of fighters) if (s.isShape) pveDropIn(s);
         projectiles.length = 0;
-        showCenterBanner(`${PVE_STAGES[pveStage].name.toUpperCase()}`, pveWave === st.waves.length - 1 ? `FINAL WAVE!` : `WAVE ${pveWave + 1}`, 1500);
+        showCenterBanner(`${st.name.toUpperCase()}`, pveIsEndless() ? `ROUND ${pveRun.round}` : pveWave === st.waves.length - 1 ? `FINAL WAVE!` : `WAVE ${pveWave + 1}`, 1500);
         sfx.play('gong');
       }
     }
@@ -182,7 +203,7 @@
       const coins = s.big ? BIG_SHAPE.coins : SHAPE_TYPES[s.shapeKind].coins;
       if (pveRun) {
         pveRun.coins += coins;
-        if (s.big) pveRun.kills.BIG++; else pveRun.kills[s.shapeKind]++;
+        if (s.big) pveRun.kills.BIG++; else pveRun.kills[s.shapeKind] = (pveRun.kills[s.shapeKind] || 0) + 1;
       }
       s.popT = 0;
       s.vz = 7;
@@ -195,6 +216,7 @@
       spawnShockwave(s.x, s.y, s.z + 20, s.shapeColor, s.big ? 150 : 80, true);
       spawnCallout(s.x, s.y, s.z + 50, `+${coins} 🪙`, '#fde047', s.big ? 1.5 : 1.15);
       if (s.big) spawnCallout(s.x, s.y, s.z + 85, `👑 ${s.name} DOWN!`, '#f472b6', 1.3);
+      if (s.shapeKind === 'TRIANGLE') { spawnCallout(s.x, s.y, s.z + 85, '✨ GOLDEN TRIANGLE! ✨', '#fde047', 1.5); spawnHitSparks(s.x, s.y, s.z + 30, '#fde047', 40, 12); }
     }
 
     // Once per frame (before anyone acts): pop timers, wave clear -> next wave / stage clear
@@ -209,10 +231,21 @@
       }
       if (gameState !== 'PLAYING' || pveRun.done) return;
       pveRun.frames++;
+      if (pveIsEndless() && pveAliveShapes().length === 0) { // Endless: round cleared -> heal a bit, then ask
+        if (pveRun.awaitChoice) return;
+        pveRun.waveDelay++;
+        if (pveRun.waveDelay === 1) {
+          showCenterBanner(`ROUND ${pveRun.round} CLEARED`, '✨ NICE! ✨', 1100);
+          const me = fighterPool[0];
+          if (me.state !== 'KO' && me.hp < me.maxHp) healFighter(me, me.maxHp * 0.2, 'ROUND CLEAR');
+        }
+        if (pveRun.waveDelay >= 50) { pveRun.waveDelay = 0; pveRun.awaitChoice = true; pveEndlessPrompt(true); }
+        return;
+      }
       if (pveAliveShapes().length === 0) {
         pveRun.waveDelay++;
         if (pveRun.waveDelay === 1) {
-          const last = pveWave >= PVE_STAGES[pveStage].waves.length - 1;
+          const last = pveWave >= pveStageDef().waves.length - 1;
           if (!last) {
             showCenterBanner('WAVE CLEARED', '✨ NICE! ✨', 1100);
             // breather: a wave clear patches you up a bit (low stakes)
@@ -222,7 +255,7 @@
         }
         if (pveRun.waveDelay >= 75) {
           pveRun.waveDelay = 0;
-          if (pveWave >= PVE_STAGES[pveStage].waves.length - 1) pveFinish(true);
+          if (pveWave >= pveStageDef().waves.length - 1) pveFinish(true);
           else { pveWave++; pveSpawnWave(false); }
         }
       }
@@ -233,23 +266,28 @@
       if (!pveRun || pveRun.done) return;
       pveRun.done = true;
       gameState = 'MATCH_OVER';
-      const st = PVE_STAGES[pveStage];
+      const st = pveStageDef();
       const coins = pveRun.coins;
+      pveEndlessPrompt(false);
       // paid once per run, even if rollback replays this frame (simOnce caches the result)
       pveRun.result = Object.assign({}, simOnce('pveFinish', () => {
-        const firstClear = clear && !pveCleared[pveStage];
+        const endless = pveIsEndless();
+        const firstClear = clear && !endless && !pveCleared[pveStage];
         const bonus = clear ? st.bonus : 0;
         const first = firstClear ? st.first : 0;
         const total = coins + bonus + first;
         const before = pveCoins;
-        if (acctActive()) { acctPayPve(pveStage, clear, coins); return { clear, bonus, first, total, before, after: before + total, firstClear }; }
+        if (acctActive()) {
+          acctPayPve(endless ? 'endless' : pveStage, clear, coins, endless ? { rounds: pveRun.round - (clear ? 0 : 1), triangles: pveRun.kills.TRIANGLE || 0 } : null);
+          return { clear, bonus, first, total, before, after: before + total, firstClear };
+        }
         pveCoins += total;
-        if (clear) pveCleared[pveStage] = true;
+        if (clear && !endless) pveCleared[pveStage] = true;
         pveSave();
         return { clear, bonus, first, total, before, after: pveCoins, firstClear };
       }));
       updateCoinBadges();
-      showCenterBanner(st.name.toUpperCase(), clear ? 'STAGE CLEAR!' : 'SQUASHED!', 2000);
+      showCenterBanner(st.name.toUpperCase(), clear ? (pveIsEndless() ? 'CASHED OUT!' : 'STAGE CLEAR!') : 'SQUASHED!', 2000);
       sfx.play(clear ? 'justDunk' : 'gong');
       setTimeout(() => {
         if (uiScreen !== 'MATCH' || gameMode !== 'PVE' || !pveRun || !pveRun.done) return;
@@ -439,13 +477,14 @@
     }
     function updatePveHud() {
       if (!pveRun) return;
-      const st = PVE_STAGES[pveStage];
+      const st = pveStageDef();
       const left = pveAliveShapes().length;
       const set = (id, t) => { const el = document.getElementById(id); if (el && el.textContent !== t) el.textContent = t; };
-      set('hudP2Name', `WAVE ${pveWave + 1}/${st.waves.length}`);
+      const wave = pveIsEndless() ? `ROUND ${pveRun.round}` : `WAVE ${pveWave + 1}/${st.waves.length}`;
+      set('hudP2Name', wave);
       set('hudP2Class', `${left} shape${left === 1 ? '' : 's'} left`);
       set('hudP2HpText', `${left} LEFT`);
-      set('hudRoundText', `WAVE ${pveWave + 1}/${st.waves.length}`);
+      set('hudRoundText', wave);
       set('hudTimer', `🪙${pveRun.coins}`);
       set('hudTopP2', 'SHAPES');
     }
@@ -491,31 +530,68 @@
           </span>
           <span class="pve-stage-reward">${open ? (done ? `<b>✓ Cleared</b><small>+${st.bonus} 🪙 clear bonus</small>` : `<b>+${st.bonus + st.first} 🪙</b><small>first clear bonus</small>`) : '<b>🔒</b><small>Clear stage ' + i + '</small>'}</span>
         </button>`;
-      }).join('');
+      }).join('') + (() => {
+        const open = pveEndlessUnlocked();
+        return `<button class="pve-stage pve-endless ${open ? '' : 'locked'}" ${open ? `onclick="startPveStage(${PVE_ENDLESS_INDEX})"` : 'disabled'}>
+          <span class="pve-stage-num">∞</span>
+          <span class="pve-stage-body">
+            <span class="pve-stage-name">Endless</span>
+            <span class="pve-stage-sub">One wave per round · keep going or cash out · slowly harder · ✨ rare Golden Triangle (+100)</span>
+          </span>
+          <span class="pve-stage-reward">${open ? '<b>Farm 🪙</b><small>coins per shape</small>' : '<b>🔒</b><small>Clear every stage</small>'}</span>
+        </button>`;
+      })();
     }
 
     function renderPveResults() {
-      const r = pveRun.result, st = PVE_STAGES[pveStage], k = pveRun.kills;
+      const r = pveRun.result, st = pveStageDef(), k = pveRun.kills, endless = pveIsEndless();
       const row = (label, n, each, extra) => `<tr><td>${label}</td><td>${n !== null ? '×' + n : ''}</td><td class="pve-coin">${extra !== undefined ? extra : '+' + n * each} 🪙</td></tr>`;
       const rows = [
         row('🟥 Cubes smashed', k.CUBE, SHAPE_TYPES.CUBE.coins),
         row('🟢 Circles popped', k.CIRCLE, SHAPE_TYPES.CIRCLE.coins),
         k.BIG ? row('👑 Big shapes toppled', k.BIG, BIG_SHAPE.coins) : '',
+        k.TRIANGLE ? row('✨ Golden Triangles', k.TRIANGLE, SHAPE_TYPES.TRIANGLE.coins) : '',
         r.clear ? row('🏁 Stage clear bonus', null, 0, '+' + r.bonus) : '',
         r.firstClear ? row('⭐ First clear bonus', null, 0, '+' + r.first) : ''
       ].join('');
       const secs = Math.round(pveRun.frames / 60);
-      document.getElementById('pveResultsKicker').textContent = `Stage ${pveStage + 1} · ${st.name}`;
-      document.getElementById('pveResultsTitle').textContent = r.clear ? 'STAGE CLEAR!' : 'SQUASHED BY SHAPES';
-      document.getElementById('pveResultsSub').textContent = r.clear
+      const roundsDone = pveRun.round - (r.clear ? 0 : 1);
+      document.getElementById('pveResultsKicker').textContent = endless ? 'Endless' : `Stage ${pveStage + 1} · ${st.name}`;
+      document.getElementById('pveResultsTitle').textContent = endless ? (r.clear ? 'CASHED OUT!' : 'SQUASHED BY SHAPES') : r.clear ? 'STAGE CLEAR!' : 'SQUASHED BY SHAPES';
+      document.getElementById('pveResultsSub').textContent = endless
+        ? `${roundsDone} round${roundsDone === 1 ? '' : 's'} cleared · ${secs}s${r.clear ? '' : ' · you keep the coins you earned'}`
+        : r.clear
         ? `${secs}s · ${pveRun.hitsTaken} bonk${pveRun.hitsTaken === 1 ? '' : 's'} taken`
         : `Reached wave ${pveWave + 1} of ${st.waves.length} · you keep the coins you earned`;
       document.getElementById('pveResultsTable').innerHTML = rows + `<tr class="pve-total"><td>Total</td><td></td><td class="pve-coin">+${r.total} 🪙</td></tr>`;
       document.getElementById('pveResultsWallet').innerHTML = `Wallet: <b>${r.before.toLocaleString()}</b> → <b class="coin-up">${r.after.toLocaleString()}</b> 🪙`;
       const next = document.getElementById('pveNextBtn');
-      const hasNext = r.clear && pveStage + 1 < PVE_STAGES.length;
+      const hasNext = !endless && r.clear && pveStage + 1 < PVE_STAGES.length;
       next.style.display = hasNext ? '' : 'none';
       _setShown('pveResults', true);
+    }
+    // Endless: after each round, choose to keep going or cash out
+    function pveEndlessPrompt(show) {
+      let el = document.getElementById('pveEndlessPrompt');
+      if (!show) { if (el) el.classList.add('hidden'); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'pveEndlessPrompt'; el.className = 'pve-endless-prompt donghua-panel'; document.body.appendChild(el); }
+      const next = pveRun.round + 1, preview = pveEndlessWave(next), n = preview.waves[0].reduce((a, b) => a + b, 0);
+      el.innerHTML = `<div class="pep-kicker">Endless</div><h3 class="font-cinzel">ROUND ${pveRun.round} CLEARED</h3>
+        <p>Coins this run: <b>${pveRun.coins} 🪙</b></p>
+        <div class="pep-btns"><button class="pep-go" onclick="pveEndlessContinue()">▶ Round ${next} <small>${n} shapes</small></button>
+        <button class="pep-stop" onclick="pveEndlessStop()">💰 Cash out</button></div>`;
+      el.classList.remove('hidden');
+    }
+    function pveEndlessContinue() {
+      if (!pveRun || !pveRun.awaitChoice || pveRun.done) return;
+      sfx.play('ui'); pveEndlessPrompt(false);
+      pveRun.awaitChoice = false; pveRun.round++; pveWave = 0;
+      pveSpawnWave(false);
+    }
+    function pveEndlessStop() {
+      if (!pveRun || !pveRun.awaitChoice || pveRun.done) return;
+      pveEndlessPrompt(false);
+      pveFinish(true);
     }
     function pveRetry() { _setShown('pveResults', false); startPveStage(pveStage); }
     function pveNext() { _setShown('pveResults', false); startPveStage(Math.min(PVE_STAGES.length - 1, pveStage + 1)); }
@@ -537,10 +613,10 @@
         _openSetup(mode, source, twoVtwo);
       };
       quitMatch = function () {
-        if (gameMode === 'PVE') { pveRun = null; openPve(); return; }
+        if (gameMode === 'PVE') { pveEndlessPrompt(false); pveRun = null; openPve(); return; }
         _quitMatch();
       };
       const _hideAll = hideAllScreens;
-      hideAllScreens = function () { _hideAll(); _setShown('pveScreen', false); _setShown('pveResults', false); };
+      hideAllScreens = function () { _hideAll(); _setShown('pveScreen', false); _setShown('pveResults', false); pveEndlessPrompt(false); };
     })();
     updateCoinBadges();

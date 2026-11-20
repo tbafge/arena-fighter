@@ -423,6 +423,7 @@
       const col = flash ? '#ffffff' : f.shapeColor;
       const mood = ko ? 'ko' : (hurt ? 'hurt' : (f.state === 'SHAPE_ATK' ? 'mad' : 'calm'));
       if (f.shapeKind === 'CUBE') _drawCubeBody(ctx, f, half, col, mood);
+      else if (f.shapeKind === 'TRIANGLE') _drawTriangleBody(ctx, f, half, col, mood);
       else _drawCircleBody(ctx, f, half, col, mood);
       ctx.restore();
 
@@ -590,6 +591,38 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.beginPath(); ctx.ellipse(c.x - rs * 0.4, c.y - rs * 0.5, rs * 0.22, rs * 0.12, -0.6, 0, Math.PI * 2); ctx.fill();
       if (f.big) _drawCrown(ctx, c.x, c.y - rs + 4, R * 0.8);
+    }
+
+    // Endless' rare Golden Triangle: a shiny gold pyramid with a glow, sparkles and eyes (worth 100 coins)
+    function _drawTriangleBody(ctx, f, R, col, mood) {
+      const t = f.animTime || 0, bob = Math.sin(t * 0.12) * 2;
+      const top = -R * 2.5 + bob, w = R * 1.25, base = -2 + bob * 0.3;
+      ctx.save();
+      ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18 + Math.sin(t * 0.1) * 6;
+      const g = ctx.createLinearGradient(-w, top, w, base);
+      if (col === '#ffffff') { g.addColorStop(0, '#fff'); g.addColorStop(1, '#fef9c3'); }
+      else { g.addColorStop(0, '#fff7c2'); g.addColorStop(0.35, '#facc15'); g.addColorStop(0.7, '#eab308'); g.addColorStop(1, '#a16207'); }
+      ctx.fillStyle = g; ctx.strokeStyle = _SL.ink; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, base); ctx.lineTo(-w, base); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = _SL.ink; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, base); ctx.lineTo(-w, base); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = 'rgba(161, 98, 7, 0.35)'; // shaded right face
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, base); ctx.lineTo(w * 0.25, base); ctx.closePath(); ctx.fill();
+      ctx.save(); // a shine sweeping across
+      ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, base); ctx.lineTo(-w, base); ctx.closePath(); ctx.clip();
+      const sx = ((t * 1.6) % (w * 5)) - w * 2.5;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(sx + 6, top); ctx.lineTo(sx - 14, base); ctx.lineTo(sx - 20, base); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.translate(0, base - R * 0.75); ctx.scale(R * 1.0, -R * 1.0);
+      _drawEyes(ctx, 0, 0, 0.32, 0.28, mood, f, 0.06, 0);
+      ctx.restore();
+      for (let k = 0; k < 4; k++) { // sparkles
+        const a = t * 0.05 + k * Math.PI / 2, x = Math.cos(a) * w * 1.3, y = top * 0.55 + Math.sin(a * 1.3) * R;
+        const r = 2.5 + (k % 2) * 1.5;
+        ctx.fillStyle = k % 2 ? '#ffffff' : '#fde047'; ctx.beginPath();
+        ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+      }
     }
 
     function _drawCrown(ctx, x, y, w) {

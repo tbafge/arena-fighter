@@ -321,7 +321,26 @@ export class Accounts {
       pay, day, today + pay, now, key, a.id);
     return { coins: pay, capped: pay === 0, profile: this.profile(this.row(a.id)) };
   }
+  // Endless (all stages cleared first): coins capped by the most the claimed rounds can pay (+100 per Golden
+  // Triangle, at most 1 + 1 per 10 rounds), and the rounds must fit in the time since the last Shapes Land payout.
+  payEndless(a, body) {
+    const now = Date.now(), E = CATALOG.endless, pve = JSON.parse(a.pve || '{}'), cleared = pve.cleared || {};
+    if (!CATALOG.pve.every((_, i) => cleared[i])) fail('locked-stage');
+    const rounds = Math.max(0, Math.min(500, body.rounds | 0)), tri = Math.max(0, Math.min(1 + Math.floor(rounds / 10), body.triangles | 0));
+    if (now - a.last_pve < PVE_GAP_MS || (a.last_pve && now - a.last_pve < rounds * 4000)) fail('too-fast');
+    let max = tri * E.triangle;
+    for (let r = 1; r <= rounds + 1; r++) { // + the round you died in
+      const n = Math.min(E.maxN, E.base + Math.floor((r - 1) * E.step)), bigs = Math.min(E.maxBig, Math.floor(r / E.bigEvery));
+      max += (n - bigs) * Math.max(E.cube, E.circle) + bigs * E.big;
+    }
+    const earned = Math.max(0, Math.min(max, Math.floor(Number(body.coins) || 0)));
+    const { day, today, pay } = this.payable(a, earned);
+    this.sql.exec('UPDATE accounts SET coins = coins + ?, pay_day = ?, pay_today = ?, last_pve = ? WHERE id = ?', pay, day, today + pay, now, a.id);
+    return { result: { clear: !!body.clear, coins: earned, bonus: 0, first: 0, firstClear: false, total: pay, before: a.coins, after: a.coins + pay, capped: pay < earned },
+      profile: this.profile(this.row(a.id)) };
+  }
   payPve(a, body) {
+    if (body.stage === 'endless') return this.payEndless(a, body);
     const now = Date.now(), stage = body.stage | 0, st = CATALOG.pve[stage];
     if (!st || stage !== body.stage) fail('bad-request');
     if (now - a.last_pve < PVE_GAP_MS) fail('too-fast');

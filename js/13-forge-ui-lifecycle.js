@@ -366,7 +366,7 @@
         void banner.offsetWidth; // restart the pop-in transition
       }
       const pve = gameMode === 'PVE';
-      const sub = gameMode === 'TRAINING' ? '' : (pve ? `STAGE ${pveStage + 1} · ${PVE_STAGES[pveStage].name.toUpperCase()}` : `ROUND ${roundNumber}`);
+      const sub = gameMode === 'TRAINING' ? '' : (pve ? (pveIsEndless() ? 'ENDLESS · ROUND 1' : `STAGE ${pveStage + 1} · ${PVE_STAGES[pveStage].name.toUpperCase()}`) : `ROUND ${roundNumber}`);
       showCenterBanner(fight ? getArenaDuelTitle() : sub, fight ? (pve ? 'WAVE 1 — SMASH!' : `ROUND ${roundNumber} — FIGHT!`) : text, fight ? 1100 : 950);
       if (main) main.style.fontSize = fight ? '' : 'clamp(4rem, 12vw, 8rem)';
       sfx.play(fight ? 'gong' : 'ui');
@@ -525,7 +525,7 @@
       if (gameMode === 'PVE') {
         document.getElementById('hudArenaIcon').textContent = '🌅';
         document.getElementById('hudArenaText').textContent = 'SHAPES LAND · SUNSET';
-        document.getElementById('hudModeText').textContent = `Stage ${pveStage + 1} · ${PVE_STAGES[pveStage].name} · Solo`;
+        document.getElementById('hudModeText').textContent = (pveIsEndless() ? 'Endless · Solo' : `Stage ${pveStage + 1} · ${PVE_STAGES[pveStage].name} · Solo`);
         document.getElementById('hudTopP2').textContent = 'SHAPES';
       }
     }
