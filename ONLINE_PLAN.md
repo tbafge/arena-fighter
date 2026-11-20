@@ -217,6 +217,20 @@ PROJECT_NOTES.md (latest state + workflow).
   fighters. Do the move together with accounts (section 8) or offer a one-time import of the old local save.
 
 ## 8. Accounts & economy on the server (last phase)
+
+### DECIDED DESIGN (owner): account = NAME + PIN (no passwords, no email)
+- One small screen on first launch: Name + PIN (4-6 digits) -> Create account / Log in. The browser then keeps a
+  long-lived login token (no typing again on that PC). Same name + PIN on another PC brings everything back.
+- Name: 3-16 chars, unique, case-insensitive; shown in rooms / lobbies (instead of the fighter name).
+- Storage: Cloudflare D1 (free) bound to the same Worker (server/worker.js). PIN stored hashed (PBKDF2 via WebCrypto,
+  per-account salt). Brute-force guard: 5 wrong PINs -> that name locked ~5 min (per name + per IP).
+- Server owns: coins, owned items (shop + gacha), gacha pity/total, saved fighters, Shapes Land progress, trials.
+  Server performs shop purchases (price check), gacha draws (same odds / pity / refunds, server RNG), Battle payouts
+  (30 / 15) and Shapes Land payouts (sanity caps). Client only shows results.
+- Forgotten PIN: owner-only admin reset (secret ADMIN_TOKEN on the Worker + a small /api/admin/reset-pin endpoint).
+- Suggested defaults (owner to confirm): accounts REQUIRED; on account creation, import that browser's current local
+  save once; online rooms use the account name.
+- Build after the weekly usage reset, in a fresh session: "build accounts from ONLINE_PLAN step 4".
 - Simple login (username + password, or a friend code).
 - Clearing the browser / a new PC / another browser: with accounts nothing is lost. The browser only keeps a login
   token; clearing it just logs you out, and logging in again (username + password) brings everything back from the
