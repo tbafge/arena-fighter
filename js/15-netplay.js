@@ -155,6 +155,7 @@
 
     function _netSend() {
       const n = netSession;
+      if (!n.remotes.length) return; // nobody to send to
       // all our inputs the slowest peer hasn't acknowledged yet (capped)
       let from = Infinity;
       for (const s of n.remotes) from = Math.min(from, n.peerAck[s] + 1);

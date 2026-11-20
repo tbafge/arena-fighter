@@ -60,6 +60,7 @@
       online.ws = null; online.id = 0; online.host = 0; online.players = []; online.settings = null; online.started = false;
       online.sentProfile = ''; online.sentSettings = '';
       localSlot = 0;
+      simHuman[0] = true; simHuman[1] = simHuman[2] = simHuman[3] = false; // back to offline: you are slot 0
       online.ending = false;
       if (!keepRoomFlag) battleOnline = false;
     }
@@ -306,6 +307,13 @@
       setArena(setup.arena);
       nextMatchSeed = setup.seed;
       const seat = onlineMySeat();
+      if (setup.humans.length <= 1) {
+        // only you + bots: nothing to sync, so it runs like a normal local match (no input delay, no network)
+        localSlot = seat;
+        for (let s = 0; s < 4; s++) simHuman[s] = s === seat;
+        startMatch();
+        return;
+      }
       startMatch();                                   // frame 0 of the match...
       netStart({ localSlot: seat, humans: setup.humans, delay: netAutoDelay(onlineMaxRtt() || 60), // ...same JS task
         send: onlineSendAll,

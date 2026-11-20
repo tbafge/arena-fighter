@@ -127,6 +127,9 @@ PROJECT_NOTES.md (latest state + workflow).
 - Keys / mouse buttons are released on window blur or hidden tab (no fighter walking on by itself after alt-tab).
 - v0.87: host-only "⇄ Swap" on every 2v2 seat card (own card too): pick one, then "⇄ Swap here" on another; the two
   seats trade places (people, bots, empty). Server 'swap' message (host only, lobby only). Works with a full room.
+- v0.88 fix: a room with only you + bots froze at the start (_netSend with no peers looped forever). Now a match with
+  one human runs as a plain local match (no netplay session; simHuman = your seat), and _netSend returns when there
+  are no remotes. Test: tools/online-solo-test.js.
 
 ## 4. Determinism (prerequisite for rollback) — STEP 1: DONE (see "Step 1 result" below)
 - Fixed timestep: done (SIM_STEP_MS = 1000/60 in js/14-main-loop.js; drawing is separate).
