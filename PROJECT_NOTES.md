@@ -544,7 +544,7 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
   Battle payout (simOnce 'matchPay' -> acctPayBattle) and Shapes Land payout (pveFinish -> acctPayPve) are server calls.
   Creating an account imports the local save once ('afge_imported'). Rooms show the account name (token -> Worker -> aname).
 - Limits: 5 wrong PINs = name locked 5 min (20 per IP); 5 new accounts / hour / IP; payouts: 12 s min between Battle
-  matches, 5 s between Shapes Land runs, 4000 coins/day cap; import capped at 50,000 coins.
+  matches, 5 s between Shapes Land runs, NO daily cap (removed by owner; pay_today still tracked); import capped at 50,000 coins.
 - Admin PIN reset (owner): secret ADMIN_TOKEN on the Worker (Cloudflare: Settings > Variables and Secrets), then
   curl -X POST https://<site>/api/admin/reset-pin -H "Authorization: Bearer <ADMIN_TOKEN>" -d '{"name":"Ana","pin":"1234"}'
 - Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,

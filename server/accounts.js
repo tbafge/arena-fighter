@@ -32,7 +32,7 @@ const NAME_TRIES = 5, IP_TRIES = 20;
 const CREATES_PER_HOUR = 5;               // per IP
 const MAX_BLOB = 32 * 1024;               // fighters / trials JSON
 const IMPORT_MAX_COINS = 50000;
-const DAILY_PAY_CAP = 4000;               // coins from Battle + Shapes Land per UTC day
+const DAILY_PAY_CAP = Infinity;           // no daily cap (owner's choice); pay_today is still tracked per UTC day
 const BATTLE_GAP_MS = 12 * 1000;          // a Battle match can't end faster than this
 const PVE_GAP_MS = 5 * 1000;
 
@@ -305,7 +305,7 @@ export class Accounts {
   }
 
   // Payouts: the fights run in the players' browsers, so the server can only keep them sane:
-  // fixed amounts, a minimum time between matches, a daily cap.
+  // fixed amounts, a minimum time between matches, per-run caps (no daily cap).
   payable(a, amount) {
     const day = new Date().toISOString().slice(0, 10);
     const today = a.pay_day === day ? a.pay_today : 0;
