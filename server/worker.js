@@ -34,17 +34,21 @@ function json(obj) {
 async function iceServers(env) {
   const servers = [{ urls: 'stun:stun.cloudflare.com:3478' }];
   if (env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN) {
-    try {
-      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ ttl: 6 * 3600 })
-      });
-      if (r.ok) {
-        const data = await r.json();
-        if (data && data.iceServers) return { iceServers: [].concat(data.iceServers), turn: true };
-      }
-    } catch (e) { /* fall back to STUN only */ }
+    // current endpoint first, older one as a fallback (both return { iceServers })
+    for (const path of ['generate-ice-servers', 'generate']) {
+      try {
+        const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/${path}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ ttl: 6 * 3600 })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          // keep Cloudflare STUN too, so direct connections are always tried first
+          if (data && data.iceServers) return { iceServers: servers.concat(data.iceServers), turn: true };
+        }
+      } catch (e) { /* try the next one / fall back to STUN only */ }
+    }
   }
   return { iceServers: servers, turn: false };
 }
