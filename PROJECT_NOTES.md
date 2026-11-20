@@ -550,11 +550,16 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,
   node tools/accounts-ui-test.js.
 
-- LIVE claude.ai page = game v0.92 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
+- LIVE claude.ai page = game v0.93 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
 
 - The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
   import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
+
+## Combat tweaks (game v0.93)
+- Kensei ult (R) dashes at nearestEnemy(f) (05b); Onmyo Stun Orb (Q) locks f.orbTarget = nearest enemy at cast.
+- No healing while shielded: canBeHealed(f) (shieldHp > 0 blocks healFighter, Cleric fields, Titan Rebirth regen ticks).
+- Abyssal Dragon Sovereign: horned crown removed.
 
 ## Shapes Land Endless (game v0.92)
 - Unlocks after all 5 stages. One wave per round (pveEndlessWave(r)), prompt after each round: next round / cash out.
