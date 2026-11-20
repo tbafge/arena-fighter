@@ -550,11 +550,17 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Tests (local Worker running, .dev.vars with ADMIN_TOKEN=test-admin-token-1234567890): node tools/accounts-api-test.js,
   node tools/accounts-ui-test.js.
 
-- LIVE claude.ai page = game v0.91 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
+- LIVE claude.ai page = game v0.92 (no accounts / online there: local save). Older note: LIVE v83 = game v0.84 (determinism, rollback/netplay code, online lobby code (online only works on the Cloudflare site),
   Controls list open by default in Customize). Preview v126 = same build.
 
 - The Cloudflare site is THE game now (owner: nobody played the claude.ai link; everyone starts fresh there, no save
   import / export needed). Next: real-world test with friends (1v1 near + farthest pair, 2v2 with bots); accounts later.
+
+## Shapes Land Endless (game v0.92)
+- Unlocks after all 5 stages. One wave per round (pveEndlessWave(r)), prompt after each round: next round / cash out.
+  pveStage = PVE_ENDLESS_INDEX (5) while playing; pveStageDef() gives the current stage or the Endless round.
+  2% Golden Triangle per round (+100). Server: pay/pve {stage:'endless', rounds, coins, triangles}, capped by rounds.
+  Params PVE_ENDLESS copied to server/catalog.js by tools/gen-catalog.js. Test: node tools/shapes-endless-test.js.
 
 ## Gacha wave 2 (game v0.91)
 - Two wheels on the gacha screen (tabs): OUTFIT and WEAPON. Both: 0.8% "outfit / weapon OF YOUR CHOICE", 30% effect or
