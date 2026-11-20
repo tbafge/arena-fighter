@@ -194,7 +194,8 @@
     // ---------------------------------------------------------------------------
     const KENSEI_DASH_FRAMES = 16;
     function startKenseiUlt(f, opp) {
-      f.facing = ultAim(f, opp);
+      const near = nearestEnemy(f); // auto-aimed at the closest enemy (everyone, players included)
+      if (near) { f.target = near; f.facing = Math.atan2(near.y - f.y, near.x - f.x); } else f.facing = ultAim(f, opp);
       f.ultDashAng = f.facing;
       ultSetState(f, 'ULT_KENSEI_DASH', KENSEI_DASH_FRAMES);
       f.iframeTimer = KENSEI_DASH_FRAMES + 10; // immune for the dash only (the freeze frames are added on top)
@@ -346,6 +347,7 @@
       f.titanRegen--;
       if (++f.titanRegenTick >= 60) {
         f.titanRegenTick = 0;
+        if (!canBeHealed(f)) return; // shielded: this tick is lost
         const hpB = f.hp;
         f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * 0.025));
         statsHeal(f, f.hp - hpB);

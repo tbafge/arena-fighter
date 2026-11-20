@@ -97,6 +97,7 @@
     }
 
     function healFighter(f, amount, label = 'HEAL', healer = f) {
+      if (!canBeHealed(f)) return; // no healing while a shield is up
       const healVal = Math.max(1, Math.round(amount));
       const prevHp = f.hp;
       f.hp = Math.min(f.maxHp, f.hp + healVal);

@@ -288,7 +288,9 @@
 
       } else if (cls === 'ONMYO') {
         // 2. ONMYO MYSTIC: Homing Ranged Stun Orb with 0.5s (30-frame) Windup (1.25s Uncleansable Stun, 12s CD)
-        f.facing = Math.atan2(opp.y - f.y, opp.x - f.x);
+        // auto-aimed at the CLOSEST enemy when cast (re-picked if that one goes down during the windup)
+        f.orbTarget = nearestEnemy(f) || opp;
+        f.facing = Math.atan2(f.orbTarget.y - f.y, f.orbTarget.x - f.x);
         f.specialCooldown = 720;
         f.state = 'SPECIAL_ORB';
         f.stateTimer = 0;

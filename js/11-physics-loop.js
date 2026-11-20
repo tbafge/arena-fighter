@@ -447,8 +447,10 @@
             f.activeSlash = { classId: 'KENSEI', step: 4, arc: 2.9, dir: -1, radius: f.classObj.range * 1.2, life: 12, maxLife: 12, heavy: true };
           }
         } else if (f.state === 'SPECIAL_ORB') {
-          // Onmyo Mystic 0.5-second (30-frame) windup before launching the Homing Stun Orb
-          f.facing = Math.atan2(opp.y - f.y, opp.x - f.x);
+          // Onmyo Mystic 0.5-second (30-frame) windup before launching the Homing Stun Orb (at the closest enemy)
+          if (!f.orbTarget || !isAliveF(f.orbTarget) || fighters[f.orbTarget.slot] !== f.orbTarget) f.orbTarget = nearestEnemy(f) || opp;
+          const orbT = f.orbTarget;
+          f.facing = Math.atan2(orbT.y - f.y, orbT.x - f.x);
           if (f.stateTimer < 30) {
             f.vx *= 0.7;
             f.vy *= 0.7;
@@ -458,7 +460,7 @@
             const orbSpeed = 15.5;
             projectiles.push({
               ownerSlot: f.slot,
-              target: opp,
+              target: orbT,
               homing: true,
               speed: orbSpeed,
               x: f.x + Math.cos(f.facing) * 36,
@@ -1106,7 +1108,7 @@
           const distToCenter = Math.hypot(owner.x - hf.x, owner.y - hf.y);
           // Q field: 1% every 12 frames (5%/s). Ultimate zone (hf.ult): hf.tickPct every hf.tickEvery frames (7.5%/s)
           const every = hf.tickEvery || 12, pct = hf.tickPct || 0.01;
-          if (distToCenter <= hf.radius && hf.tickTimer % every === 0) {
+          if (distToCenter <= hf.radius && hf.tickTimer % every === 0 && canBeHealed(owner)) {
             const tickHeal = Math.max(1, Math.round(owner.maxHp * pct));
             const hpBefore = owner.hp;
             owner.hp = Math.min(owner.maxHp, owner.hp + tickHeal);

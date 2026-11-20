@@ -21,6 +21,15 @@
     }
 
     // Enemies in the order an attack checks them: current target first
+    // The closest living enemy (ties: lowest slot), or oppOf(f) if none is alive
+    function nearestEnemy(f) {
+      let best = null, bd = Infinity;
+      for (const e of enemiesOf(f)) { if (!isAliveF(e)) continue; const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < bd) { bd = d; best = e; } }
+      return best || oppOf(f);
+    }
+    // Shielded fighters can't be healed (any heal source)
+    function canBeHealed(f) { return !(f.shieldHp > 0); }
+
     function hitOrder(f) {
       const t = oppOf(f);
       return [t].concat(enemiesOf(f).filter(e => e !== t));

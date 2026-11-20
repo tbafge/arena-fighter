@@ -2,7 +2,7 @@
     // 12XB. GACHA OUTFITS, WAVE 2 (won from the Outfit Wheel; never sold, never worn by bots)
     //   MALE 13: ABYSSAL DRAGON SOVEREIGN - open sleeveless war-coat over a fitted dark shirt (muscles show), standing collar, violet
     //   lining with glowing rune trim, wide sash with a gold dragon-head buckle, split coat tails, one dragon-scale
-    //   pauldron, rune bracers, scale greaves. Ambient: a spectral dragon coils behind him; horned crown.
+    //   pauldron, rune bracers, scale greaves. Ambient: a spectral dragon coils behind him.
     //   FEMALE 13: STARFALL ORACLE - star-dusted crop halter (bare midriff, navel star chain), low crescent sash,
     //   long sheer skirt with high slits over short panels, bare shoulders with detached sheer sleeves, bare
     //   thighs + over-knee star boots. Ambient: a crescent moon with orbiting stars behind her; star tiara.
@@ -74,16 +74,6 @@
 
     EXTRA_OUTFITS.M13 = {
       back(ctx, cfg, r, t, ink, f) { _adDragon(ctx, _xoCols(cfg), t, ink); },
-      headGlow(ctx, cfg, t) { const g = ctx.createRadialGradient(0, -14, 2, 0, -14, 16); g.addColorStop(0, 'rgba(192,132,252,0.4)'); g.addColorStop(1, 'rgba(192,132,252,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -14, 16, 0, _GO_TAU); ctx.fill(); },
-      headFront(ctx, cfg, t) { // horned crown
-        const C = _xoCols(cfg), ink = '#1b1424';
-        ctx.fillStyle = '#1e1b2e'; ctx.strokeStyle = ink; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(-10.5, -10.5); ctx.quadraticCurveTo(0, -15, 10.5, -10.5); ctx.lineTo(10, -8.6); ctx.quadraticCurveTo(0, -12.6, -10, -8.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = C.trim; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-10.2, -10.2); ctx.quadraticCurveTo(0, -14.6, 10.2, -10.2); ctx.stroke();
-        ctx.fillStyle = C.trim; ctx.strokeStyle = ink;
-        [[-8, -11.5, -14, -25, -4.5], [8, -11.5, 14, -25, 4.5]].forEach(([x0, y0, x1, y1, x2]) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + (x1 - x0) * 0.2, y0 - 8, x1, y1 + 6, x1, y1); ctx.quadraticCurveTo((x0 + x2) / 2 + (x1 - x0) * 0.25, y0 - 6, x2, y0 - 1.5); ctx.closePath(); ctx.fill(); ctx.stroke(); });
-        ctx.save(); ctx.shadowColor = C.glow; ctx.shadowBlur = 6; ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.moveTo(0, -15.2); ctx.lineTo(1.8, -12.6); ctx.lineTo(0, -10.2); ctx.lineTo(-1.8, -12.6); ctx.closePath(); ctx.fill(); ctx.restore();
-      },
       torso(ctx, cfg, r, skin, ink) {
         const C = _xoCols(cfg), sway = (r.coatFlare || 0) * 2.6;
         // split coat tails (behind the hips, swinging with each leg)
