@@ -194,15 +194,20 @@
         .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], back, 'rgba(0, 0, 0, 0)', 0.1));
       // the crown: different per style (messy locks, a visible part, swept back toward a tail, or a whorl)
       const crown = spec.crown || 'messy';
+      if (crown !== 'messy') {
+        // crown locks of the seamless styles: flat colour + faint edges, so their ends melt into the fringe
+        const flat = Object.assign({}, C, { dark: C.base, light: C.base });
+        var lockC = (a) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], flat, 'rgba(27, 20, 36, 0.32)', 0.5);
+      }
       if (crown === 'messy') {
         [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
       } else if (crown === 'choppy') {          // short layered pieces all over the top
         [[-6.4, -16.2, -9.6, -13.8, -11.0, -9.6, 1.9], [-2.0, -17.2, -4.6, -14.6, -6.2, -10.8, 1.9], [2.2, -17.2, 4.4, -14.8, 5.4, -11.0, 1.9],
-         [6.4, -16.0, 9.0, -13.4, 10.4, -9.8, 1.8], [0.2, -17.4, -0.6, -15.0, -1.2, -12.2, 1.6]].forEach(a => lock(a));
+         [6.4, -16.0, 9.0, -13.4, 10.4, -9.8, 1.8], [0.2, -17.4, -0.6, -15.0, -1.2, -12.2, 1.6]].forEach(a => lockC(a));
       } else if (crown === 'part') {            // a clean part line; the hair falls away from it to both sides
         const p = spec.part || 0, lean = spec.lean || 0;
         [[p - 0.4, -17.0, p - 6.0 - lean, -17.2, p - 11.0, -9.0, 3.0], [p + 0.4, -17.0, p + 6.0 - lean, -17.2, p + 10.6, -9.4, 3.0],
-         [p - 0.3, -15.0, p - 4.6, -13.6, p - 8.0, -8.6, 2.2], [p + 0.3, -15.0, p + 4.6, -13.6, p + 7.6, -8.8, 2.2]].forEach(a => lock(a));
+         [p - 0.3, -15.0, p - 4.6, -13.6, p - 8.0, -8.6, 2.2], [p + 0.3, -15.0, p + 4.6, -13.6, p + 7.6, -8.8, 2.2]].forEach(a => lockC(a));
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.85; ctx.lineWidth = 0.7; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(p, -17.6); ctx.quadraticCurveTo(p - 0.2, -15.6, p + 0.1, -13.4); ctx.stroke();
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.4;
@@ -210,15 +215,15 @@
         ctx.globalAlpha = 1;
       } else if (crown === 'volume') {          // one big comma swoop rolling over to the front (two-block volume on top)
         [[1.6, -16.8, -5.2, -17.6, -11.0, -10.0, 3.2], [2.2, -17.4, 9.4, -17.2, 10.8, -8.6, 3.6], [3.0, -15.0, 8.2, -14.2, 8.8, -10.4, 1.8]]
-          .forEach(a => lock(a));
+          .forEach(a => lockC(a));
       } else if (crown === 'back') {            // pulled back toward the tail: long locks sweeping from the hairline over the top
         [[9.4, -9.4, 4.0, -18.6, -11.6, -11.0, 2.8], [8.0, -6.8, 0.6, -16.4, -12.4, -6.4, 2.6], [5.0, -5.6, -3.0, -12.6, -12.4, -1.6, 2.2]]
-          .forEach(a => lock(a));
+          .forEach(a => lockC(a));
       } else if (crown === 'whorl') {           // a crown whorl at the back of the head, locks spiralling out of it
         const wx = -5.6, wy = -14.2;
         for (let k = 0; k < 6; k++) {
           const a0 = -2.6 + k * 0.62, r = 7.5 + (k % 2) * 2.5;
-          lock([wx, wy, wx + Math.cos(a0) * r * 0.7 - Math.sin(a0) * 3, wy + Math.sin(a0) * r * 0.7 + Math.cos(a0) * 3,
+          lockC([wx, wy, wx + Math.cos(a0) * r * 0.7 - Math.sin(a0) * 3, wy + Math.sin(a0) * r * 0.7 + Math.cos(a0) * 3,
                 wx + Math.cos(a0 + 0.5) * r * 1.2, wy + Math.sin(a0 + 0.5) * r * 1.2 + 2, 2.2]);
         }
       }
@@ -241,18 +246,29 @@
       const fr = new Path2D(); edgePath(fr);
       const ft = spec.ftop || (crown === 'messy' ? -16.5 : -11.0);             // the fringe starts lower when the crown has its own look
       fr.bezierCurveTo(8, ft, -8, ft, L0[0], L0[1]); fr.closePath();
-      const g = ctx.createLinearGradient(0, ft * 0.75, 0, 2.5);
-      g.addColorStop(0, C.base); g.addColorStop(0.7, C.base); g.addColorStop(1, C.light);
+      // the fringe's top melts into the crown (fades in over a few units): no seam where the two meet
+      const ftY = ft * 0.75;
+      const g = ctx.createLinearGradient(0, ftY, 0, 2.5);
+      const hx = C.base.replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(hx.length === 3 ? hx[i / 2] + hx[i / 2] : hx.slice(i, i + 2), 16)).join(', ');
+      const fadeTo = crown === 'messy' ? 0 : Math.min(0.5, 4.5 / (2.5 - ftY));
+      g.addColorStop(0, fadeTo ? `rgba(${rgb}, 0)` : C.base); g.addColorStop(fadeTo, C.base);
+      g.addColorStop(0.7, C.base); g.addColorStop(1, C.light);
       ctx.fillStyle = g; ctx.fill(fr);
-      ctx.save(); ctx.clip(fr); ctx.lineCap = 'round';
+      // strand lines run unbroken from where the hair grows (part / whorl / crown) down to every fringe point:
+      // clipped to the fringe extended up to the top of the head, so they cross the join
+      const frUp = new Path2D(); edgePath(frUp); frUp.lineTo(R0[0] + 3, -24); frUp.lineTo(L0[0] - 3, -24); frUp.closePath();
+      const org = crown === 'part' ? [spec.part || 0, -16.8] : crown === 'whorl' ? [-5.6, -14.2] : crown === 'volume' ? [2.2, -17.0]
+        : crown === 'back' ? null : crown === 'choppy' ? null : null;
+      ctx.save(); ctx.clip(crown === 'messy' ? fr : frUp); ctx.lineCap = 'round';
       const px = spec.part === undefined ? null : spec.part;
       pts.forEach(([x, y]) => {
         const ox = px === null ? x * 0.35 : px;                                    // strands start at the part, if any
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.7; ctx.lineWidth = 0.56;
-        const sy = Math.max(-15, ft * 0.75 + 1);
-        ctx.beginPath(); ctx.moveTo(ox, sy); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
+        const sx0 = org ? org[0] + (x - org[0]) * 0.12 : (crown === 'messy' ? ox : x * 0.4);
+        const sy = org ? org[1] + 0.6 : (crown === 'messy' ? -15 : -16.6);
+        ctx.beginPath(); ctx.moveTo(sx0, sy); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
-        ctx.beginPath(); ctx.moveTo(ox + 0.9, sy + 1); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx0 + 0.9, sy + 1); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
       });
       dips.forEach(([x, y]) => {
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.8; ctx.lineWidth = 0.63;
