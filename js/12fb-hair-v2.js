@@ -314,8 +314,8 @@
            sides: [[-8.6, -8.4, -11.6, 0.0, -9.2, 9.8, 2.6], [10.0, -8.2, 11.4, -4.6, 10.8, -0.8, 1.8]] },
       // 2 · Wuxia Half-Up Crown: centre part, the fringe opening into two curtains, long locks to the chin on both sides
       // (elegant: a plain, smooth centre-parted curtain — no points)
-      2: { pts: [[-10.0, -1.0], [-7.4, -3.6], [-4.0, -6.6], [3.6, -6.6], [7.2, -3.6], [10.2, -1.0]], part: -0.2, crown: 'part',
-           smooth: [[-10.6, 1.2], [-9.4, -2.6], [-5.2, -6.6], [-0.2, -9.6], [5.0, -6.6], [9.6, -2.6], [10.8, 0.8]],
+      2: { pts: [[-10.0, 0.0], [-7.4, -2.0], [-4.0, -4.4], [3.6, -4.4], [7.2, -2.0], [10.2, 0.0]], part: -0.2, crown: 'part',
+           smooth: [[-10.6, 1.6], [-9.0, -1.0], [-5.0, -4.4], [-0.2, -6.6], [4.8, -4.4], [9.2, -1.0], [10.8, 1.2]],
            sides: [[-9.2, -8.4, -12.0, 2.0, -9.8, 11.2, 2.6], [9.8, -8.4, 12.2, 1.0, 10.4, 10.4, 2.4]] },
       // 3 · Layered Curtain Fade: curtain bangs parted just off-centre, short faded sides
       3: { pts: [[-10.0, 0.4], [-6.4, 0.6], [-2.2, -2.4], [1.8, -3.0], [6.0, -0.2], [10.2, -0.8]], part: 1.4, crown: 'part', lean: -1.4,
