@@ -234,6 +234,15 @@
         .map(([x, y]) => [x + sx * 0.6, y]);
       const L0 = spec.start || [-11.4, -8.0], R0 = spec.end || [11.2, -8.4];
       const edgePath = (pth) => {
+        if (spec.smooth) {                       // elegant: one smooth flowing edge through the given points (no points / dips)
+          const q = [L0, ...spec.smooth.map(([x, y]) => [x + sx * 0.5, y]), R0];
+          pth.moveTo(q[0][0], q[0][1]);
+          for (let i = 1; i < q.length - 1; i++) {
+            const mx = (q[i][0] + q[i + 1][0]) / 2, my = (q[i][1] + q[i + 1][1]) / 2;
+            pth.quadraticCurveTo(q[i][0], q[i][1], i === q.length - 2 ? q[i + 1][0] : mx, i === q.length - 2 ? q[i + 1][1] : my);
+          }
+          return;
+        }
         pth.moveTo(L0[0], L0[1]); pth.quadraticCurveTo(L0[0] + 0.2, (L0[1] + pts[0][1]) / 2 + 0.4, pts[0][0], pts[0][1]);
         for (let i = 0; i < pts.length - 1; i++) {
           const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
@@ -270,7 +279,7 @@
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
         ctx.beginPath(); ctx.moveTo(sx0 + 0.9, sy + 1); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
       });
-      dips.forEach(([x, y]) => {
+      if (!spec.smooth) dips.forEach(([x, y]) => {
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.8; ctx.lineWidth = 0.63;
         ctx.beginPath(); ctx.moveTo(px === null ? x * 0.5 : (px + x) / 2, -9.5); ctx.quadraticCurveTo(x * 0.9, -6, x, y); ctx.stroke();
       });
@@ -304,8 +313,9 @@
       1: { pts: [[-9.6, -0.6], [-5.2, 1.0], [-1.0, -1.0], [3.2, -2.4], [7.4, -3.6]], depth: 2.6, swing: 0.6, crown: 'back',
            sides: [[-8.6, -8.4, -11.6, 0.0, -9.2, 9.8, 2.6], [10.0, -8.2, 11.4, -4.6, 10.8, -0.8, 1.8]] },
       // 2 · Wuxia Half-Up Crown: centre part, the fringe opening into two curtains, long locks to the chin on both sides
-      2: { pts: [[-9.8, -0.2], [-6.4, -1.0], [-2.8, -4.4], [2.4, -4.6], [6.6, -1.6], [10.2, -0.4]], part: -0.2, crown: 'part',
-           dips: [[-8.0, -3.6], [-4.4, -4.6], [-0.2, -7.4], [4.6, -4.8], [8.4, -3.4]],
+      // (elegant: a plain, smooth centre-parted curtain — no points)
+      2: { pts: [[-10.0, -1.0], [-7.4, -3.6], [-4.0, -6.6], [3.6, -6.6], [7.2, -3.6], [10.2, -1.0]], part: -0.2, crown: 'part',
+           smooth: [[-10.6, 1.2], [-9.4, -2.6], [-5.2, -6.6], [-0.2, -9.6], [5.0, -6.6], [9.6, -2.6], [10.8, 0.8]],
            sides: [[-9.2, -8.4, -12.0, 2.0, -9.8, 11.2, 2.6], [9.8, -8.4, 12.2, 1.0, 10.4, 10.4, 2.4]] },
       // 3 · Layered Curtain Fade: curtain bangs parted just off-centre, short faded sides
       3: { pts: [[-10.0, 0.4], [-6.4, 0.6], [-2.2, -2.4], [1.8, -3.0], [6.0, -0.2], [10.2, -0.8]], part: 1.4, crown: 'part', lean: -1.4,
