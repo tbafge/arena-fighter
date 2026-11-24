@@ -666,6 +666,7 @@
 
         // Helper for sculpted male upper chest / clavicle / pectoral anatomy (used on Shirtless 1 & Open Haori 5)
         const drawMaleChestAnatomy = (fullBare) => {
+          if (_bv && typeof bodyV2Chest === 'function') { bodyV2Chest(ctx, fullBare, skin, inkLine); return; } // BODY V2 (12zb)
           // 1. Base 3/4 Muscular Torso Silhouette (Broad lats & deltoid shelf tapering to waist)
           ctx.fillStyle = skin.base;
           ctx.beginPath();

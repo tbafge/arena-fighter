@@ -55,6 +55,8 @@
         ctx.save();
         ctx.translate(L.hx, L.hy);
         ctx.rotate(L.h);
+        const bvL = _bv ? _bv.L : 1;
+        if (_bv) { ctx.save(); ctx.scale(_bv.Wl, bvL); } // BODY V2: longer, slimmer thigh
 
         // Hip joint weld circle (unstroked) to blend thigh into pelvis
         ctx.fillStyle = tc;
@@ -188,8 +190,10 @@
         if (XO && XO.thigh) XO.thigh(ctx, cfg, ink, W, tc, sh, L.b);
 
         // 2. LOWER LEG / CALF SEGMENT (Welded knee joint + anatomical gastrocnemius S-curve)
-        ctx.translate(0, 16.5);
+        if (_bv) ctx.restore();
+        ctx.translate(0, 16.5 * bvL);
         ctx.rotate(L.k);
+        if (_bv) { ctx.save(); ctx.scale(_bv.Wl, bvL); } // BODY V2: longer, slimmer calf
         // Seamless knee bridge fill + subtle patella contour tick
         ctx.fillStyle = cc;
         ctx.beginPath();
@@ -329,7 +333,8 @@
         if (XO && XO.calf) XO.calf(ctx, cfg, ink, W, sh, L.b);
 
         // 3. ANKLE & CURVED FOOTWEAR SEGMENT (No rectangular sole blocks)
-        ctx.translate(0, 17);
+        if (_bv) ctx.restore();
+        ctx.translate(0, 17 * bvL);
         ctx.rotate(L.a);
         const upToe = (!isFemale && id === 3) ? -1.3 : 0;
         const shoeBase = shadeHexColor(shoe, sh);

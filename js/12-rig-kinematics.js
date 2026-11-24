@@ -533,9 +533,12 @@
       ctx.scale(f.renderFlip || 1, 1);
       ctx.translate(r.hipSwayX, r.bobY);
       if (r.pelvisTilt) { ctx.translate(0, -18); ctx.rotate(r.pelvisTilt); ctx.translate(0, 18); }
+      const bv = bodyV2For(cfg, false), BO = bodyV2Offsets(bv);
+      ctx.translate(0, -BO.dLeg);
       ctx.translate(0, -34); ctx.rotate(r.spineLean); ctx.translate(0, 34);
+      ctx.translate(0, -BO.dTop);
       if (XO.back) { ctx.save(); XO.back(ctx, cfg, r, f.animTime, ink, f); ctx.restore(); }
-      if (XO.headGlow) { ctx.translate(1.2 + r.chestTwist * 1.4, -74.0); ctx.rotate(r.headPitch); XO.headGlow(ctx, cfg, f.animTime); }
+      if (XO.headGlow) { ctx.translate(1.2 + r.chestTwist * 1.4, -74.0 + BO.dHead); ctx.rotate(r.headPitch); if (bv) ctx.scale(bv.H, bv.H); XO.headGlow(ctx, cfg, f.animTime); }
       ctx.restore();
     }
 
@@ -556,6 +559,8 @@
       const cfg = f.config;
       const isFemale = cfg.gender === 'FEMALE';
       const r = f.rig;
+      const bv = bodyV2For(cfg, isGhost), BO = bodyV2Offsets(bv); // BODY V2 proportions (12n), null = classic
+      _bv = bv;
       _artMaleDraw = !isFemale && !isGhost;   // art-upgrade passes (see 12n), per gender
       _artFemaleDraw = isFemale && !isGhost;
 
@@ -579,6 +584,7 @@
         ctx.rotate(r.pelvisTilt);
         ctx.translate(0, 18);
       }
+      if (BO.dLeg) ctx.translate(0, -BO.dLeg); // longer legs (BODY V2): the whole body sits higher, feet stay on the ground
 
       // Authentic Anime Cel-Shaded Skin Palette derived from customizable skinColor
       const baseSkinHex = cfg.skinColor || (isFemale ? '#ffefe8' : '#f7dac8');
@@ -591,13 +597,16 @@
       };
 
       const headX = 1.2 + r.chestTwist * 1.4;
-      const headY = -74.0;
+      const headY = -74.0 - BO.dTop + BO.dHead;
+      const headS = bv ? bv.H : 1;
+      const hairClipY = (HAIR_SHOULDER_Y + BO.dHead) / headS; // shoulder line in (scaled) head-local units
 
       // 0. OUTFIT BACK LAYER (e.g. wings, js/12x) behind everything, in the spine frame
       const XOL = extraOutfit(cfg, isFemale);
       if (XOL && XOL.back && !_skipBackLayer) {
         ctx.save();
         ctx.translate(0, -34); ctx.rotate(r.spineLean); ctx.translate(0, 34);
+        if (BO.dTop) ctx.translate(0, -BO.dTop);
         XOL.back(ctx, cfg, r, f.animTime, inkLine, f);
         ctx.restore();
       }
@@ -609,6 +618,7 @@
       ctx.translate(0, 34);
       ctx.translate(headX, headY);
       ctx.rotate(r.headPitch * 0.55);
+      if (bv) ctx.scale(headS, headS);
       drawHairLayer(ctx, cfg, f.hairSway, f.animTime, 'BACK', inkLine);
       ctx.restore();
       // Long front locks below the shoulder line hang BEHIND the body (otherwise they end up sandwiched between
@@ -616,18 +626,22 @@
       ctx.save();
       ctx.translate(0, -34); ctx.rotate(r.spineLean); ctx.translate(0, 34);
       ctx.translate(headX, headY); ctx.rotate(r.headPitch);
-      ctx.beginPath(); ctx.rect(-200, HAIR_SHOULDER_Y, 400, 400); ctx.clip();
+      if (bv) ctx.scale(headS, headS);
+      ctx.beginPath(); ctx.rect(-200, hairClipY, 400, 400); ctx.clip();
       drawHairLayer(ctx, cfg, f.hairSway, f.animTime, 'FRONT', inkLine);
       ctx.restore();
 
-      // 2. COAT-TAILS (For longcoat outfits)
+      // 2. COAT-TAILS (For longcoat outfits) — BODY V2: hang from the waist, as long as the longer legs
+      if (bv) { ctx.save(); ctx.translate(0, -32); ctx.scale(bv.Wl, bv.L); ctx.translate(0, 32); }
       drawCoatTails(ctx, cfg, f.hairSway, r.coatFlare, isFemale, inkLine);
+      if (bv) ctx.restore();
 
       // 3. FAR / FRONT ARM (In 3/4 view, the arm on the far +X side sits behind the chest/bust)
       ctx.save();
       ctx.translate(0, -34);
       ctx.rotate(r.spineLean);
       ctx.translate(0, 34);
+      if (bv) { ctx.translate(0, -BO.dTop - 60); ctx.scale(bv.A, bv.A); ctx.translate(0, 60); }
       drawFarOffhandArm(ctx, cfg, isFemale, r, skin, inkLine);
       ctx.restore();
 
@@ -641,10 +655,13 @@
       ctx.translate(0, 34);
 
       // 5A. NECK BASE (Anchored to torso collar so head pitch never disconnects the neck)
-      drawNeckSegment(ctx, headX, headY, skin, inkLine);
+      if (bv) { ctx.save(); ctx.translate(0, -BO.dTop + 1.5); }
+      drawNeckSegment(ctx, headX, -74.0, skin, inkLine);
+      if (bv) ctx.restore();
 
       // 5B. 3/4 PROFILE TORSO & PLEATED SKIRT / BELT PIECE (Modeled after reference sheet!)
       ctx.save();
+      if (bv) { ctx.translate(0, -34); ctx.scale(bv.Wt, bv.T); ctx.translate(0, 34); }
       ctx.scale(1 + r.chestBreath + r.chestTwist * 0.03, 1);
       drawSculptedTorso(ctx, cfg, isFemale, r, skin, inkLine);
       ctx.restore();
@@ -653,18 +670,22 @@
       ctx.save();
       ctx.translate(headX, headY);
       ctx.rotate(r.headPitch);
+      if (bv) ctx.scale(headS, headS);
       if (XOL && XOL.headBack) XOL.headBack(ctx, cfg, f.animTime, inkLine);   // e.g. back half of a halo (js/12x)
       drawMatureHeadAndFace(ctx, cfg, isFemale, f.blinkTimer < 0, poseState, skin, inkLine);
-      ctx.save(); ctx.beginPath(); ctx.rect(-200, -400, 400, 400 + HAIR_SHOULDER_Y); ctx.clip(); // above the shoulders only
+      ctx.save(); ctx.beginPath(); ctx.rect(-200, -400, 400, 400 + hairClipY); ctx.clip(); // above the shoulders only
       drawHairLayer(ctx, cfg, f.hairSway, f.animTime, 'FRONT', inkLine);
       ctx.restore();
       if (XOL && XOL.headFront) XOL.headFront(ctx, cfg, f.animTime, inkLine); // front half of the halo
       ctx.restore();
 
       // 5D. NEAR / FOREGROUND WEAPON ARM (With Red/Gold Pauldron, Sleeve Cuff Buttons & Hand)
+      if (bv) { ctx.save(); ctx.translate(0, -BO.dTop - 60); ctx.scale(bv.A, bv.A); ctx.translate(0, 60); }
       drawWeaponAndFrontArm(ctx, cfg, f.classObj.id, isFemale, r, f.animTime, skin, inkLine, f.activeSlash);
+      if (bv) ctx.restore();
 
       ctx.restore(); // End Spine hierarchy
+      _bv = null;
 
       // 6. SAKUGA CRESCENT INK-WASH SLASH SMEAR
       if (f.activeSlash && !isGhost) {
