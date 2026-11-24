@@ -22,9 +22,6 @@
     function _fv3Eye(ctx, eye, eyeCol, inkLine, skin) {
       const a = _almond(eye), o = a.o, n = eye.isNear;
       ctx.save();
-      // under-eye soft shadow + lid shadow above
-      _fv3Blob(ctx, eye.cx, eye.cy + eye.ry * 1.25, eye.rx * 0.95, eye.ry * 0.55, 0, '120, 60, 50', 0.16);
-      _fv3Blob(ctx, eye.cx, eye.cy - eye.ry * 1.25, eye.rx * 1.05, eye.ry * 0.6, 0, '90, 40, 40', 0.18);
       // sclera with the upper lid's shadow
       ctx.save();
       const sg = ctx.createLinearGradient(0, eye.cy - eye.ry, 0, eye.cy + eye.ry);
@@ -80,14 +77,14 @@
       // dark wedge at the outer corner
       ctx.beginPath(); ctx.moveTo(a.ox + o * 0.7, a.oy - 0.75); ctx.lineTo(a.ox - o * 0.95, a.oy + 0.05); ctx.lineTo(a.ox - o * 0.7, a.oy + 0.8); ctx.closePath(); ctx.fill();
       // upper-lid skin fold: a soft shadow band between the lash line and the crease
-      ctx.save(); ctx.globalAlpha = 0.5;
-      _fv3Blob(ctx, eye.cx + o * eye.rx * 0.1, eye.cy - eye.ry * 1.25, eye.rx * 0.8, eye.ry * 0.28, 0, '120, 60, 55', 0.45);
+      ctx.save(); ctx.globalAlpha = 0.35;
+      _fv3Blob(ctx, eye.cx + o * eye.rx * 0.15, eye.cy - eye.ry * 1.22, eye.rx * 0.6, eye.ry * 0.2, 0, '150, 80, 70', 0.4);
       ctx.restore();
       // double-lid crease
-      ctx.strokeStyle = _FV3_LINE; ctx.lineWidth = 0.42;
+      ctx.strokeStyle = 'rgba(120, 60, 50, 0.38)'; ctx.lineWidth = 0.35;
       ctx.beginPath(); ctx.moveTo(eye.cx - o * eye.rx * 0.55, eye.cy - eye.ry * 1.42); ctx.quadraticCurveTo(eye.cx + o * eye.rx * 0.3, eye.cy - eye.ry * 1.78, a.ox + o * 0.15, a.oy - 1.2); ctx.stroke();
       // lower lid line (outer 2/3) + waterline highlight just inside it
-      ctx.strokeStyle = inkLine; ctx.lineWidth = 0.6;
+      ctx.strokeStyle = 'rgba(70, 30, 35, 0.7)'; ctx.lineWidth = 0.5;
       ctx.beginPath(); ctx.moveTo(a.ox, a.oy + 0.15); ctx.bezierCurveTo(eye.cx + o * eye.rx * 0.55, eye.cy + eye.ry * 0.72, eye.cx - o * eye.rx * 0.2, eye.cy + eye.ry * 0.8, a.ix + o * 0.9, a.iy + 0.15); ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 236, 236, 0.75)'; ctx.lineWidth = 0.28;
       ctx.beginPath(); ctx.moveTo(a.ox - o * 0.5, a.oy + 0.2); ctx.bezierCurveTo(eye.cx + o * eye.rx * 0.45, eye.cy + eye.ry * 0.5, eye.cx - o * eye.rx * 0.2, eye.cy + eye.ry * 0.58, a.ix + o * 0.9, a.iy - 0.05); ctx.stroke();
@@ -132,60 +129,37 @@
       ctx.beginPath(); ctx.moveTo(-11.2, 1.5); ctx.bezierCurveTo(-12.8, -5.5, -11.5, -15.5, -0.5, -15.5); ctx.bezierCurveTo(9.8, -15.5, 11.2, -7.5, 9.8, 0.5); ctx.closePath(); ctx.fill();
 
       const facePath = _maleFacePathV2();
-      // 1. skin base: form gradient, lit from the front-right (+x, top)
-      const fg = ctx.createLinearGradient(-10, -6, 10, 6);
-      fg.addColorStop(0, skin.shadow); fg.addColorStop(0.35, skin.base); fg.addColorStop(0.75, light); fg.addColorStop(1, skin.base);
-      ctx.fillStyle = fg; ctx.fill(facePath);
-
+      // 1. skin base: the same tone as the neck (a lighter face reads as a mask), lit very gently
+      ctx.fillStyle = skin.base; ctx.fill(facePath);
       ctx.save(); ctx.clip(facePath);
-      // 2. bang shadow across the forehead (hair sits in front of it)
-      const bg = ctx.createLinearGradient(0, -13, 0, -5);
-      bg.addColorStop(0, 'rgba(70, 30, 40, 0.42)'); bg.addColorStop(1, 'rgba(70, 30, 40, 0)');
-      ctx.fillStyle = bg; ctx.fillRect(-11, -14, 22, 9);
-      // 3. temple / cheekbone / jaw shadow plane on the near side (cel band + soft inner edge)
-      ctx.fillStyle = skin.shadow;
-      ctx.beginPath();
-      ctx.moveTo(-9.6, -7.0); ctx.bezierCurveTo(-10.2, -1.0, -9.6, 3.4, -7.6, 5.8);
-      ctx.bezierCurveTo(-5.4, 8.8, -1.4, 11.0, 2.0, 11.9);
-      ctx.bezierCurveTo(-1.6, 9.4, -3.6, 7.6, -4.6, 5.0); ctx.quadraticCurveTo(-5.4, 2.8, -5.0, 1.6);
-      ctx.lineTo(-6.2, -7.0); ctx.closePath(); ctx.fill();
-      _fv3Blob(ctx, -4.6, 4.6, 1.6, 3.2, 0.3, '120, 55, 45', 0.22);             // soften the cheek hollow edge
-      _fv3Blob(ctx, 9.4, 4.8, 1.0, 3.6, -0.3, '120, 55, 45', 0.3);              // far cheek hollow
-      // jaw underside
-      ctx.fillStyle = skin.deep; ctx.globalAlpha = 0.5;
-      ctx.beginPath(); ctx.moveTo(-7.6, 5.6); ctx.bezierCurveTo(-5.6, 8.6, -0.6, 11.6, 3.4, 12.4); ctx.lineTo(3.4, 13.4); ctx.lineTo(-8.0, 6.4); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = 1;
-      // 4. nose shadow plane + under-nose shadow
-      const ng = ctx.createLinearGradient(2.6, 0, 4.6, 0);
-      ng.addColorStop(0, 'rgba(120, 55, 45, 0)'); ng.addColorStop(1, 'rgba(120, 55, 45, 0.32)');
-      ctx.fillStyle = ng;
-      ctx.beginPath(); ctx.moveTo(3.3, -0.4); ctx.quadraticCurveTo(2.7, 2.8, 3.4, 4.6); ctx.lineTo(4.7, 4.3); ctx.quadraticCurveTo(3.9, 2.4, 4.1, 0.2); ctx.closePath(); ctx.fill();
-      _fv3Blob(ctx, 3.6, 5.4, 1.4, 0.45, 0, '110, 50, 40', 0.3);
-      // eye sockets (soft), philtrum, lower-lip shadow, chin dimple shadow
-      _fv3Blob(ctx, 3.0, -1.2, 1.2, 1.6, 0, '110, 50, 45', 0.18);
-      _fv3Blob(ctx, 2.9, 5.9, 0.45, 0.6, 0, '120, 55, 45', 0.25);
-      _fv3Blob(ctx, 2.8, 9.0, 1.6, 0.6, 0, '120, 55, 45', 0.25);
-      // 5. warmth + highlights
-      _fv3Blob(ctx, 7.6, 3.6, 1.8, 1.0, -0.2, '235, 120, 110', 0.16);           // far cheek warmth
-      _fv3Blob(ctx, -2.6, 4.0, 1.8, 1.1, 0.2, '235, 120, 110', 0.1);
-      _fv3Blob(ctx, 7.8, 2.3, 1.5, 0.7, -0.4, '255, 255, 255', 0.3);            // cheekbone highlight
-      _fv3Blob(ctx, 4.5, 0.6, 0.35, 1.6, 0.1, '255, 255, 255', 0.45);           // nose bridge
-      _fv3Blob(ctx, 4.5, 3.7, 0.45, 0.35, 0, '255, 255, 255', 0.55);            // nose tip
-      _fv3Blob(ctx, 4.2, 10.6, 1.0, 0.6, 0, '255, 255, 255', 0.28);             // chin
-      _fv3Blob(ctx, 1.5, -8.6, 3.4, 1.3, 0, '255, 255, 255', 0.12);             // brow ridge sheen
-      // rim light on the far cheek edge
-      ctx.strokeStyle = 'rgba(255, 244, 232, 0.55)'; ctx.lineWidth = 0.7;
-      ctx.beginPath(); ctx.moveTo(10.2, -4.0); ctx.bezierCurveTo(10.5, -0.6, 10.0, 3.4, 8.0, 7.6); ctx.stroke();
+      _fv3Blob(ctx, 4.5, -1.5, 9, 9, 0, '255, 248, 240', 0.16);                   // soft key light, front-right
+      // 2. shadow side: one wide smooth gradient (no hard cel band)
+      const sg = ctx.createLinearGradient(-10.5, 0, -2.5, 0);
+      sg.addColorStop(0, 'rgba(120, 55, 50, 0.3)'); sg.addColorStop(1, 'rgba(120, 55, 50, 0)');
+      ctx.fillStyle = sg; ctx.fillRect(-12, -14, 12, 28);
+      // 3. jaw / under-chin: soft gradient toward the neck
+      const jg = ctx.createLinearGradient(0, 6, 0, 12.6);
+      jg.addColorStop(0, 'rgba(120, 55, 50, 0)'); jg.addColorStop(1, 'rgba(120, 55, 50, 0.22)');
+      ctx.fillStyle = jg; ctx.fillRect(-11, 6, 22, 8);
+      // 4. bangs' shadow on the forehead: light and soft
+      const bg = ctx.createLinearGradient(0, -13, 0, -7);
+      bg.addColorStop(0, 'rgba(80, 35, 45, 0.22)'); bg.addColorStop(1, 'rgba(80, 35, 45, 0)');
+      ctx.fillStyle = bg; ctx.fillRect(-11, -14, 22, 8);
+      // 5. gentle form: cheekbone hollow, nose side + under-nose, lower lip, a touch of warmth, soft highlights
+      _fv3Blob(ctx, -4.2, 5.2, 2.6, 3.6, 0.3, '120, 55, 50', 0.1);
+      _fv3Blob(ctx, 3.3, 2.4, 0.7, 2.0, 0.05, '120, 55, 50', 0.14);
+      _fv3Blob(ctx, 3.7, 5.3, 1.3, 0.4, 0, '120, 55, 50', 0.16);
+      _fv3Blob(ctx, 2.8, 9.0, 1.4, 0.5, 0, '120, 55, 50', 0.12);
+      _fv3Blob(ctx, 7.4, 3.8, 2.0, 1.2, -0.2, '235, 130, 120', 0.08);
+      _fv3Blob(ctx, 4.5, 3.6, 0.5, 0.4, 0, '255, 255, 255', 0.3);                // nose tip shine
+      _fv3Blob(ctx, 7.8, 2.0, 1.4, 0.6, -0.4, '255, 255, 255', 0.14);            // cheekbone
+      _fv3Blob(ctx, 4.2, 10.4, 0.9, 0.5, 0, '255, 255, 255', 0.12);              // chin
       ctx.restore();
 
-      // 6. jaw ink line, brush-tapered (heavier at the angle, thin at the chin)
-      ctx.strokeStyle = inkLine; ctx.lineCap = 'round';
-      ctx.lineWidth = 1.35;
-      ctx.beginPath(); ctx.moveTo(-9.5, -4.5); ctx.bezierCurveTo(-10.0, 0.2, -9.6, 3.0, -7.9, 5.4); ctx.stroke();
-      ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(-7.9, 5.4); ctx.bezierCurveTo(-5.8, 8.4, -0.4, 11.4, 3.4, 12.2); ctx.stroke();
-      ctx.lineWidth = 0.9;
-      ctx.beginPath(); ctx.moveTo(3.4, 12.2); ctx.bezierCurveTo(4.6, 12.3, 6.0, 11.3, 7.7, 8.9); ctx.bezierCurveTo(9.4, 6.5, 10.5, 3.2, 10.5, -0.2); ctx.bezierCurveTo(10.6, -3.0, 10.1, -5.8, 8.7, -8.2); ctx.stroke();
+      // 6. jaw contour: one smooth stroke, slightly lighter than the outer outline
+      ctx.strokeStyle = inkLine; ctx.lineCap = 'round'; ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(-9.5, -4.5); ctx.bezierCurveTo(-10.0, 0.2, -9.6, 3.0, -7.9, 5.4); ctx.bezierCurveTo(-5.8, 8.4, -0.4, 11.4, 3.4, 12.2);
+      ctx.bezierCurveTo(4.6, 12.3, 6.0, 11.3, 7.7, 8.9); ctx.bezierCurveTo(9.4, 6.5, 10.5, 3.2, 10.5, -0.2); ctx.bezierCurveTo(10.6, -3.0, 10.1, -5.8, 8.7, -8.2); ctx.stroke();
 
       // 7. ear: helix, antihelix, concha shadow, tragus, lobe
       ctx.fillStyle = skin.base;
@@ -233,8 +207,8 @@
       ctx.beginPath(); ctx.moveTo(4.4, 1.6); ctx.quadraticCurveTo(5.35, 3.4, 5.0, 4.05); ctx.quadraticCurveTo(4.6, 4.5, 3.9, 4.35); ctx.stroke();
       ctx.fillStyle = 'rgba(90, 35, 30, 0.38)';
       ctx.beginPath(); ctx.ellipse(4.15, 4.15, 0.36, 0.18, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = _FV3_LINE; ctx.lineWidth = 0.4;
-      ctx.beginPath(); ctx.moveTo(3.7, -1.6); ctx.quadraticCurveTo(4.1, -0.2, 4.3, 1.2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(120, 60, 50, 0.22)'; ctx.lineWidth = 0.35;
+      ctx.beginPath(); ctx.moveTo(3.9, -0.6); ctx.quadraticCurveTo(4.15, 0.3, 4.3, 1.2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(3.3, 3.2); ctx.quadraticCurveTo(2.9, 4.0, 3.5, 4.45); ctx.stroke();      // nose wing (ala)
 
       // 10. mouth
