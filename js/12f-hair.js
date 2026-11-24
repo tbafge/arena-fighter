@@ -52,7 +52,12 @@
         ctx.fillStyle = hGrad;
         ctx.fill(fillPath);
 
-        if (innerStrand && pts.length >= 3) {
+        if (innerStrand && pts.length >= 3 && _hairV2On()) {
+          const A = pts[0], P1 = pts[1], L = pts[pts.length - 1];
+          const bx = L.length >= 4 ? L[L.length - 2] : L[0], by = L.length >= 4 ? L[L.length - 1] : L[1];
+          const tx = P1.length >= 4 ? P1[P1.length - 2] : P1[0], ty = P1.length >= 4 ? P1[P1.length - 1] : P1[1];
+          _hairV2Lock(ctx, fillPath, A[0], A[1], bx, by, tx, ty, { base: fillCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine });
+        } else if (innerStrand && pts.length >= 3) {
           const A = pts[0], P1 = pts[1], L = pts[pts.length - 1];
           const bx = L.length >= 4 ? L[L.length - 2] : L[0], by = L.length >= 4 ? L[L.length - 1] : L[1];
           const tx = P1.length >= 4 ? P1[P1.length - 2] : P1[0], ty = P1.length >= 4 ? P1[P1.length - 1] : P1[1];
@@ -143,7 +148,9 @@
           ctx.quadraticCurveTo(notches[i][0] - sweep * 0.3, notches[i][1] - 2.0, notches[i][0] - sweep * 0.5 - 0.3, notches[i][1] - 4.2);
         }
         ctx.stroke();
+        if (_hairV2On()) _hairV2Fringe(ctx, tips, notches, sweep, top, x0, x1, { base: col, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine });
         ctx.restore();
+        if (_hairV2On()) _hairV2Wisps(ctx, tips, notches, sweep, inkLine);
         ctx.strokeStyle = inkLine;
         ctx.lineWidth = 1.05;
         ctx.stroke(edge);
@@ -650,6 +657,9 @@
       // FRONT HAIR LAYER (10 Unique Female & 10 Unique Male Forehead/Temple Styles)
       // ========================================================================
       // 1. Sculpted Upper Cranium Dome with Natural Parting Line
+      // (HAIR V2 Slicked Protagonist draws its own skull-hugging cap with a real hairline instead: 12fb)
+      const _skipDome = !isFemale && hId === 8 && _hairV2On();
+      if (!_skipDome) {
       ctx.fillStyle = baseCol;
       ctx.beginPath();
       ctx.moveTo(-11.8, 5.0);
@@ -676,6 +686,7 @@
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
       ctx.stroke();
+      }
 
       if (isFemale) {
         // ======================================================================
@@ -1039,6 +1050,10 @@
             [-6.6, -0.5, -6.5, -5.2]
           ], baseCol, 1.18, false);
 
+        } else if (hId === 7 && _hairV2On()) {
+          hairV2Tousled(ctx, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine }); // HAIR V2 (12fb)
+        } else if (hId === 8 && _hairV2On()) {
+          hairV2Slicked(ctx, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine }); // HAIR V2 (12fb)
         } else if (hId === 7) {
           // MALE 7: TOUSLED STREET FLOW — Swept-back contemporary wavy quiff + loose face-framing strands
           // loose strands as one small pointed fringe tucked under the quiff (drawn first so the quiff overlaps it)
@@ -1129,6 +1144,11 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+
+      // HAIR V2 (12fb): extra locks / bangs per hairstyle on top of the front hair
+      if (layer === 'FRONT' && !isFemale && typeof hairV2StyleExtras === 'function' && _hairV2On()) {
+        hairV2StyleExtras(ctx, hId, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine });
+      }
 
       ctx.restore();
     }

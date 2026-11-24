@@ -76,7 +76,11 @@
       const baseInv = baseT.inverse();
       const shades = _hairShades(ctx, cfg, layer);
       const origFill = ctx.fill;
+      const hairTex = typeof _hairV2On === 'function' && _hairV2On();
+      const hb = cfg.hairColor || '#181524';
+      const hairColours = new Set([hb, shadeHexColor(hb, -0.18), shadeHexColor(hb, -0.26), shadeHexColor(hb, 0.28), shadeHexColor(hb, -0.1), shadeHexColor(hb, -0.25), '[object CanvasGradient]']);
       ctx.fill = function (...args) {
+        const fs = this.fillStyle;
         origFill.apply(this, args);
         const isPath = args[0] instanceof Path2D;
         let path = null;
@@ -89,6 +93,12 @@
         for (const sh of shades) {
           this.fillStyle = sh;
           if (path) origFill.call(this, path, rule || 'nonzero'); else origFill.call(this, rule || 'nonzero');
+        }
+        // HAIR V2: plain hair masses (crowns / caps, drawn as plain shapes) get strands flowing out from the crown;
+        // locks (Path2D) already carry their own strands. Hair ties / pins / ribbons are skipped (not hair colours).
+        if (hairTex && !path && hairColours.has(String(fs))) {
+          this.clip(rule || 'nonzero');
+          hairV2CrownStrands(this, hb);
         }
         this.restore();
       };
