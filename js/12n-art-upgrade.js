@@ -96,7 +96,7 @@
         }
         // HAIR V2: plain hair masses (crowns / caps, drawn as plain shapes) get strands flowing out from the crown;
         // locks (Path2D) already carry their own strands. Hair ties / pins / ribbons are skipped (not hair colours).
-        if (hairTex && !path && hairColours.has(String(fs))) {
+        if (hairTex && layer === 'FRONT' && !path && hairColours.has(String(fs))) {
           this.clip(rule || 'nonzero');
           hairV2CrownStrands(this, hb);
         }
@@ -209,7 +209,7 @@
       // waist occlusion
       const wg = ctx.createLinearGradient(0, -44, 0, -35);
       wg.addColorStop(0, 'rgba(10, 5, 20, 0)'); wg.addColorStop(1, 'rgba(10, 5, 20, 0.16)');
-      ctx.fillStyle = wg; ctx.fillRect(-16, -44, 32, 9);
+      ctx.fillStyle = wg; ctx.fillRect(-16, -44, 32, 7.5); // stops at the waist line (-36.5): below it the torso clip widens and the band poked out at the side
       // rim light down the lit side of the chest (male only: on female outfits it lands on the fabric beside the bust)
       if (_artMaleDraw) {
         ctx.strokeStyle = 'rgba(255, 245, 235, 0.3)';

@@ -37,16 +37,6 @@
       }
       ctx.globalAlpha = 1;
       ctx.restore();
-      // flyaway hairs escaping at the tip (outside the clip, thin ink)
-      const dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-      if (L > 8) {
-        ctx.save(); ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.lineWidth = 0.3; ctx.globalAlpha = 0.7;
-        ctx.beginPath();
-        const sx = tx - ux * 3.2 - uy * 0.9, sy = ty - uy * 3.2 + ux * 0.9;
-        ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + ux * 2.2 - uy * 1.4, sy + uy * 2.2 + ux * 1.4, sx + ux * 3.6 - uy * 2.4, sy + uy * 3.6 + ux * 2.0);
-        if (L > 16) { const qx = tx - ux * 5.5 + uy * 1.1, qy = ty - uy * 5.5 - ux * 1.1; ctx.moveTo(qx, qy); ctx.quadraticCurveTo(qx + ux * 2 + uy * 1.2, qy + uy * 2 - ux * 1.2, qx + ux * 3.2 + uy * 2.0, qy + uy * 3.2 - ux * 1.6); }
-        ctx.stroke(); ctx.restore();
-      }
     }
 
     // Fringe (inside its clip): more strands per clump + shine streaks near the top
@@ -88,6 +78,8 @@
     function hairV2CrownStrands(ctx, base) {
       const deep = shadeHexColor(base, -0.3), dark = shadeHexColor(base, -0.15), light = shadeHexColor(base, 0.3);
       ctx.lineCap = 'round';
+      // never past the head: some hair fills are thin open shapes, and a long strand clipped to one shows as a stray line
+      ctx.beginPath(); ctx.arc(-1, -6, 17, 0, Math.PI * 2); ctx.clip();
       const N = 16;
       for (let k = 0; k < N; k++) {
         const j = _hv2j(k + 40) - 0.5;
