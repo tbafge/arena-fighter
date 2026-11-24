@@ -594,7 +594,7 @@
             ctx.lineWidth = 1.15;
             ctx.stroke();
           } else if (hId === 7 && _hairV2On()) {
-            hairV2TousledTail(ctx, sway, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine, trim: cfg.trimColor }); // HAIR V2 (12fb)
+            // HAIR V2: the low ponytail is drawn by the rig over the neck (hairV2Ponytail, 12fb)
           } else if (hId === 7) {
             // MALE 7: TOUSLED STREET FLOW — Contemporary wavy mid-length back flow with low street bun/tie
             drawCelLock([
@@ -688,7 +688,9 @@
       ctx.moveTo(-11.8, 5.0);
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
+      if (typeof _hv2FullInk !== 'undefined') _hv2FullInk = true;
       ctx.stroke();
+      if (typeof _hv2FullInk !== 'undefined') _hv2FullInk = false;
       }
       }
 

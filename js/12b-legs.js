@@ -63,6 +63,12 @@
         ctx.beginPath();
         ctx.arc(0, 0, W[0] * 0.96, 0, Math.PI * 2);
         ctx.fill();
+        // outer hip edge inked (front leg: +x side, back leg: -x side), closing the gap between the waist
+        // outline and the thigh outline; the top of the arc is hidden under the torso drawn later
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.45; ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (L.hx > 0) ctx.arc(0, 0, W[0], -Math.PI * 0.5, 0); else ctx.arc(0, 0, W[0], Math.PI, Math.PI * 1.5);
+        ctx.stroke();
 
         // 1. THIGH SEGMENT (Open-cap seamless stroke)
         _limb(ctx, 17.5, W[0], W[1], 1.45, tc, ink, thighBare, true);

@@ -102,8 +102,21 @@
         }
         this.restore();
       };
+      // HAIR V2 (male): every ink line inside the hair is drawn soft (thinner, translucent), like Tousled Street Flow;
+      // the outer contour is kept (dome contour / style contours flagged with _hv2FullInk, plus the fighter's ink silhouette)
+      if (hairTex) {
+        const origStroke = ctx.stroke;
+        ctx.save(); ctx.strokeStyle = inkLine; const inkN = ctx.strokeStyle; ctx.restore();
+        ctx.stroke = function (...args) {
+          if (_hv2FullInk || this.strokeStyle !== inkN) return origStroke.apply(this, args);
+          const lw = this.lineWidth, ga = this.globalAlpha;
+          this.strokeStyle = 'rgba(27, 20, 36, 0.78)'; this.lineWidth = Math.min(lw, Math.max(0.5, lw * 0.6));
+          origStroke.apply(this, args);
+          this.strokeStyle = inkLine; this.lineWidth = lw; this.globalAlpha = ga;
+        };
+      }
       try { drawMultiLayerHair(ctx, cfg, hairSway, animTime, layer, inkLine); }
-      finally { delete ctx.fill; }
+      finally { delete ctx.fill; delete ctx.stroke; }
     }
 
     function drawHairLayer(ctx, cfg, hairSway, animTime, layer, inkLine) {

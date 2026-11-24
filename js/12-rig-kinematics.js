@@ -672,6 +672,7 @@
       ctx.rotate(r.headPitch);
       if (bv) ctx.scale(headS, headS);
       if (XOL && XOL.headBack) XOL.headBack(ctx, cfg, f.animTime, inkLine);   // e.g. back half of a halo (js/12x)
+      if (!isFemale && cfg.hairId === 7 && typeof hairV2Ponytail === 'function' && _hairV2On()) hairV2Ponytail(ctx, f, cfg, headX, headY, r.headPitch + r.spineLean, inkLine); // HAIR V2 (12fb)
       drawMatureHeadAndFace(ctx, cfg, isFemale, f.blinkTimer < 0, poseState, skin, inkLine);
       ctx.save(); ctx.beginPath(); ctx.rect(-200, -400, 400, 400 + hairClipY); ctx.clip(); // above the shoulders only
       drawHairLayer(ctx, cfg, f.hairSway, f.animTime, 'FRONT', inkLine);

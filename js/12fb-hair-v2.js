@@ -187,7 +187,8 @@
       dome.lineTo(13.6, 8); dome.closePath();
       ctx.save(); ctx.clip(dome);
       // crown: wide locks lying on the head and falling down its sides
-      [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]].forEach(a => lock(a, back));
+      [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]]   // no ink: they run along the contour
+        .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], back, 'rgba(0, 0, 0, 0)', 0.1));
       [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
       // bangs: ONE connected fringe with a soft, uneven lower edge (rounded points joined by shallow dips, no loose spikes)
       const sx = s * 0.8;
@@ -240,39 +241,54 @@
       ctx.beginPath(); ctx.moveTo(-11.8, 5.0);
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
-      ctx.stroke();
+      _hv2FullInk = true; ctx.stroke(); _hv2FullInk = false;
     }
 
-    // MALE 7 BACK layer (HAIR V2): a low ponytail — the hair at the back gathers at the nape, a tie, then one
-    // thick tail hanging down behind the neck (swaying), with a thinner lock on top of it for volume.
-    function hairV2TousledTail(ctx, sway, C) {
-      const s = sway * 0.9;
+    // MALE 7 (HAIR V2): a low ponytail hanging from behind the ear down over the neck / shoulder.
+    // Drawn by the rig in the head frame right before the face (so the head covers its root), with its own
+    // spring physics (drawing-only state in a WeakMap: never touches the simulation, rollback or checksums).
+    const _hv2TailState = new WeakMap();
+    let _hv2FullInk = false;   // true while a hair style draws its intended outer contour (kept at full ink)
+    function hairV2TailPhysics(f, headX, headY, tilt) {
+      const t = f.animTime || 0;
+      const sway = Math.max(0, Math.min(1.2, f.hairSway || 0));
+      const vz = f.vz || 0;
+      // rest: hanging down, slightly back; streams further back with speed, floats with vertical speed, idle breeze
+      const target = 0.22 + sway * 0.85 + Math.min(0.7, Math.abs(vz) * 0.05) + Math.sin(t * 0.07) * 0.07;
+      let st = _hv2TailState.get(f);
+      if (!st) { st = { a1: target, w1: 0, a2: target + 0.1, w2: 0, t, hx: headX, hy: headY, tilt }; _hv2TailState.set(f, st); return st; }
+      let n = t - st.t;
+      if (n < 0 || n > 30) { Object.assign(st, { a1: target, w1: 0, a2: target + 0.1, w2: 0 }); n = 0; }
+      if (n > 0) {
+        // the head's own motion (lunges, hops, turns of the torso) kicks the tail the other way
+        const dhx = (headX - st.hx) / n, dhy = (headY - st.hy) / n, dtl = (tilt - st.tilt) / n;
+        for (let i = 0; i < Math.min(n, 6); i++) {
+          st.w1 += (target - st.a1) * 0.07 + dhx * 0.035 - dhy * 0.01 + dtl * 0.5;
+          st.w1 *= 0.86; st.a1 += st.w1;
+          st.w2 += (st.a1 + 0.12 - st.a2) * 0.12; st.w2 *= 0.8; st.a2 += st.w2;
+        }
+        st.a1 = Math.max(-0.5, Math.min(1.5, st.a1)); st.a2 = Math.max(-0.6, Math.min(1.7, st.a2));
+      }
+      st.t = t; st.hx = headX; st.hy = headY; st.tilt = tilt;
+      return st;
+    }
+    function hairV2Ponytail(ctx, f, cfg, headX, headY, tilt, ink) {
+      const base = cfg.hairColor || '#181524';
+      const C = { base, dark: shadeHexColor(base, -0.18), deep: shadeHexColor(base, -0.26), light: shadeHexColor(base, 0.28), ink };
+      const st = hairV2TailPhysics(f, headX, headY, tilt);
       const line = 'rgba(27, 20, 36, 0.78)';
       const blend = Object.assign({}, C, { dark: C.base });
-      // gathered hair: from the back of the head into the tie
-      const gp = new Path2D();
-      gp.moveTo(-8.6, -10.5);
-      gp.bezierCurveTo(-13.0, -8.6, -15.0, -2.0, -14.6, 3.4);
-      gp.lineTo(-11.6, 4.6);
-      gp.bezierCurveTo(-10.4, -1.0, -9.2, -5.0, -6.4, -8.4);
-      gp.closePath();
-      const g = ctx.createLinearGradient(-8, -10, -12, 3);
-      g.addColorStop(0, C.base); g.addColorStop(1, C.dark);
-      ctx.fillStyle = g; ctx.fill(gp);
-      ctx.save(); ctx.clip(gp); ctx.lineCap = 'round';
-      for (let k = 0; k < 4; k++) {
-        ctx.strokeStyle = k % 2 ? C.light : C.deep; ctx.globalAlpha = k % 2 ? 0.35 : 0.6; ctx.lineWidth = 0.45;
-        ctx.beginPath(); ctx.moveTo(-8.2 + k * 0.6, -10 + k * 0.4); ctx.quadraticCurveTo(-13.4 + k * 0.5, -4, -13.6 + k * 0.5, 3.8); ctx.stroke();
-      }
-      ctx.restore();
-      ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-8.6, -10.5); ctx.bezierCurveTo(-13.0, -8.6, -15.0, -2.0, -14.6, 3.4); ctx.stroke();
-      // the tail: thick, tapering, swaying at the tip
-      _hv2Taper(ctx, -13.2, 4.2, -17.2 - s * 0.3, 11.5, -17.0 - s, 23, 2.5, C, line, 0.8);
-      _hv2Taper(ctx, -13.0, 4.6, -15.6 - s * 0.2, 10.5, -14.8 - s * 0.8, 19, 1.3, blend, line, 0.6);
+      // angle a: 0 = straight down, + = toward the back (-x); turned into the head frame (undo head/spine tilt)
+      const dir = (a, L) => { const w = a + tilt; return [-Math.sin(w) * L, Math.cos(w) * L]; };
+      const R = [-9.4, 3.0];
+      const d1 = dir(st.a1, 8.5), d2 = dir(st.a2, 8.5);
+      const P1 = [R[0] + d1[0], R[1] + d1[1]], P2 = [P1[0] + d2[0], P1[1] + d2[1]];
+      const Q2 = [P1[0] + d2[0] * 0.75 + 0.8, P1[1] + d2[1] * 0.75];
+      _hv2Taper(ctx, R[0], R[1], P1[0], P1[1], P2[0], P2[1], 2.4, C, line, 0.8);
+      _hv2Taper(ctx, R[0] + 0.3, R[1] + 0.4, P1[0] + 0.6, P1[1], Q2[0], Q2[1], 1.2, blend, line, 0.6);
       // the tie
-      ctx.save(); ctx.translate(-13.1, 4.1); ctx.rotate(0.35);
-      ctx.fillStyle = C.trim || C.deep; ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 1.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.translate(R[0] + d1[0] * 0.08, R[1] + d1[1] * 0.08); ctx.rotate(-(st.a1 + tilt));
+      ctx.fillStyle = cfg.trimColor || C.deep; ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 0.95, 0, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = line; ctx.lineWidth = 0.6; ctx.stroke();
       ctx.restore();
     }
@@ -326,6 +342,6 @@
       ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.45;
       const hl = new Path2D(); hairline(hl, true); ctx.stroke(hl); ctx.globalAlpha = 1;
       ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(10.9, -1.4); ctx.bezierCurveTo(11.8, -11.6, 5.4, -17.2, -0.8, -17.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10.9, -1.4); ctx.bezierCurveTo(11.8, -11.6, 5.4, -17.2, -0.8, -17.4); _hv2FullInk = true; ctx.stroke(); _hv2FullInk = false;
 
     }
