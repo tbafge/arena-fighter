@@ -126,7 +126,7 @@
     // ---------- PER-STYLE EXTRA LOCKS (male, FRONT layer, head frame) ----------
     // A tapered lock along a curved centre line (root -> control -> tip): gradient fill (darker root, lighter tip),
     // 2-3 inner strands, inked sides (never across the root), a shine streak.
-    function _hv2Taper(ctx, x0, y0, cx, cy, x1, y1, w, C, ink) {
+    function _hv2Taper(ctx, x0, y0, cx, cy, x1, y1, w, C, ink, lw = 0.6) {
       const N = 12, L = [], R = [];
       const P = t => [(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1];
       for (let i = 0; i <= N; i++) {
@@ -148,7 +148,7 @@
         ctx.stroke();
       });
       ctx.restore();
-      ctx.strokeStyle = ink; ctx.lineWidth = 0.6; ctx.lineJoin = 'round';
+      ctx.strokeStyle = ink; ctx.lineWidth = lw; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(L[1][0], L[1][1]); for (let i = 2; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]);
       for (let i = R.length - 1; i >= 1; i--) ctx.lineTo(R[i][0], R[i][1]); ctx.stroke();
     }
@@ -200,18 +200,19 @@
     // strands over the temples flicking out. Airy and loose.
     function hairV2Tousled(ctx, sway, breeze, C) {
       const s = sway * 0.1 + breeze * 0.3;
-      const dark = Object.assign({}, C, { base: C.dark, light: C.base });
-      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || C, C.ink);
-      // crown: a few wide locks falling down and out (back ones darker), two small flicks on top
-      [[-8.6, -14.6, -14, -11, -13.4, -2.0, 3.4], [6.6, -14.4, 12.6, -11, 12.0, -2.6, 3.0]].forEach(a => lock(a, dark));
-      [[-3.0, -17.2, -10.6, -16.4, -11.2, -8.4, 3.4], [2.8, -17.2, 9.4, -16.6, 10.0, -9.0, 3.2]].forEach(a => lock(a));
-      lock([-0.6, -16.8, -2.6, -19.2, -6.0, -19.4, 1.4]); lock([1.8, -16.8, 4.2, -19.0, 7.0, -18.0, 1.2]);
-      // bangs: four wide locks at messy, uneven angles (one crossing), different lengths
-      [[-6.4, -14.2, -11.2, -8.6, -9.8, -0.4, 2.9], [-2.6, -15.0, -0.4, -8.0, -4.6, 2.0, 3.0],
-       [2.0, -15.0, 6.8, -9.6, 4.2, 2.8, 2.9], [6.0, -14.0, 9.0, -7.0, 10.6, -1.8, 2.5]].forEach(a => lock(a));
-      lock([-0.4, -15.0, -4.2, -10.6, 0.8, -2.2, 1.6]);   // a lock crossing the others
-      // sides: one wide lock over each ear, curving toward the jaw, plus the nape
-      [[-9.6, -9.6, -13.0, -2.6, -10.0, 5.6, 2.8], [9.8, -9.6, 12.6, -4.2, 10.2, 3.6, 2.3], [-11.2, -7.6, -14.6, -0.6, -12.4, 6.8, 2.4]]
+      const soft = 'rgba(27, 20, 36, 0.4)';
+      const blend = Object.assign({}, C, { dark: C.base });                        // roots match the hair under them
+      const back = Object.assign({}, C, { base: C.dark, dark: C.dark, light: C.base });
+      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, soft, 0.42);
+      // crown: wide locks lying on the head and falling down its sides (tips stay inside the head's outline)
+      [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]].forEach(a => lock(a, back));
+      [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
+      // bangs: four wide, messy locks falling over the forehead (one crossing), different lengths
+      [[-6.2, -14.4, -10.2, -8.6, -9.2, -0.6, 2.8], [-2.6, -15.2, -0.6, -8.2, -4.4, 1.8, 2.9],
+       [2.0, -15.2, 6.4, -9.6, 4.0, 2.6, 2.8], [6.0, -14.2, 8.6, -7.2, 9.8, -1.6, 2.4]].forEach(a => lock(a));
+      lock([-0.4, -15.2, -3.8, -10.6, 0.6, -2.4, 1.5]);
+      // sides: one lock over each ear falling toward the jaw, and the nape — close to the head
+      [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]]
         .forEach(a => lock(a));
     }
 
@@ -258,9 +259,10 @@
       }
       ctx.restore();
       // swept-back locks over the top, ending in pointed tips past the back of the head
-      [[7.4, -7.0, -2, -18.4, -14.6 + s, -11.8, 2.0], [3.6, -6.6, -4.5, -17.4, -15.2 + s, -7.6, 2.1],
-       [-0.4, -6.2, -7, -15.4, -14.8 + s, -3.6, 1.9], [-4, -5.8, -10, -11, -13.6 + s, 0.6, 1.6]]
-        .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2], a[3], a[4], a[5], a[6], C, 'rgba(27, 20, 36, 0.7)'));
+      const blend = Object.assign({}, C, { dark: C.base });
+      [[7.4, -7.0, -1, -17.6, -12.4 + s, -10.6, 2.0], [3.6, -6.6, -4, -16.8, -12.8 + s, -6.4, 2.1],
+       [-0.4, -6.2, -6.6, -14.8, -12.8 + s, -2.4, 1.9], [-4, -5.8, -9.6, -10.6, -12.0 + s, 1.4, 1.6]]
+        .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2], a[3], a[4], a[5], a[6], blend, 'rgba(27, 20, 36, 0.35)', 0.4));
       // ink: the hairline (thin, with tiny lifted strands) + the outer contour
       // front edge blended into the hair: a row of small swept-back strand tips along the hairline (no hard line)
       const tipC = Object.assign({}, C, { base: C.light, dark: C.base });

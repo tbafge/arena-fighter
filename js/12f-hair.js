@@ -679,6 +679,7 @@
       ctx.closePath();
       ctx.fill();
 
+      if (!(!isFemale && hId === 7 && _hairV2On())) { // HAIR V2 Tousled: its locks blend into the dome, no hard top line
       ctx.strokeStyle = inkLine;
       ctx.lineWidth = 1.38;
       ctx.beginPath();
@@ -686,6 +687,7 @@
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
       ctx.stroke();
+      }
       }
 
       if (isFemale) {
