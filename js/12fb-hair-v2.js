@@ -192,7 +192,36 @@
       ctx.save(); ctx.clip(dome);
       [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]]   // no ink: they run along the contour
         .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], back, 'rgba(0, 0, 0, 0)', 0.1));
-      [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
+      // the crown: different per style (messy locks, a visible part, swept back toward a tail, or a whorl)
+      const crown = spec.crown || 'messy';
+      if (crown === 'messy') {
+        [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
+      } else if (crown === 'choppy') {          // short layered pieces all over the top
+        [[-6.4, -16.2, -9.6, -13.8, -11.0, -9.6, 1.9], [-2.0, -17.2, -4.6, -14.6, -6.2, -10.8, 1.9], [2.2, -17.2, 4.4, -14.8, 5.4, -11.0, 1.9],
+         [6.4, -16.0, 9.0, -13.4, 10.4, -9.8, 1.8], [0.2, -17.4, -0.6, -15.0, -1.2, -12.2, 1.6]].forEach(a => lock(a));
+      } else if (crown === 'part') {            // a clean part line; the hair falls away from it to both sides
+        const p = spec.part || 0, lean = spec.lean || 0;
+        [[p - 0.4, -17.0, p - 6.0 - lean, -17.2, p - 11.0, -9.0, 3.0], [p + 0.4, -17.0, p + 6.0 - lean, -17.2, p + 10.6, -9.4, 3.0],
+         [p - 0.3, -15.0, p - 4.6, -13.6, p - 8.0, -8.6, 2.2], [p + 0.3, -15.0, p + 4.6, -13.6, p + 7.6, -8.8, 2.2]].forEach(a => lock(a));
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.85; ctx.lineWidth = 0.7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p, -17.6); ctx.quadraticCurveTo(p - 0.2, -15.6, p + 0.1, -13.4); ctx.stroke();
+        ctx.strokeStyle = C.light; ctx.globalAlpha = 0.45; ctx.lineWidth = 0.4;
+        ctx.beginPath(); ctx.moveTo(p + 0.6, -17.4); ctx.quadraticCurveTo(p + 0.5, -15.6, p + 0.8, -13.8); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (crown === 'volume') {          // one big comma swoop rolling over to the front (two-block volume on top)
+        [[1.6, -16.8, -5.2, -17.6, -11.0, -10.0, 3.2], [2.2, -17.4, 9.4, -17.2, 10.8, -8.6, 3.6], [3.0, -15.0, 8.2, -14.2, 8.8, -10.4, 1.8]]
+          .forEach(a => lock(a));
+      } else if (crown === 'back') {            // pulled back toward the tail: long locks sweeping from the hairline over the top
+        [[9.4, -9.4, 4.0, -18.6, -11.6, -11.0, 2.8], [8.0, -6.8, 0.6, -16.4, -12.4, -6.4, 2.6], [5.0, -5.6, -3.0, -12.6, -12.4, -1.6, 2.2]]
+          .forEach(a => lock(a));
+      } else if (crown === 'whorl') {           // a crown whorl at the back of the head, locks spiralling out of it
+        const wx = -5.6, wy = -14.2;
+        for (let k = 0; k < 6; k++) {
+          const a0 = -2.6 + k * 0.62, r = 7.5 + (k % 2) * 2.5;
+          lock([wx, wy, wx + Math.cos(a0) * r * 0.7 - Math.sin(a0) * 3, wy + Math.sin(a0) * r * 0.7 + Math.cos(a0) * 3,
+                wx + Math.cos(a0 + 0.5) * r * 1.2, wy + Math.sin(a0 + 0.5) * r * 1.2 + 2, 2.2]);
+        }
+      }
       (spec.under || []).forEach(a => lock(a));                                    // locks tucked under the fringe
       const sx = s * 0.8;
       const pts = spec.pts.map(([x, y]) => [x + sx * (spec.swing || 1), y]);
@@ -210,8 +239,9 @@
         pth.quadraticCurveTo(R0[0] - 0.2, (R0[1] + pl[1]) / 2 + 0.6, R0[0], R0[1]);
       };
       const fr = new Path2D(); edgePath(fr);
-      fr.bezierCurveTo(8, -16.5, -8, -16.5, L0[0], L0[1]); fr.closePath();
-      const g = ctx.createLinearGradient(0, -15, 0, 2.5);
+      const ft = spec.ftop || (crown === 'messy' ? -16.5 : -11.0);             // the fringe starts lower when the crown has its own look
+      fr.bezierCurveTo(8, ft, -8, ft, L0[0], L0[1]); fr.closePath();
+      const g = ctx.createLinearGradient(0, ft * 0.75, 0, 2.5);
       g.addColorStop(0, C.base); g.addColorStop(0.7, C.base); g.addColorStop(1, C.light);
       ctx.fillStyle = g; ctx.fill(fr);
       ctx.save(); ctx.clip(fr); ctx.lineCap = 'round';
@@ -219,9 +249,10 @@
       pts.forEach(([x, y]) => {
         const ox = px === null ? x * 0.35 : px;                                    // strands start at the part, if any
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.7; ctx.lineWidth = 0.56;
-        ctx.beginPath(); ctx.moveTo(ox, -15); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
+        const sy = Math.max(-15, ft * 0.75 + 1);
+        ctx.beginPath(); ctx.moveTo(ox, sy); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
-        ctx.beginPath(); ctx.moveTo(ox + 0.9, -14); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox + 0.9, sy + 1); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
       });
       dips.forEach(([x, y]) => {
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.8; ctx.lineWidth = 0.63;
@@ -250,33 +281,33 @@
     // per-style fronts: [rootX, rootY, ctrlX, ctrlY, tipX, tipY, width] for locks
     const HAIR_V2_FRONTS = {
       // 0 · Shaggy Wolf-Cut: long choppy fringe (many points, deep dips), shaggy locks over the ears to the jaw
-      0: { pts: [[-10.2, 1.0], [-6.8, 2.8], [-3.4, 0.6], [0.2, 3.4], [3.6, 0.8], [6.8, 3.0], [9.8, 0.0]], depth: 3.8,
+      0: { pts: [[-10.2, -1.4], [-6.8, -0.2], [-3.4, -2.4], [0.2, -0.4], [3.6, -2.4], [6.8, -0.6], [9.8, -2.6]], depth: 3.0,
            top: [[-3.6, -14.8, -4.8, -19.4, -7.8, -21.0, 2.3], [2.4, -15.0, 4.4, -19.6, 7.8, -20.4, 2.1]],
            sides: [[-9.4, -9.8, -12.4, -1.0, -10.4, 7.6, 2.8], [-10.8, -7.0, -13.4, 2.0, -12.2, 9.2, 2.2], [9.6, -9.4, 12.0, -3.0, 10.8, 5.4, 2.3]] },
       // 1 · High Warrior Tail: fringe swept to one side (long at the back temple, short at the front), a long face-framing lock
-      1: { pts: [[-9.6, -0.6], [-5.2, 1.0], [-1.0, -1.0], [3.2, -2.4], [7.4, -3.6]], depth: 2.6, swing: 0.6,
+      1: { pts: [[-9.6, -0.6], [-5.2, 1.0], [-1.0, -1.0], [3.2, -2.4], [7.4, -3.6]], depth: 2.6, swing: 0.6, crown: 'back',
            sides: [[-8.6, -8.4, -11.6, 0.0, -9.2, 9.8, 2.6], [10.0, -8.2, 11.4, -4.6, 10.8, -0.8, 1.8]] },
       // 2 · Wuxia Half-Up Crown: centre part, the fringe opening into two curtains, long locks to the chin on both sides
-      2: { pts: [[-9.8, -0.2], [-6.4, -1.0], [-2.8, -4.4], [2.4, -4.6], [6.6, -1.6], [10.2, -0.4]], part: -0.2,
+      2: { pts: [[-9.8, -0.2], [-6.4, -1.0], [-2.8, -4.4], [2.4, -4.6], [6.6, -1.6], [10.2, -0.4]], part: -0.2, crown: 'part',
            dips: [[-8.0, -3.6], [-4.4, -4.6], [-0.2, -7.4], [4.6, -4.8], [8.4, -3.4]],
            sides: [[-9.2, -8.4, -12.0, 2.0, -9.8, 11.2, 2.6], [9.8, -8.4, 12.2, 1.0, 10.4, 10.4, 2.4]] },
       // 3 · Layered Curtain Fade: curtain bangs parted just off-centre, short faded sides
-      3: { pts: [[-10.0, 0.4], [-6.4, 0.6], [-2.2, -2.4], [1.8, -3.0], [6.0, -0.2], [10.2, -0.8]], part: 0.0,
+      3: { pts: [[-10.0, 0.4], [-6.4, 0.6], [-2.2, -2.4], [1.8, -3.0], [6.0, -0.2], [10.2, -0.8]], part: 1.4, crown: 'part', lean: -1.4,
            dips: [[-8.2, -2.8], [-4.2, -2.8], [-0.2, -6.4], [4.0, -3.4], [8.2, -3.6]], shaved: true,
            sides: [[-9.6, -8.6, -11.4, -3.6, -10.4, 1.6, 2.2], [9.8, -8.6, 11.6, -3.0, 10.6, 2.2, 2.0]] },
       // 4 · Long Sovereign Mane: off-centre part, long heavy locks on both sides falling past the jaw
-      4: { pts: [[-9.8, 0.0], [-6.0, 1.6], [-2.2, -1.4], [2.8, 0.6], [7.0, -1.0], [10.2, 0.4]], part: -2.6,
+      4: { pts: [[-9.8, 0.0], [-6.0, 1.6], [-2.2, -1.4], [2.8, 0.6], [7.0, -1.0], [10.2, 0.4]], part: -2.6, crown: 'whorl',
            top: [[-0.8, -15.6, -1.8, -21.6, 2.6, -24.0, 1.8]],
            sides: [[-9.4, -9.0, -12.6, 3.0, -10.8, 13.2, 2.9], [-10.8, -6.0, -13.8, 6.0, -12.8, 15.0, 2.2], [9.8, -9.0, 12.6, 2.0, 11.2, 12.4, 2.6]] },
       // 6 · Two-Block Undercut: a heavy fringe down to the brows on top, buzzed sides
-      6: { pts: [[-9.4, -1.0], [-5.6, 0.8], [-1.8, -1.0], [2.8, -2.0], [6.8, 0.8], [9.8, -1.6]], part: 0.4, shaved: true,
+      6: { pts: [[-9.4, -1.0], [-5.6, 0.8], [-1.8, -1.0], [2.8, -2.0], [6.8, 0.8], [9.8, -1.6]], part: 2.4, shaved: true, crown: 'volume',
            dips: [[-7.6, -3.6], [-3.8, -3.2], [0.4, -6.0], [4.8, -3.6], [8.4, -3.8]], sides: [] },
       // 7 · Tousled Street Flow
       7: { pts: [[-9.6, -0.4], [-4.6, 1.8], [0.4, -0.8], [4.2, 2.4], [9.6, -1.4]],
            dips: [[-7.0, -3.4], [-1.8, -2.6], [2.2, -2.8], [7.0, -3.6]],
            sides: [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]] },
       // 9 · Modern Mullet Wolf-Fade: short choppy fringe, faded sides (the long back is the back layer)
-      9: { pts: [[-9.6, -1.4], [-6.2, 0.6], [-2.6, -1.6], [1.2, 1.0], [4.8, -1.2], [8.4, 0.4], [10.6, -2.4]], depth: 2.8, shaved: true,
+      9: { pts: [[-9.6, -1.4], [-6.2, 0.6], [-2.6, -1.6], [1.2, 1.0], [4.8, -1.2], [8.4, 0.4], [10.6, -2.4]], depth: 2.8, shaved: true, crown: 'choppy',
            sides: [[-9.6, -9.2, -11.8, -3.0, -10.6, 3.4, 2.2]] }
     };
     function hairV2HasFront(hId) { return _hairV2On() && !!HAIR_V2_FRONTS[hId]; }
