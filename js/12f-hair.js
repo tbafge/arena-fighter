@@ -1132,6 +1132,7 @@
       // 5. Crisp Zig-Zag Anime "Angel-Ring" Specular Highlight Band across the Crown
       ctx.fillStyle = lightCol;
       // 5. Smooth Curved Anime "Angel-Ring" Specular Halo across the Crown (No sharp zig-zag polygon)
+      if (!(!isFemale && _hairV2On())) { // HAIR V2: no angel-ring band
       ctx.save();
       ctx.globalAlpha = 0.58;
       ctx.fillStyle = lightCol;
@@ -1146,6 +1147,7 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      }
 
       // HAIR V2 (12fb): extra locks / bangs per hairstyle on top of the front hair
       if (layer === 'FRONT' && !isFemale && typeof hairV2StyleExtras === 'function' && _hairV2On()) {

@@ -183,20 +183,72 @@
     // strands over the temples flicking out. Airy and loose.
     function hairV2Tousled(ctx, sway, breeze, C) {
       const s = sway * 0.1 + breeze * 0.3;
-      const soft = 'rgba(27, 20, 36, 0.4)';
+      const line = 'rgba(27, 20, 36, 0.62)';
       const blend = Object.assign({}, C, { dark: C.base });                        // roots match the hair under them
       const back = Object.assign({}, C, { base: C.dark, dark: C.dark, light: C.base });
-      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, soft, 0.42);
-      // crown: wide locks lying on the head and falling down its sides (tips stay inside the head's outline)
+      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, line, 0.55);
+      // one smooth crown: everything stays inside it, so the top of the head is a clean, even arc
+      const dome = new Path2D();
+      dome.moveTo(-13.4, 8); dome.lineTo(-11.8, 5.0);
+      dome.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
+      dome.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
+      dome.lineTo(13.6, 8); dome.closePath();
+      ctx.save(); ctx.clip(dome);
+      // crown: wide locks lying on the head and falling down its sides
       [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]].forEach(a => lock(a, back));
       [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
-      // bangs: four wide, messy locks falling over the forehead (one crossing), different lengths
-      [[-6.2, -14.4, -10.2, -8.6, -9.2, -0.6, 2.8], [-2.6, -15.2, -0.6, -8.2, -4.4, 1.8, 2.9],
-       [2.0, -15.2, 6.4, -9.6, 4.0, 2.6, 2.8], [6.0, -14.2, 8.6, -7.2, 9.8, -1.6, 2.4]].forEach(a => lock(a));
-      lock([-0.4, -15.2, -3.8, -10.6, 0.6, -2.4, 1.5]);
+      // bangs: ONE connected fringe with a soft, uneven lower edge (rounded points joined by shallow dips, no loose spikes)
+      const sx = s * 0.8;
+      const pts = [[-9.6, -0.4 + 0], [-4.6, 1.8], [0.4, -0.8], [4.2, 2.4], [9.6, -1.4]].map(([x, y]) => [x + sx, y]);
+      const dips = [[-7.0, -3.4], [-1.8, -2.6], [2.2, -2.8], [7.0, -3.6]].map(([x, y]) => [x + sx * 0.6, y]);
+      const fr = new Path2D();
+      fr.moveTo(-11.4, -8.0);
+      fr.quadraticCurveTo(-11.2, -3.4, pts[0][0], pts[0][1]);
+      for (let i = 0; i < 4; i++) {
+        const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
+        fr.quadraticCurveTo(p0[0] + 0.9, p0[1] - 1.6, d[0], d[1]);           // up from the point into a shallow dip
+        fr.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);         // down into the next rounded point
+      }
+      fr.quadraticCurveTo(11.0, -3.6, 11.2, -8.4);
+      fr.bezierCurveTo(8, -16.5, -8, -16.5, -11.4, -8.0);
+      fr.closePath();
+      const g = ctx.createLinearGradient(0, -15, 0, 2.5);
+      g.addColorStop(0, C.base); g.addColorStop(0.7, C.base); g.addColorStop(1, C.light);
+      ctx.fillStyle = g; ctx.fill(fr);
+      // strand lines inside the fringe: from the crown down into each point, and a shorter one into each dip
+      ctx.save(); ctx.clip(fr); ctx.lineCap = 'round';
+      pts.forEach(([x, y], k) => {
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.4;
+        ctx.beginPath(); ctx.moveTo(x * 0.35, -15); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
+        ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
+        ctx.beginPath(); ctx.moveTo(x * 0.35 + 0.9, -14); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
+      });
+      dips.forEach(([x, y]) => {
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.45;
+        ctx.beginPath(); ctx.moveTo(x * 0.5, -9.5); ctx.quadraticCurveTo(x * 0.9, -6, x, y); ctx.stroke();
+      });
+      ctx.restore();
+      // ink only along the lower edge (the top of the fringe melts into the crown)
+      const edge = new Path2D();
+      edge.moveTo(-11.4, -8.0); edge.quadraticCurveTo(-11.2, -3.4, pts[0][0], pts[0][1]);
+      for (let i = 0; i < 4; i++) {
+        const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
+        edge.quadraticCurveTo(p0[0] + 0.9, p0[1] - 1.6, d[0], d[1]);
+        edge.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);
+      }
+      edge.quadraticCurveTo(11.0, -3.6, 11.2, -8.4);
+      ctx.strokeStyle = line; ctx.lineWidth = 0.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.stroke(edge);
       // sides: one lock over each ear falling toward the jaw, and the nape — close to the head
       [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]]
         .forEach(a => lock(a));
+      ctx.restore();
+      // the even top contour, drawn last so nothing breaks it
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-11.8, 5.0);
+      ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
+      ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
+      ctx.stroke();
     }
 
     // ---------- MALE 8 · SLICKED PROTAGONIST FLOW (HAIR V2): a sleek cap that hugs the skull and sweeps straight back
