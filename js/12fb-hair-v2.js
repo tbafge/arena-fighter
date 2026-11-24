@@ -35,18 +35,7 @@
         ctx.lineWidth = tone === 2 ? 0.3 : 0.38 + (k % 2) * 0.1;
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
       }
-      // shine band: short jagged streaks along the strand direction, ~30% down the lock
       ctx.globalAlpha = 1;
-      for (let k = 1; k < 8; k++) {
-        const s = k / 8, j = _hv2j(k + 20) - 0.5;
-        const rx = ax + (bx - ax) * s, ry = ay + (by - ay) * s;
-        const ex = tx + (bx - ax) * (s - 0.5) * 0.3, ey = ty + (by - ay) * (s - 0.5) * 0.3;
-        const f0 = 0.24 + j * 0.08, f1 = f0 + 0.1 + (k % 3) * 0.035;
-        ctx.strokeStyle = k % 3 ? C.light : 'rgba(255, 255, 255, 0.55)';
-        ctx.globalAlpha = k % 3 ? 0.65 : 0.5;
-        ctx.lineWidth = 0.55 - (k % 2) * 0.15;
-        ctx.beginPath(); ctx.moveTo(rx + (ex - rx) * f0, ry + (ey - ry) * f0); ctx.lineTo(rx + (ex - rx) * f1, ry + (ey - ry) * f1); ctx.stroke();
-      }
       ctx.restore();
       // flyaway hairs escaping at the tip (outside the clip, thin ink)
       const dx = tx - mx, dy = ty - my, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
@@ -113,12 +102,6 @@
         ctx.beginPath(); ctx.moveTo(cx0, cy0);
         ctx.quadraticCurveTo((cx0 + ex) / 2 - Math.sin(a) * bend, (cy0 + ey) / 2 + Math.cos(a) * bend, ex, ey);
         ctx.stroke();
-      }
-      // crown shine: short arcs following the curve of the head, ~1/3 down
-      ctx.strokeStyle = light; ctx.globalAlpha = 0.55; ctx.lineWidth = 0.55;
-      for (let k = 0; k < 7; k++) {
-        const a = Math.PI * (0.62 + k * 0.07) + (_hv2j(k + 70) - 0.5) * 0.04, r = 9.5 + (k % 2) * 0.8;
-        ctx.beginPath(); ctx.arc(-1, -4, r, a + 1.6, a + 1.75); ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
@@ -252,11 +235,6 @@
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      for (let k = 0; k < 9; k++) { // glossy shine band
-        const t = k / 8, x = 5 - t * 13, y = -12.6 + t * 3.2 - Math.sin(t * Math.PI) * 0.8;
-        ctx.strokeStyle = k % 3 === 1 ? 'rgba(255, 255, 255, 0.45)' : C.light; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.5;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 1.9, y + 0.4); ctx.stroke();
-      }
       ctx.restore();
       // swept-back locks over the top: each one grows out of the hairline itself (root clipped exactly at it), no spikes
       const above = new Path2D(); hairline(above, true);
