@@ -175,10 +175,10 @@
     // strands over the temples flicking out. Airy and loose.
     function hairV2Tousled(ctx, sway, breeze, C) {
       const s = sway * 0.1 + breeze * 0.3;
-      const line = 'rgba(27, 20, 36, 0.62)';
+      const line = 'rgba(27, 20, 36, 0.78)';
       const blend = Object.assign({}, C, { dark: C.base });                        // roots match the hair under them
       const back = Object.assign({}, C, { base: C.dark, dark: C.dark, light: C.base });
-      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, line, 0.55);
+      const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, line, 0.77);
       // one smooth crown: everything stays inside it, so the top of the head is a clean, even arc
       const dome = new Path2D();
       dome.moveTo(-13.4, 8); dome.lineTo(-11.8, 5.0);
@@ -210,13 +210,13 @@
       // strand lines inside the fringe: from the crown down into each point, and a shorter one into each dip
       ctx.save(); ctx.clip(fr); ctx.lineCap = 'round';
       pts.forEach(([x, y], k) => {
-        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.4;
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.7; ctx.lineWidth = 0.56;
         ctx.beginPath(); ctx.moveTo(x * 0.35, -15); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
         ctx.beginPath(); ctx.moveTo(x * 0.35 + 0.9, -14); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
       });
       dips.forEach(([x, y]) => {
-        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.45;
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.8; ctx.lineWidth = 0.63;
         ctx.beginPath(); ctx.moveTo(x * 0.5, -9.5); ctx.quadraticCurveTo(x * 0.9, -6, x, y); ctx.stroke();
       });
       ctx.restore();
@@ -229,7 +229,7 @@
         edge.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);
       }
       edge.quadraticCurveTo(11.0, -3.6, 11.2, -8.4);
-      ctx.strokeStyle = line; ctx.lineWidth = 0.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = line; ctx.lineWidth = 0.84; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.stroke(edge);
       // sides: one lock over each ear falling toward the jaw, and the nape — close to the head
       [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]]
@@ -241,6 +241,40 @@
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
       ctx.stroke();
+    }
+
+    // MALE 7 BACK layer (HAIR V2): a low ponytail — the hair at the back gathers at the nape, a tie, then one
+    // thick tail hanging down behind the neck (swaying), with a thinner lock on top of it for volume.
+    function hairV2TousledTail(ctx, sway, C) {
+      const s = sway * 0.9;
+      const line = 'rgba(27, 20, 36, 0.78)';
+      const blend = Object.assign({}, C, { dark: C.base });
+      // gathered hair: from the back of the head into the tie
+      const gp = new Path2D();
+      gp.moveTo(-8.6, -10.5);
+      gp.bezierCurveTo(-13.0, -8.6, -15.0, -2.0, -14.6, 3.4);
+      gp.lineTo(-11.6, 4.6);
+      gp.bezierCurveTo(-10.4, -1.0, -9.2, -5.0, -6.4, -8.4);
+      gp.closePath();
+      const g = ctx.createLinearGradient(-8, -10, -12, 3);
+      g.addColorStop(0, C.base); g.addColorStop(1, C.dark);
+      ctx.fillStyle = g; ctx.fill(gp);
+      ctx.save(); ctx.clip(gp); ctx.lineCap = 'round';
+      for (let k = 0; k < 4; k++) {
+        ctx.strokeStyle = k % 2 ? C.light : C.deep; ctx.globalAlpha = k % 2 ? 0.35 : 0.6; ctx.lineWidth = 0.45;
+        ctx.beginPath(); ctx.moveTo(-8.2 + k * 0.6, -10 + k * 0.4); ctx.quadraticCurveTo(-13.4 + k * 0.5, -4, -13.6 + k * 0.5, 3.8); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = line; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-8.6, -10.5); ctx.bezierCurveTo(-13.0, -8.6, -15.0, -2.0, -14.6, 3.4); ctx.stroke();
+      // the tail: thick, tapering, swaying at the tip
+      _hv2Taper(ctx, -13.2, 4.2, -17.2 - s * 0.3, 11.5, -17.0 - s, 23, 2.5, C, line, 0.8);
+      _hv2Taper(ctx, -13.0, 4.6, -15.6 - s * 0.2, 10.5, -14.8 - s * 0.8, 19, 1.3, blend, line, 0.6);
+      // the tie
+      ctx.save(); ctx.translate(-13.1, 4.1); ctx.rotate(0.35);
+      ctx.fillStyle = C.trim || C.deep; ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 1.0, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = line; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.restore();
     }
 
     // ---------- MALE 8 · SLICKED PROTAGONIST FLOW (HAIR V2): a sleek cap that hugs the skull and sweeps straight back

@@ -593,6 +593,8 @@
             ctx.strokeStyle = inkLine;
             ctx.lineWidth = 1.15;
             ctx.stroke();
+          } else if (hId === 7 && _hairV2On()) {
+            hairV2TousledTail(ctx, sway, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine, trim: cfg.trimColor }); // HAIR V2 (12fb)
           } else if (hId === 7) {
             // MALE 7: TOUSLED STREET FLOW — Contemporary wavy mid-length back flow with low street bun/tie
             drawCelLock([
