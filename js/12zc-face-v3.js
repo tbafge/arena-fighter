@@ -86,8 +86,11 @@
       ctx.strokeStyle = 'rgba(120, 60, 50, 0.38)'; ctx.lineWidth = 0.35;
       ctx.beginPath(); ctx.moveTo(eye.cx - o * eye.rx * 0.55, eye.cy - eye.ry * 1.42); ctx.quadraticCurveTo(eye.cx + o * eye.rx * 0.3, eye.cy - eye.ry * 1.78, a.ox + o * 0.15, a.oy - 1.2); ctx.stroke();
       // lower lid line (outer 2/3) + waterline highlight just inside it
-      ctx.strokeStyle = 'rgba(70, 30, 35, 0.7)'; ctx.lineWidth = 0.5;
-      ctx.beginPath(); ctx.moveTo(a.ox, a.oy + 0.15); ctx.bezierCurveTo(eye.cx + o * eye.rx * 0.55, eye.cy + eye.ry * 0.72, eye.cx - o * eye.rx * 0.2, eye.cy + eye.ry * 0.8, a.ix + o * 0.9, a.iy + 0.15); ctx.stroke();
+      // lower lid: a bold ink line on the outer two thirds, tapering toward the inner corner
+      ctx.strokeStyle = inkLine; ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.moveTo(a.ox, a.oy + 0.15); ctx.bezierCurveTo(eye.cx + o * eye.rx * 0.55, eye.cy + eye.ry * 0.72, eye.cx + o * eye.rx * 0.05, eye.cy + eye.ry * 0.82, eye.cx - o * eye.rx * 0.25, eye.cy + eye.ry * 0.8); ctx.stroke();
+      ctx.lineWidth = 0.55;
+      ctx.beginPath(); ctx.moveTo(eye.cx - o * eye.rx * 0.25, eye.cy + eye.ry * 0.8); ctx.quadraticCurveTo(eye.cx - o * eye.rx * 0.6, eye.cy + eye.ry * 0.72, a.ix + o * 0.6, a.iy + 0.2); ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 236, 236, 0.75)'; ctx.lineWidth = 0.28;
       ctx.beginPath(); ctx.moveTo(a.ox - o * 0.5, a.oy + 0.2); ctx.bezierCurveTo(eye.cx + o * eye.rx * 0.45, eye.cy + eye.ry * 0.5, eye.cx - o * eye.rx * 0.2, eye.cy + eye.ry * 0.58, a.ix + o * 0.9, a.iy - 0.05); ctx.stroke();
       ctx.restore();
@@ -241,20 +244,14 @@
           ctx.strokeStyle = inkLine; ctx.lineWidth = 0.4; ctx.stroke();
         }
       } else {
-        // confident smirk: tapered upper-lip line, lifted corner, lower-lip shading + highlight
-        ctx.fillStyle = inkLine;
-        ctx.beginPath();
-        ctx.moveTo(0.7, 7.25); ctx.quadraticCurveTo(2.5, 7.85, 3.9, 7.0); ctx.quadraticCurveTo(4.6, 6.6, 5.05, 5.95);
-        ctx.quadraticCurveTo(4.75, 6.95, 3.95, 7.45); ctx.quadraticCurveTo(2.5, 8.35, 0.7, 7.55); ctx.closePath(); ctx.fill();
-        ctx.lineWidth = 0.5; ctx.strokeStyle = inkLine; // little upturn at the lifted corner
-        ctx.beginPath(); ctx.moveTo(4.95, 6.0); ctx.quadraticCurveTo(5.3, 6.0, 5.4, 5.75); ctx.stroke();
-        _fv3Blob(ctx, 2.6, 8.9, 1.3, 0.38, 0, '110, 50, 40', 0.3);                                         // lower-lip shadow
-        ctx.strokeStyle = _FV3_LINE; ctx.lineWidth = 0.45;
-        _fv3Blob(ctx, 5.0, 6.7, 0.35, 0.5, 0.3, '120, 55, 45', 0.22);                                     // corner dimple (soft)
-        ctx.beginPath(); ctx.moveTo(1.9, 8.55); ctx.quadraticCurveTo(2.8, 8.85, 3.7, 8.5); ctx.stroke();     // lower lip edge
-        _fv3Blob(ctx, 2.95, 5.95, 0.32, 0.55, 0, '120, 55, 45', 0.22);                                    // philtrum (soft groove)
-        _fv3Blob(ctx, 2.8, 8.2, 0.7, 0.25, 0, '255, 255, 255', 0.4);                                         // lower lip shine
-        _fv3Blob(ctx, 0.6, 7.6, 0.5, 0.4, 0, '110, 50, 40', 0.3);                                            // corner shadow
+        // the original Face V2 smirk (one corner lifted, dimple tick, lower-lip line), line widths x1.25 for the
+        // smaller BODY V2 head so it reads the same size on screen
+        ctx.strokeStyle = inkLine; ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(1.0, 7.3); ctx.quadraticCurveTo(2.6, 7.6, 3.9, 7.0); ctx.quadraticCurveTo(4.5, 6.85, 4.75, 6.5); ctx.stroke();
+        ctx.lineWidth = 0.75;
+        ctx.beginPath(); ctx.moveTo(4.65, 6.3); ctx.lineTo(4.95, 6.95); ctx.stroke();
+        ctx.strokeStyle = skin.deep; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(2.1, 8.4); ctx.quadraticCurveTo(2.8, 8.65, 3.5, 8.35); ctx.stroke();
       }
       ctx.restore();
     }
