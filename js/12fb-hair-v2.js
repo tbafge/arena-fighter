@@ -258,17 +258,15 @@
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 1.9, y + 0.4); ctx.stroke();
       }
       ctx.restore();
-      // swept-back locks over the top, ending in pointed tips past the back of the head
-      const blend = Object.assign({}, C, { dark: C.base });
-      [[7.4, -7.0, -1, -17.6, -12.4 + s, -10.6, 2.0], [3.6, -6.6, -4, -16.8, -12.8 + s, -6.4, 2.1],
-       [-0.4, -6.2, -6.6, -14.8, -12.8 + s, -2.4, 1.9], [-4, -5.8, -9.6, -10.6, -12.0 + s, 1.4, 1.6]]
-        .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2], a[3], a[4], a[5], a[6], blend, 'rgba(27, 20, 36, 0.35)', 0.4));
-      // ink: the hairline (thin, with tiny lifted strands) + the outer contour
-      // front edge blended into the hair: a row of small swept-back strand tips along the hairline (no hard line)
-      const tipC = Object.assign({}, C, { base: C.light, dark: C.base });
-      [[-7.6, -3.2], [-5.6, -4.8], [-3.4, -5.3], [-1.2, -5.5], [1.0, -4.6], [3.0, -5.6], [5.2, -5.6], [7.4, -5.2], [9.4, -3.4]].forEach(([x, y], k) => {
-        _hv2Taper(ctx, x - 2.6, y - 2.6 - (k % 2) * 0.4, x - 1.0, y - 1.0, x + 0.4, y + 0.35, 0.95, tipC, 'rgba(27, 20, 36, 0.22)');
-      });
+      // swept-back locks over the top: each one grows out of the hairline itself (root clipped exactly at it), no spikes
+      const above = new Path2D(); hairline(above, true);
+      above.lineTo(14, -1.4); above.lineTo(14, -30); above.lineTo(-30, -30); above.lineTo(-30, 12); above.lineTo(-9.4, 12); above.closePath();
+      ctx.save(); ctx.clip(above);
+      [[7.6, -4.2, -2, -18.4, -14.6 + s, -11.8, 2.0], [3.8, -4.6, -4.5, -17.4, -15.2 + s, -7.6, 2.1],
+       [-0.2, -3.8, -7, -15.4, -14.8 + s, -3.6, 1.9], [-4.0, -4.6, -10, -11, -13.6 + s, 0.6, 1.6]]
+        .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2], a[3], a[4], a[5], a[6], C, 'rgba(27, 20, 36, 0.7)'));
+      ctx.restore();
+      // ink: the hairline (thin) + the outer contour
       ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.45;
       const hl = new Path2D(); hairline(hl, true); ctx.stroke(hl); ctx.globalAlpha = 1;
       ctx.lineWidth = 1.05;
