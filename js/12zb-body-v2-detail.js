@@ -197,3 +197,109 @@
         return r;
       };
     })();
+
+    // ---------- HANDS (BODY V2, male): wrist at (0,0), hand down to y ~6; 3/4 view of the back of the hand ----------
+    // Grip: 4 curled fingers stacked around the handle (each with a knuckle bump and a shaded underside), the thumb
+    // wrapped over the top with a nail, tendons on the back of the hand. Open hand (Onmyo casting): palm + 4 splayed
+    // fingers with joints and nails + thumb. `gloved`: the back of the hand is covered (tape / glove plate).
+    function bodyV2Hand(ctx, open, far, skin, ink, gloved) {
+      const S = { base: skin.base, shadow: skin.shadow, deep: shadeHexColor(skin.base, -0.3), light: shadeHexColor(skin.base, 0.1) };
+      const nail = 'rgba(255, 225, 220, 0.9)';
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (open) {
+        const fingers = [[-2.0, 5.4, 0.35, 3.4], [-0.6, 6.0, 0.12, 4.0], [0.9, 6.0, -0.08, 3.8], [2.3, 5.4, -0.3, 3.2]];
+        fingers.forEach(([x, y, ang, L], i) => {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+          const w = 0.72 - i * 0.03;
+          const g = ctx.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, S.shadow); g.addColorStop(1, S.light);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w, -0.6); ctx.lineTo(-w * 0.85, L - w); ctx.quadraticCurveTo(0, L + w * 0.6, w * 0.85, L - w); ctx.lineTo(w, -0.6); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = ink; ctx.lineWidth = 0.55; ctx.stroke();
+          ctx.strokeStyle = _BV_LINE_SOFT; ctx.lineWidth = 0.3;
+          ctx.beginPath(); ctx.moveTo(-w * 0.7, L * 0.38); ctx.lineTo(w * 0.6, L * 0.36); ctx.moveTo(-w * 0.6, L * 0.68); ctx.lineTo(w * 0.5, L * 0.66); ctx.stroke(); // joints
+          ctx.fillStyle = nail; ctx.beginPath(); ctx.ellipse(w * 0.1, L - w * 0.55, w * 0.42, w * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        // palm on top of the finger roots, with shading and palm lines
+        ctx.fillStyle = S.base;
+        ctx.beginPath(); ctx.moveTo(-2.4, -0.6); ctx.bezierCurveTo(-3.6, 1.4, -3.5, 4.2, -1.8, 6.2); ctx.quadraticCurveTo(0.4, 7.0, 2.2, 6.0); ctx.bezierCurveTo(4.2, 4.2, 4.6, 1.6, 3.4, 0.2); ctx.quadraticCurveTo(2.2, -0.8, -2.4, -0.6); ctx.closePath(); ctx.fill();
+        _bvBlob(ctx, -1.2, 3.2, 1.6, 2.4, 0.1, 'rgba(110, 50, 40, A)', 0.28);
+        _bvBlob(ctx, 1.4, 2.0, 1.2, 1.4, 0, 'rgba(255, 250, 244, A)', 0.35);
+        ctx.strokeStyle = _BV_LINE_SOFT; ctx.lineWidth = 0.35;
+        ctx.beginPath(); ctx.moveTo(-2.0, 2.2); ctx.quadraticCurveTo(0, 3.4, 2.6, 2.6); ctx.moveTo(-1.6, 4.0); ctx.quadraticCurveTo(0.4, 4.6, 2.2, 4.2); ctx.stroke();
+        // thumb out to the side
+        ctx.save(); ctx.translate(3.1, 1.3); ctx.rotate(-0.95);
+        const tg = ctx.createLinearGradient(-0.9, 0, 0.9, 0); tg.addColorStop(0, S.shadow); tg.addColorStop(1, S.light);
+        ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(-0.85, -0.2); ctx.quadraticCurveTo(-1.05, 1.5, -0.55, 2.55); ctx.quadraticCurveTo(0.05, 3.35, 0.6, 2.5);
+        ctx.quadraticCurveTo(0.95, 1.3, 0.85, -0.2); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-0.85, -0.2); ctx.quadraticCurveTo(-1.05, 1.5, -0.55, 2.55); ctx.quadraticCurveTo(0.05, 3.35, 0.6, 2.5); ctx.quadraticCurveTo(0.95, 1.3, 0.85, -0.2); ctx.stroke();
+        ctx.strokeStyle = _BV_LINE_SOFT; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(-0.7, 1.3); ctx.lineTo(0.6, 1.2); ctx.stroke(); // knuckle crease
+        ctx.fillStyle = nail; ctx.beginPath(); ctx.ellipse(0.05, 2.55, 0.36, 0.44, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.moveTo(-2.4, 0.0); ctx.bezierCurveTo(-3.5, 1.5, -3.4, 4.0, -1.8, 6.0); ctx.stroke();
+      } else {
+        // grip fist
+        const g = ctx.createLinearGradient(-3.4, 0, 3.6, 0); g.addColorStop(0, S.shadow); g.addColorStop(0.55, S.base); g.addColorStop(1, S.light);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(-2.5, -0.6); ctx.bezierCurveTo(-3.5, 1.2, -3.4, 3.8, -2.0, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.bezierCurveTo(3.8, 3.6, 4.0, 1.2, 2.6, -0.6); ctx.closePath();
+        ctx.fill();
+        ctx.save(); ctx.clip();
+        if (!gloved) { // tendons on the back of the hand
+          ctx.strokeStyle = 'rgba(255, 250, 244, 0.35)'; ctx.lineWidth = 0.3;
+          ctx.beginPath(); for (const x of [-1.4, -0.3, 0.8]) { ctx.moveTo(x - 0.3, 0.1); ctx.lineTo(x, 1.9); } ctx.stroke();
+        }
+        // 4 curled fingers wrapped round the handle
+        const y0 = gloved ? 2.85 : 1.9, step = (5.5 - y0) / 4;
+        for (let k = 0; k < 4; k++) {
+          const ya = y0 + k * step, yb = ya + step;
+          const fg2 = ctx.createLinearGradient(0, ya, 0, yb); fg2.addColorStop(0, S.light); fg2.addColorStop(0.6, S.base); fg2.addColorStop(1, S.deep);
+          ctx.fillStyle = fg2; ctx.beginPath(); ctx.moveTo(-3.6, ya); ctx.quadraticCurveTo(0, ya + 0.35, 4, ya - 0.1); ctx.lineTo(4, yb); ctx.quadraticCurveTo(0, yb + 0.4, -3.6, yb); ctx.closePath(); ctx.fill();
+          _bvBlob(ctx, -2.3, ya + step * 0.4, 0.75, step * 0.38, 0, 'rgba(255, 250, 244, A)', 0.5); // knuckle bump light
+          ctx.strokeStyle = _BV_LINE; ctx.lineWidth = 0.42;
+          ctx.beginPath(); ctx.moveTo(-3.0, yb); ctx.quadraticCurveTo(0, yb + 0.42, 3.2, yb - 0.08); ctx.stroke();
+          ctx.fillStyle = nail; ctx.globalAlpha = 0.75; // fingertip nails peeking at the far edge
+          ctx.beginPath(); ctx.ellipse(2.9 - k * 0.15, ya + step * 0.55, 0.36, step * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+        // thumb wrapped over the top of the grip
+        if (!far) {
+          ctx.fillStyle = S.base;
+          ctx.beginPath(); ctx.moveTo(-2.9, 0.6); ctx.bezierCurveTo(-1.8, -0.2, 0.6, 0.4, 2.2, 1.4); ctx.quadraticCurveTo(2.7, 2.1, 2.0, 2.4); ctx.bezierCurveTo(0.8, 1.9, -1.4, 1.6, -2.8, 2.0); ctx.closePath(); ctx.fill();
+          _bvBlob(ctx, 0.2, 0.9, 1.5, 0.45, 0.2, 'rgba(255, 250, 244, A)', 0.45);
+          ctx.strokeStyle = ink; ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.moveTo(-2.3, 2.0); ctx.bezierCurveTo(-0.6, 1.7, 1.0, 2.0, 2.0, 2.4); ctx.quadraticCurveTo(2.7, 2.1, 2.2, 1.4); ctx.stroke();
+          ctx.fillStyle = nail; ctx.beginPath(); ctx.ellipse(1.75, 1.75, 0.42, 0.32, 0.5, 0, Math.PI * 2); ctx.fill();
+        }
+        // outer contour, brush weight
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(-2.4, 0.0); ctx.bezierCurveTo(-3.4, 1.5, -3.3, 3.8, -1.9, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.stroke();
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(2.4, 4.8); ctx.bezierCurveTo(3.7, 3.6, 3.9, 1.4, 2.5, 0.0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // ---------- SHOES / FEET (BODY V2, male): drawn over any shoe, clipped to the shoe shape ----------
+    // Toe-box shine, instep shadow, stitched vamp seam, lace / strap ticks, heel counter, flex creases, collar edge.
+    function bodyV2Foot(ctx, shoeBase, ink, upToe) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-3.4, -1.6); ctx.bezierCurveTo(-4.0, 1.2, -4.1, 3.6, -3.2, 4.5); ctx.quadraticCurveTo(2.4, 5.1, 8.0, 4.4);
+      ctx.bezierCurveTo(9.8, 4.1, 9.8, 2.2 + upToe, 7.6, 1.2 + upToe); ctx.bezierCurveTo(5.2, 0.1, 3.5, -0.8, 2.8, -1.6); ctx.quadraticCurveTo(0, -1.1, -3.4, -1.6); ctx.closePath();
+      ctx.clip();
+      _bvBlob(ctx, 6.8, 1.9 + upToe * 0.5, 1.9, 0.9, 0.25, 'rgba(255, 255, 255, A)', 0.32);           // toe-box shine
+      _bvBlob(ctx, 1.8, 0.2, 2.2, 1.2, 0, 'rgba(0, 0, 0, A)', 0.22);                                    // instep shadow
+      ctx.strokeStyle = shadeHexColor(shoeBase, 0.35); ctx.lineWidth = 0.28; ctx.setLineDash([0.6, 0.5]);
+      ctx.beginPath(); ctx.moveTo(-2.6, 2.6); ctx.quadraticCurveTo(2.4, 3.1, 7.8, 2.7); ctx.stroke();    // welt stitching
+      ctx.beginPath(); ctx.moveTo(3.4, -1.0); ctx.quadraticCurveTo(5.2, 0.2, 6.6, 2.4); ctx.stroke();     // vamp seam
+      ctx.setLineDash([]);
+      ctx.strokeStyle = shadeHexColor(shoeBase, -0.45); ctx.lineWidth = 0.45;
+      ctx.beginPath();
+      for (let k = 0; k < 3; k++) { const x = 0.4 + k * 1.1, y = -1.1 + k * 0.45; ctx.moveTo(x - 0.5, y); ctx.lineTo(x + 0.5, y + 0.55); ctx.moveTo(x + 0.5, y); ctx.lineTo(x - 0.5, y + 0.55); } // laces
+      ctx.moveTo(-2.2, -1.2); ctx.quadraticCurveTo(-1.6, 1.0, -2.4, 3.0);                                  // heel counter
+      ctx.moveTo(4.6, 1.0); ctx.quadraticCurveTo(4.9, 1.8, 4.7, 2.6); ctx.moveTo(5.3, 1.3); ctx.quadraticCurveTo(5.5, 1.9, 5.4, 2.5); // flex creases
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(-3.1, -1.3); ctx.quadraticCurveTo(0, -0.8, 2.6, -1.3); ctx.stroke();      // collar edge light
+      ctx.restore();
+    }

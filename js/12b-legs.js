@@ -403,6 +403,7 @@
           ctx.closePath();
           ctx.fill();
         }
+        if (_bv && !isFemale && typeof bodyV2Foot === 'function') bodyV2Foot(ctx, shoeBase, ink, upToe); // BODY V2 (12zb)
         if (XO && XO.shoe) XO.shoe(ctx, cfg, ink, sh);
         ctx.restore();
       });

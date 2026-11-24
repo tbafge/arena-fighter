@@ -452,6 +452,11 @@
       }
 
       if (XO && XO.hand) XO.hand(ctx, cfg, ink);
+      if (_bv && m && typeof bodyV2Hand === 'function') { // BODY V2: detailed hand (12zb)
+        bodyV2Hand(ctx, classId === 'ONMYO' && !far, far, skin, ink, id === 0 || id === 1 || id === 4 || !!(XO && XO.hand));
+        ctx.restore();
+        return;
+      }
 
       // Hand contour & delicate finger crease lines
       ctx.strokeStyle = ink;
