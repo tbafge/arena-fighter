@@ -152,6 +152,7 @@
         [-5, -11.5, -5.4, -7, -6, -2, 1.3], [-2.2, -12, -2.4, -7, -3, -1, 1.3], [0.6, -12, 0.8, -7, 0.6, -1.5, 1.3], [3.4, -12, 4, -7, 4.4, -1, 1.2], [6.2, -11.5, 7, -7, 7.6, -2, 1.1]]
     };
     function hairV2StyleExtras(ctx, hId, sway, breeze, C) {
+      if (HAIR_V2_FRONTS[hId]) return;   // seamless front styles carry everything themselves
       const locks = HAIR_V2_MALE_LOCKS[hId];
       if (!locks) return;
       ctx.save(); ctx.lineCap = 'round';
@@ -173,76 +174,113 @@
     // ---------- MALE 7 · TOUSLED STREET FLOW (HAIR V2): no rounded quiff domes — a crown of separate pointed locks
     // flicking in different directions (breaking the round silhouette), messy uneven bangs (from the extras list),
     // strands over the temples flicking out. Airy and loose.
-    function hairV2Tousled(ctx, sway, breeze, C) {
+    // ---------- SEAMLESS FRONT (HAIR V2, male): the Tousled Street Flow recipe shared by every reworked style.
+    // One smooth crown clips everything (an even top); soft crown locks; ONE connected fringe whose lower edge is a
+    // row of rounded points joined by dips (no loose spikes); soft strand lines inside; side locks hugging the head;
+    // the top contour drawn last at full ink. Each style only changes its fringe points / dips and side locks.
+    function hairV2Front(ctx, sway, breeze, C, spec) {
       const s = sway * 0.1 + breeze * 0.3;
       const line = 'rgba(27, 20, 36, 0.78)';
       const blend = Object.assign({}, C, { dark: C.base });                        // roots match the hair under them
       const back = Object.assign({}, C, { base: C.dark, dark: C.dark, light: C.base });
       const lock = (a, col) => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], col || blend, line, 0.77);
-      // one smooth crown: everything stays inside it, so the top of the head is a clean, even arc
       const dome = new Path2D();
       dome.moveTo(-13.4, 8); dome.lineTo(-11.8, 5.0);
       dome.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       dome.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
       dome.lineTo(13.6, 8); dome.closePath();
       ctx.save(); ctx.clip(dome);
-      // crown: wide locks lying on the head and falling down its sides
       [[-7.2, -14.6, -12.4, -11.4, -12.0, -3.0, 3.0], [5.8, -14.4, 11.2, -11.4, 10.8, -3.4, 2.6]]   // no ink: they run along the contour
         .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.3, a[3], a[4] + s * 0.8, a[5], a[6], back, 'rgba(0, 0, 0, 0)', 0.1));
       [[-2.2, -15.6, -9.2, -15.0, -10.2, -8.0, 2.9], [2.4, -15.6, 8.6, -15.2, 9.2, -8.4, 2.8]].forEach(a => lock(a));
-      // bangs: ONE connected fringe with a soft, uneven lower edge (rounded points joined by shallow dips, no loose spikes)
+      (spec.under || []).forEach(a => lock(a));                                    // locks tucked under the fringe
       const sx = s * 0.8;
-      const pts = [[-9.6, -0.4 + 0], [-4.6, 1.8], [0.4, -0.8], [4.2, 2.4], [9.6, -1.4]].map(([x, y]) => [x + sx, y]);
-      const dips = [[-7.0, -3.4], [-1.8, -2.6], [2.2, -2.8], [7.0, -3.6]].map(([x, y]) => [x + sx * 0.6, y]);
-      const fr = new Path2D();
-      fr.moveTo(-11.4, -8.0);
-      fr.quadraticCurveTo(-11.2, -3.4, pts[0][0], pts[0][1]);
-      for (let i = 0; i < 4; i++) {
-        const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
-        fr.quadraticCurveTo(p0[0] + 0.9, p0[1] - 1.6, d[0], d[1]);           // up from the point into a shallow dip
-        fr.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);         // down into the next rounded point
-      }
-      fr.quadraticCurveTo(11.0, -3.6, 11.2, -8.4);
-      fr.bezierCurveTo(8, -16.5, -8, -16.5, -11.4, -8.0);
-      fr.closePath();
+      const pts = spec.pts.map(([x, y]) => [x + sx * (spec.swing || 1), y]);
+      const dips = (spec.dips || pts.slice(1).map((p, i) => [(pts[i][0] + p[0]) / 2, Math.min(pts[i][1], p[1]) - (spec.depth || 3.2)]))
+        .map(([x, y]) => [x + sx * 0.6, y]);
+      const L0 = spec.start || [-11.4, -8.0], R0 = spec.end || [11.2, -8.4];
+      const edgePath = (pth) => {
+        pth.moveTo(L0[0], L0[1]); pth.quadraticCurveTo(L0[0] + 0.2, (L0[1] + pts[0][1]) / 2 + 0.4, pts[0][0], pts[0][1]);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
+          pth.quadraticCurveTo(p0[0] + 0.9, p0[1] - 1.6, d[0], d[1]);           // up from the point into a dip
+          pth.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);         // down into the next rounded point
+        }
+        const pl = pts[pts.length - 1];
+        pth.quadraticCurveTo(R0[0] - 0.2, (R0[1] + pl[1]) / 2 + 0.6, R0[0], R0[1]);
+      };
+      const fr = new Path2D(); edgePath(fr);
+      fr.bezierCurveTo(8, -16.5, -8, -16.5, L0[0], L0[1]); fr.closePath();
       const g = ctx.createLinearGradient(0, -15, 0, 2.5);
       g.addColorStop(0, C.base); g.addColorStop(0.7, C.base); g.addColorStop(1, C.light);
       ctx.fillStyle = g; ctx.fill(fr);
-      // strand lines inside the fringe: from the crown down into each point, and a shorter one into each dip
       ctx.save(); ctx.clip(fr); ctx.lineCap = 'round';
-      pts.forEach(([x, y], k) => {
+      const px = spec.part === undefined ? null : spec.part;
+      pts.forEach(([x, y]) => {
+        const ox = px === null ? x * 0.35 : px;                                    // strands start at the part, if any
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.7; ctx.lineWidth = 0.56;
-        ctx.beginPath(); ctx.moveTo(x * 0.35, -15); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, -15); ctx.quadraticCurveTo(x * 0.8 + 0.6, -7, x, y); ctx.stroke();
         ctx.strokeStyle = C.light; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.3;
-        ctx.beginPath(); ctx.moveTo(x * 0.35 + 0.9, -14); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox + 0.9, -14); ctx.quadraticCurveTo(x * 0.8 + 1.4, -7, x + 0.7, y - 1.2); ctx.stroke();
       });
       dips.forEach(([x, y]) => {
         ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.8; ctx.lineWidth = 0.63;
-        ctx.beginPath(); ctx.moveTo(x * 0.5, -9.5); ctx.quadraticCurveTo(x * 0.9, -6, x, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px === null ? x * 0.5 : (px + x) / 2, -9.5); ctx.quadraticCurveTo(x * 0.9, -6, x, y); ctx.stroke();
       });
       ctx.restore();
-      // ink only along the lower edge (the top of the fringe melts into the crown)
-      const edge = new Path2D();
-      edge.moveTo(-11.4, -8.0); edge.quadraticCurveTo(-11.2, -3.4, pts[0][0], pts[0][1]);
-      for (let i = 0; i < 4; i++) {
-        const p0 = pts[i], d = dips[i], p1 = pts[i + 1];
-        edge.quadraticCurveTo(p0[0] + 0.9, p0[1] - 1.6, d[0], d[1]);
-        edge.quadraticCurveTo(p1[0] - 1.0, p1[1] - 2.2, p1[0], p1[1]);
-      }
-      edge.quadraticCurveTo(11.0, -3.6, 11.2, -8.4);
+      const edge = new Path2D(); edgePath(edge);
       ctx.strokeStyle = line; ctx.lineWidth = 0.84; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.stroke(edge);
-      // sides: one lock over each ear falling toward the jaw, and the nape — close to the head
-      [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]]
-        .forEach(a => lock(a));
+      (spec.sides || []).forEach(a => lock(a));
+      if (spec.shaved) {                                                            // undercut / fade: buzzed texture above the ear
+        ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.3;
+        ctx.beginPath();
+        for (let k = 0; k < 18; k++) { const x = -11.6 + (k % 6) * 0.55, y = -6.4 + Math.floor(k / 6) * 2.1 + (k % 2) * 0.5; ctx.moveTo(x, y); ctx.lineTo(x - 0.15, y + 1.0); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
       ctx.restore();
-      // the even top contour, drawn last so nothing breaks it
       ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-11.8, 5.0);
       ctx.bezierCurveTo(-14.4, -4.2, -13.8, -17.8, -0.4, -17.5);
       ctx.bezierCurveTo(11.6, -17.2, 12.8, -9.2, 11.4, -3.8);
       _hv2FullInk = true; ctx.stroke(); _hv2FullInk = false;
+      // tufts growing out of the crown (drawn over the contour so their roots blend into the hair)
+      (spec.top || []).forEach(a => _hv2Taper(ctx, a[0], a[1], a[2] + s * 0.4, a[3], a[4] + s, a[5], a[6], blend, line, 0.77));
     }
+    // per-style fronts: [rootX, rootY, ctrlX, ctrlY, tipX, tipY, width] for locks
+    const HAIR_V2_FRONTS = {
+      // 0 · Shaggy Wolf-Cut: long choppy fringe (many points, deep dips), shaggy locks over the ears to the jaw
+      0: { pts: [[-10.2, 1.0], [-6.8, 2.8], [-3.4, 0.6], [0.2, 3.4], [3.6, 0.8], [6.8, 3.0], [9.8, 0.0]], depth: 3.8,
+           top: [[-3.6, -14.8, -4.8, -19.4, -7.8, -21.0, 2.3], [2.4, -15.0, 4.4, -19.6, 7.8, -20.4, 2.1]],
+           sides: [[-9.4, -9.8, -12.4, -1.0, -10.4, 7.6, 2.8], [-10.8, -7.0, -13.4, 2.0, -12.2, 9.2, 2.2], [9.6, -9.4, 12.0, -3.0, 10.8, 5.4, 2.3]] },
+      // 1 · High Warrior Tail: fringe swept to one side (long at the back temple, short at the front), a long face-framing lock
+      1: { pts: [[-9.6, -0.6], [-5.2, 1.0], [-1.0, -1.0], [3.2, -2.4], [7.4, -3.6]], depth: 2.6, swing: 0.6,
+           sides: [[-8.6, -8.4, -11.6, 0.0, -9.2, 9.8, 2.6], [10.0, -8.2, 11.4, -4.6, 10.8, -0.8, 1.8]] },
+      // 2 · Wuxia Half-Up Crown: centre part, the fringe opening into two curtains, long locks to the chin on both sides
+      2: { pts: [[-9.8, -0.2], [-6.4, -1.0], [-2.8, -4.4], [2.4, -4.6], [6.6, -1.6], [10.2, -0.4]], part: -0.2,
+           dips: [[-8.0, -3.6], [-4.4, -4.6], [-0.2, -7.4], [4.6, -4.8], [8.4, -3.4]],
+           sides: [[-9.2, -8.4, -12.0, 2.0, -9.8, 11.2, 2.6], [9.8, -8.4, 12.2, 1.0, 10.4, 10.4, 2.4]] },
+      // 3 · Layered Curtain Fade: curtain bangs parted just off-centre, short faded sides
+      3: { pts: [[-10.0, 0.4], [-6.4, 0.6], [-2.2, -2.4], [1.8, -3.0], [6.0, -0.2], [10.2, -0.8]], part: 0.0,
+           dips: [[-8.2, -2.8], [-4.2, -2.8], [-0.2, -6.4], [4.0, -3.4], [8.2, -3.6]], shaved: true,
+           sides: [[-9.6, -8.6, -11.4, -3.6, -10.4, 1.6, 2.2], [9.8, -8.6, 11.6, -3.0, 10.6, 2.2, 2.0]] },
+      // 4 · Long Sovereign Mane: off-centre part, long heavy locks on both sides falling past the jaw
+      4: { pts: [[-9.8, 0.0], [-6.0, 1.6], [-2.2, -1.4], [2.8, 0.6], [7.0, -1.0], [10.2, 0.4]], part: -2.6,
+           top: [[-0.8, -15.6, -1.8, -21.6, 2.6, -24.0, 1.8]],
+           sides: [[-9.4, -9.0, -12.6, 3.0, -10.8, 13.2, 2.9], [-10.8, -6.0, -13.8, 6.0, -12.8, 15.0, 2.2], [9.8, -9.0, 12.6, 2.0, 11.2, 12.4, 2.6]] },
+      // 6 · Two-Block Undercut: a heavy fringe down to the brows on top, buzzed sides
+      6: { pts: [[-9.4, -1.0], [-5.6, 0.8], [-1.8, -1.0], [2.8, -2.0], [6.8, 0.8], [9.8, -1.6]], part: 0.4, shaved: true,
+           dips: [[-7.6, -3.6], [-3.8, -3.2], [0.4, -6.0], [4.8, -3.6], [8.4, -3.8]], sides: [] },
+      // 7 · Tousled Street Flow
+      7: { pts: [[-9.6, -0.4], [-4.6, 1.8], [0.4, -0.8], [4.2, 2.4], [9.6, -1.4]],
+           dips: [[-7.0, -3.4], [-1.8, -2.6], [2.2, -2.8], [7.0, -3.6]],
+           sides: [[-9.4, -9.8, -11.8, -3.0, -9.8, 5.2, 2.6], [9.6, -9.8, 11.4, -4.4, 10.0, 3.2, 2.2], [-10.8, -8.0, -12.8, -1.0, -11.6, 6.2, 2.2]] },
+      // 9 · Modern Mullet Wolf-Fade: short choppy fringe, faded sides (the long back is the back layer)
+      9: { pts: [[-9.6, -1.4], [-6.2, 0.6], [-2.6, -1.6], [1.2, 1.0], [4.8, -1.2], [8.4, 0.4], [10.6, -2.4]], depth: 2.8, shaved: true,
+           sides: [[-9.6, -9.2, -11.8, -3.0, -10.6, 3.4, 2.2]] }
+    };
+    function hairV2HasFront(hId) { return _hairV2On() && !!HAIR_V2_FRONTS[hId]; }
+    function hairV2Tousled(ctx, sway, breeze, C) { hairV2Front(ctx, sway, breeze, C, HAIR_V2_FRONTS[7]); }
 
     // MALE 7 (HAIR V2): a low ponytail hanging from behind the ear down over the neck / shoulder.
     // Drawn by the rig in the head frame right before the face (so the head covers its root), with its own

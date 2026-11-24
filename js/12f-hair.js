@@ -681,7 +681,7 @@
       ctx.closePath();
       ctx.fill();
 
-      if (!(!isFemale && hId === 7 && _hairV2On())) { // HAIR V2 Tousled: its locks blend into the dome, no hard top line
+      if (!(!isFemale && typeof hairV2HasFront === 'function' && hairV2HasFront(hId))) { // HAIR V2 Tousled: its locks blend into the dome, no hard top line
       ctx.strokeStyle = inkLine;
       ctx.lineWidth = 1.38;
       ctx.beginPath();
@@ -928,7 +928,9 @@
         // ======================================================================
         // MALE FRONT & SIDE LOCKS — 10 Unique Hand-Drawn Anime Styles (0..9)
         // ======================================================================
-        if (hId === 0) {
+        if (hairV2HasFront(hId)) {
+          hairV2Front(ctx, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine }, HAIR_V2_FRONTS[hId]); // HAIR V2 seamless front (12fb)
+        } else if (hId === 0) {
           // MALE 0: SHAGGY WOLF-CUT — Messy overlapping eye-skimming fringe + flared wolf sideburns + crown spikes
           drawCelLock([[-6.5, -16.2], [-11.5, -22.5, -3.5, -21.0], [-1.5, -16.5]], baseCol, 1.2, false);
           drawCelLock([[0.5, -16.5], [4.5, -22.0, 9.5, -19.0], [5.5, -15.5]], darkCol, 1.2, false);
@@ -1056,8 +1058,6 @@
             [-6.6, -0.5, -6.5, -5.2]
           ], baseCol, 1.18, false);
 
-        } else if (hId === 7 && _hairV2On()) {
-          hairV2Tousled(ctx, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine }); // HAIR V2 (12fb)
         } else if (hId === 8 && _hairV2On()) {
           hairV2Slicked(ctx, sway, breeze, { base: baseCol, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine }); // HAIR V2 (12fb)
         } else if (hId === 7) {
