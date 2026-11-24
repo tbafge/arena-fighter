@@ -172,7 +172,7 @@
       6: [ // Two-Block Undercut: textured short fringe on top
         [-4, -12, -4.4, -8, -5, -5, 1.3], [-1.2, -12.5, -1.2, -8.5, -1.6, -4.5, 1.3], [1.6, -12.5, 2, -8.5, 2, -4, 1.3], [4.4, -12, 5.2, -8, 5.8, -4.6, 1.2], [7, -11.5, 8, -8, 8.6, -5.2, 1.0]],
       8: [ // Slicked Protagonist Flow: swept back, two loose hero strands over the forehead
-        [1.4, -7.4, -0.4, -3.5, -0.8, 1.2, 0.95], [2.6, -7.4, 2.2, -3.2, 1.2, 2.2, 0.7]],
+        [1.4, -5.8, -0.6, -2.0, -1.0, 2.6, 1.0], [2.6, -5.8, 2.4, -1.6, 1.4, 3.4, 0.75]],
       9: [ // Modern Mullet Wolf-Fade: choppy short bangs
         [-5, -11.5, -5.4, -7, -6, -2, 1.3], [-2.2, -12, -2.4, -7, -3, -1, 1.3], [0.6, -12, 0.8, -7, 0.6, -1.5, 1.3], [3.4, -12, 4, -7, 4.4, -1, 1.2], [6.2, -11.5, 7, -7, 7.6, -2, 1.1]]
     };
@@ -213,9 +213,27 @@
         .forEach(a => lock(a, dark));
       [[-5.2, -14.4, -4.0, -8.6, -6.6, -0.8, 2.0], [-1.6, -15, 0.6, -8.4, -1.4, 2.2, 2.1], [1.4, -15, -0.6, -8.6, 2.2, 3.6, 1.8],
        [4.4, -14.6, 6.6, -8.4, 4.8, 1.2, 1.9], [0.2, -14.8, 2.6, -10, 3.6, -3.6, 1.2]].forEach(a => lock(a));
+      // a second, shorter layer stacked on the bangs (reads as real layering)
+      [[-6.4, -14.6, -6.0, -11, -7.4, -5.6, 1.5], [-2.8, -15.2, -1.8, -11.2, -3.4, -5.0, 1.5], [2.6, -15.2, 4.0, -11.2, 3.6, -5.4, 1.5], [5.8, -14.6, 7.6, -10.8, 7.8, -5.8, 1.4]]
+        .forEach(a => lock(a));
+      // thin wisps escaping at the bang tips
+      ctx.save(); ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.lineWidth = 0.3; ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      [[-8.6, -2.6, -1], [-5.8, -0.4, -1], [-1.0, 1.0, 1], [2.6, 2.4, 1], [6.0, -0.2, 1], [9.4, -2.4, 1]].forEach(([x, y, d]) => {
+        ctx.moveTo(x, y - 1.8); ctx.quadraticCurveTo(x + d * 0.8, y - 0.4, x + d * 1.4 + s * 0.3, y + 0.8);
+      });
+      ctx.stroke(); ctx.restore();
       // sides: over the ears down to the jaw (curving in toward the face), and the nape
       [[-9.4, -9.4, -12.4, -3, -10.2, 5.4, 2.2], [-8.4, -7.6, -10.6, -1.4, -8.0, 3.8, 1.6], [9.8, -9.4, 12.2, -4, 10.4, 3.4, 1.9], [-11, -7.6, -14, -1, -12.0, 6.6, 2.0]]
         .forEach(a => lock(a));
+      // jagged shine band across the crown (on top of the locks)
+      ctx.save(); ctx.lineCap = 'round';
+      for (let k = 0; k < 11; k++) {
+        const t = k / 10, x = -8.6 + t * 17, y = -13.6 + Math.pow(t - 0.45, 2) * 6 + (k % 2) * 0.5;
+        ctx.strokeStyle = k % 3 === 1 ? 'rgba(255, 255, 255, 0.4)' : C.light; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.45 - (k % 2) * 0.12;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (t - 0.5) * 0.5, y + 0.7 + (k % 3) * 0.2); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // ---------- MALE 8 · SLICKED PROTAGONIST FLOW (HAIR V2): a sleek cap that hugs the skull and sweeps straight back
@@ -226,15 +244,15 @@
       // the hairline: temple corner, widow's peak, temple corner (not one smooth arc, so it never reads as a cap)
       const hairline = (p, first) => {
         if (first) p.moveTo(-9.4, -1.2);
-        p.bezierCurveTo(-9.8, -4.2, -7.4, -6.6, -3.6, -7.2);
-        p.quadraticCurveTo(-1.0, -7.6, 0.9, -6.5);      // slight widow's peak
-        p.quadraticCurveTo(2.8, -7.7, 5.2, -7.6);
-        p.quadraticCurveTo(7.4, -7.5, 8.6, -6.0);
-        p.quadraticCurveTo(9.6, -4.9, 10.6, -3.6);
+        p.bezierCurveTo(-9.8, -3.2, -7.4, -5.0, -3.6, -5.5);
+        p.quadraticCurveTo(-1.0, -5.9, 0.9, -4.6);      // slight widow's peak
+        p.quadraticCurveTo(2.8, -5.9, 5.2, -5.8);
+        p.quadraticCurveTo(7.6, -5.6, 8.9, -4.0);
+        p.quadraticCurveTo(10.0, -2.8, 10.9, -1.4);
       };
       const cap = new Path2D();
       hairline(cap, true);
-      cap.bezierCurveTo(11.4, -12.4, 5.4, -17.2, -0.8, -17.4);    // a touch of lift at the front
+      cap.bezierCurveTo(11.8, -11.6, 5.4, -17.2, -0.8, -17.4);    // a touch of lift at the front
       cap.bezierCurveTo(-7.8, -16.6, -12.8, -12.8, -12.9, -6.4);  // swept back over the head
       cap.quadraticCurveTo(-13.0, -1.4, -11.2, 2.2);              // tapered nape
       cap.closePath();
@@ -245,7 +263,7 @@
       ctx.save(); ctx.clip(cap); ctx.lineCap = 'round';
       for (let k = 0; k < 15; k++) { // comb lines sweeping back from the hairline
         const t = k / 14, j = _hv2j(k + 90) - 0.5;
-        const x0 = 9.6 - t * 12.5, y0 = -5.6 - Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.55) * 2.0;
+        const x0 = 9.8 - t * 12.6, y0 = -3.8 - Math.sin(Math.min(1, t * 1.1) * Math.PI * 0.55) * 2.0;
         const tone = k % 3;
         ctx.strokeStyle = tone === 0 ? C.deep : tone === 1 ? C.dark : C.light;
         ctx.globalAlpha = tone === 2 ? 0.45 : 0.55; ctx.lineWidth = tone === 2 ? 0.32 : 0.42;
@@ -261,21 +279,18 @@
       }
       ctx.restore();
       // swept-back locks over the top, ending in pointed tips past the back of the head
-      [[7.2, -8.8, -2, -18.4, -14.6 + s, -11.8, 1.9], [3.4, -8.2, -4.5, -17.4, -15.2 + s, -7.6, 2.0],
-       [-0.4, -7.8, -7, -15.4, -14.8 + s, -3.6, 1.8], [-4, -7.4, -10, -11, -13.6 + s, 0.6, 1.5]]
+      [[7.4, -7.0, -2, -18.4, -14.6 + s, -11.8, 2.0], [3.6, -6.6, -4.5, -17.4, -15.2 + s, -7.6, 2.1],
+       [-0.4, -6.2, -7, -15.4, -14.8 + s, -3.6, 1.9], [-4, -5.8, -10, -11, -13.6 + s, 0.6, 1.6]]
         .forEach(a => _hv2Taper(ctx, a[0], a[1], a[2], a[3], a[4], a[5], a[6], C, C.ink));
       // ink: the hairline (thin, with tiny lifted strands) + the outer contour
       // front edge blended into the hair: a row of small swept-back strand tips along the hairline (no hard line)
       const tipC = Object.assign({}, C, { base: C.light, dark: C.base });
-      [[-7.6, -4.6], [-5.6, -6.4], [-3.4, -7.0], [-1.2, -7.2], [1.0, -6.4], [3.0, -7.4], [5.2, -7.4], [7.2, -7.0], [9.0, -5.4]].forEach(([x, y], k) => {
+      [[-7.6, -3.2], [-5.6, -4.8], [-3.4, -5.3], [-1.2, -5.5], [1.0, -4.6], [3.0, -5.6], [5.2, -5.6], [7.4, -5.2], [9.4, -3.4]].forEach(([x, y], k) => {
         _hv2Taper(ctx, x - 2.6, y - 2.6 - (k % 2) * 0.4, x - 1.0, y - 1.0, x + 0.4, y + 0.35, 0.95, tipC, 'rgba(27, 20, 36, 0.45)');
       });
       ctx.strokeStyle = C.ink; ctx.lineCap = 'round'; ctx.globalAlpha = 0.35; ctx.lineWidth = 0.45;
       const hl = new Path2D(); hairline(hl, true); ctx.stroke(hl); ctx.globalAlpha = 1;
       ctx.lineWidth = 1.05;
-      ctx.beginPath(); ctx.moveTo(10.6, -3.6); ctx.bezierCurveTo(11.4, -12.4, 5.4, -17.2, -0.8, -17.4); ctx.stroke();
-      // tight fade at the temple
-      ctx.strokeStyle = C.deep; ctx.globalAlpha = 0.5; ctx.lineWidth = 0.28;
-      ctx.beginPath(); for (let k = 0; k < 10; k++) { const x = -9.4 + (k % 5) * 0.45, y = -2.6 + Math.floor(k / 5) * 1.8 + (k % 2) * 0.4; ctx.moveTo(x, y); ctx.lineTo(x - 0.1, y + 0.9); } ctx.stroke();
-      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(10.9, -1.4); ctx.bezierCurveTo(11.8, -11.6, 5.4, -17.2, -0.8, -17.4); ctx.stroke();
+
     }
