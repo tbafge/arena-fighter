@@ -256,10 +256,12 @@
       ctx.restore();
     }
 
+    // Parked (owner: "scrap the face changes for now, we'll do the face last"): off, BODY V2 uses the current face.
+    Object.assign(ART_UPGRADE, { faceV3Male: false });
     (function () {
       const face = drawMatureHeadAndFace;
       drawMatureHeadAndFace = function (ctx, cfg, isFemale, isBlinking, poseState, skin, inkLine) {
-        if (!isFemale && _bv) { drawMaleFaceV3(ctx, cfg, isBlinking, poseState, skin, inkLine); return; }
+        if (!isFemale && _bv && ART_UPGRADE.faceV3Male) { drawMaleFaceV3(ctx, cfg, isBlinking, poseState, skin, inkLine); return; }
         return face.apply(this, arguments);
       };
     })();
