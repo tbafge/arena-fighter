@@ -56,9 +56,11 @@
       ctx.beginPath(); ctx.arc(irX, irY, irR * 0.7, 0.4, 1.4); ctx.stroke();
       ctx.restore();
       // inner corner (caruncle)
-      ctx.save(); ctx.clip(a.p); // inner corner: a soft pink tint inside the eye only
-      _fv3Blob(ctx, a.ix + o * 0.2, a.iy, 0.55, 0.45, 0, '225, 130, 130', 0.45);
-      ctx.restore();
+      if (n) { // inner corner: a soft pink tint inside the near eye only (on the far eye it sits against the nose)
+        ctx.save(); ctx.clip(a.p);
+        _fv3Blob(ctx, a.ix + o * 0.2, a.iy, 0.55, 0.45, 0, '225, 130, 130', 0.4);
+        ctx.restore();
+      }
       // tapered upper lash line (thick in the middle-outer part, thin at the inner corner)
       ctx.fillStyle = inkLine;
       ctx.beginPath();
@@ -177,23 +179,25 @@
 
       // 8. eyes + brows
       const isHurt = poseState === 'HURT' || poseState === 'HITSTUN' || poseState === 'LAUNCHED' || poseState === 'WALL_SPLAT';
-      const eyes = [{ cx: -0.9, cy: 1.0, rx: 3.5, ry: 1.85, isNear: true }, { cx: 6.8, cy: 0.8, rx: 2.3, ry: 1.6, isNear: false }];
+      const eyes = [{ cx: -0.9, cy: 1.0, rx: 3.5, ry: 1.85, isNear: true }, { cx: 7.25, cy: 0.8, rx: 2.05, ry: 1.55, isNear: false }];
       for (const eye of eyes) {
         let a;
         if (isBlinking || isHurt) {
           a = _almond(eye);
-          ctx.strokeStyle = inkLine; ctx.lineWidth = isHurt ? 1.2 : 1.4;
+          ctx.strokeStyle = inkLine; ctx.lineWidth = isHurt ? 1.2 : 0.9;
           ctx.beginPath();
           if (isHurt) {
             const w = eye.rx * 0.68, h = eye.isNear ? 1.0 : 0.85, mx = eye.cx + a.o * 0.3;
             ctx.moveTo(mx + a.o * w, eye.cy - h); ctx.lineTo(mx - a.o * w * 0.7, eye.cy + 0.1); ctx.lineTo(mx + a.o * w, eye.cy + h + 0.15);
           } else {
-            ctx.moveTo(a.ix, a.iy); ctx.quadraticCurveTo(eye.cx, eye.cy + 1.1, a.ox, a.oy + 0.3); ctx.lineTo(a.ox + a.o * 0.7, a.oy - 0.2);
+            const w = eye.rx * 0.65, mx = eye.cx + a.o * eye.rx * 0.12, y = eye.cy + 0.35;
+            ctx.moveTo(mx - a.o * w, y - 0.1); ctx.quadraticCurveTo(mx, y + 0.75, mx + a.o * w, y - 0.15); ctx.lineTo(mx + a.o * (w + 0.45), y - 0.45);
           }
           ctx.stroke();
-          if (!isHurt) { // lashes still show on a closed eye
-            ctx.lineWidth = 0.3; ctx.beginPath();
-            for (let k = 0; k < 3; k++) { const x = eye.cx + a.o * eye.rx * (0.3 + k * 0.2), y = eye.cy + 0.7 - k * 0.1; ctx.moveTo(x, y); ctx.lineTo(x + a.o * 0.3, y + 0.6); }
+          if (!isHurt) { // two tiny lashes on the closed lid
+            const w = eye.rx * 0.65, mx = eye.cx + a.o * eye.rx * 0.12, y = eye.cy + 0.35;
+            ctx.lineWidth = 0.25; ctx.beginPath();
+            for (let k = 0; k < 2; k++) { const x = mx + a.o * w * (0.35 + k * 0.35); ctx.moveTo(x, y + 0.45 - k * 0.12); ctx.lineTo(x + a.o * 0.2, y + 0.85 - k * 0.12); }
             ctx.stroke();
           }
         } else {
@@ -240,8 +244,11 @@
         // confident smirk: tapered upper-lip line, lifted corner, lower-lip shading + highlight
         ctx.fillStyle = inkLine;
         ctx.beginPath();
-        ctx.moveTo(0.9, 7.35); ctx.quadraticCurveTo(2.6, 7.75, 3.9, 7.05); ctx.quadraticCurveTo(4.5, 6.85, 4.85, 6.45);
-        ctx.quadraticCurveTo(4.45, 7.1, 3.9, 7.4); ctx.quadraticCurveTo(2.6, 8.05, 0.9, 7.5); ctx.closePath(); ctx.fill();
+        ctx.moveTo(0.7, 7.25); ctx.quadraticCurveTo(2.5, 7.85, 3.9, 7.0); ctx.quadraticCurveTo(4.6, 6.6, 5.05, 5.95);
+        ctx.quadraticCurveTo(4.75, 6.95, 3.95, 7.45); ctx.quadraticCurveTo(2.5, 8.35, 0.7, 7.55); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 0.5; ctx.strokeStyle = inkLine; // little upturn at the lifted corner
+        ctx.beginPath(); ctx.moveTo(4.95, 6.0); ctx.quadraticCurveTo(5.3, 6.0, 5.4, 5.75); ctx.stroke();
+        _fv3Blob(ctx, 2.6, 8.9, 1.3, 0.38, 0, '110, 50, 40', 0.3);                                         // lower-lip shadow
         ctx.strokeStyle = _FV3_LINE; ctx.lineWidth = 0.45;
         _fv3Blob(ctx, 5.0, 6.7, 0.35, 0.5, 0.3, '120, 55, 45', 0.22);                                     // corner dimple (soft)
         ctx.beginPath(); ctx.moveTo(1.9, 8.55); ctx.quadraticCurveTo(2.8, 8.85, 3.7, 8.5); ctx.stroke();     // lower lip edge
