@@ -2,7 +2,7 @@
     // 12ZE. IDLE POSES (gacha "Idle Pose" effect, 13i): a custom standing pose for your fighter while idle.
     //   Gender-specific: 1-3 male (masculine); female ones later. 0 = the default idle. Drawing only: the pose is blended
     //   onto a copy of the rig while drawing, so the simulation rig (hashed / rolled back) never changes.
-    //   Joint signs: hip + = leg forward; shoulder - = arm forward / up; elbow - = forearm bends up; wrist turns the weapon.
+    //   Joint signs: hip + = leg BACK (legL = near leg, legR = far leg: near back + far forward = an open stance); shoulder - = arm forward / up; elbow - = forearm bends up; wrist turns the weapon.
     // ============================================================================
     // weapon groups: long weapons rest on the shoulder / stand upright; small ones are held differently
     const _POSE_SMALL = { GUNNER: 1, FAN: 1, ONMYO: 1, WHIPPER: 1 };
@@ -27,7 +27,7 @@
           const lean = -0.03 + w * 0.015;
           return { bobY: 0.6 + w * 1.4, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: 0.08, headPitch: -0.07, headTilt: 0.04,
             hipSwayX: 0.8, pelvisTilt: 0.02,
-            legL_hip: -0.3, legL_knee: 0.12, legL_ankle: 0.18, legR_hip: 0.3, legR_knee: 0.14, legR_ankle: -0.2,
+            legL_hip: 0.32, legL_knee: 0.1, legL_ankle: -0.42, legR_hip: -0.3, legR_knee: 0.12, legR_ankle: 0.18,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.62, armBack_elbow: -1.35, coatFlare: 0.05 };
         } },
@@ -38,7 +38,7 @@
           const A = POSE_EASY[cls] !== undefined ? POSE_EASY[cls] : -1.0;   // more upright than the default
           return { bobY: 1.2 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: 0.12, headPitch: -0.05, headTilt: -0.09 + w2 * 0.015,
             hipSwayX: -2.6, pelvisTilt: -0.08,
-            legL_hip: -0.08, legL_knee: 0.03, legL_ankle: 0.05, legR_hip: 0.28, legR_knee: 0.34, legR_ankle: -0.12,
+            legL_hip: 0.14, legL_knee: 0.04, legL_ankle: -0.18, legR_hip: -0.3, legR_knee: 0.3, legR_ankle: 0.0,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.6, armBack_elbow: -1.4, coatFlare: 0.04 };
         } },
@@ -49,7 +49,7 @@
           const A = POSE_EASE[cls] !== undefined ? POSE_EASE[cls] : 0.5;
           return { bobY: 0.4 + w * 1.1, spineLean: lean, chestBreath: 0.02 + w * 0.025, chestTwist: 0.05, headPitch: -0.09, headTilt: 0.03,
             hipSwayX: 0.6, pelvisTilt: 0.02,
-            legL_hip: -0.2, legL_knee: 0.06, legL_ankle: 0.12, legR_hip: 0.2, legR_knee: 0.08, legR_ankle: -0.12,
+            legL_hip: 0.38, legL_knee: 0.08, legL_ankle: -0.46, legR_hip: -0.38, legR_knee: 0.1, legR_ankle: 0.28,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.7, armBack_elbow: -1.3, coatFlare: 0.03 };
         } },
