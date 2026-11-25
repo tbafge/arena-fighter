@@ -219,7 +219,7 @@
       // forget what can never be rolled back to again
       const keepFrom = Math.min(minConf, simFrame) - 2;
       for (const k of n.used.keys()) { if (k < keepFrom) n.used.delete(k); else break; }
-      for (const k of n.local.keys()) { if (k < keepFrom - 64) n.local.delete(k); else break; }
+      for (const k of n.local.keys()) { if (k < keepFrom - 600) n.local.delete(k); else break; } // 10 s kept: the spectator feed (16) sends them
       for (const s of n.remotes) for (const k of n.remote[s].keys()) { if (k < keepFrom - 64) n.remote[s].delete(k); else break; }
       for (const k of n.sums.keys()) { if (k < keepFrom - 600) n.sums.delete(k); else break; }
 

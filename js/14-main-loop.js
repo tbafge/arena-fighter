@@ -116,13 +116,13 @@
       if (_lastFrameAt === null) _lastFrameAt = now - SIM_STEP_MS;
       let dt = now - _lastFrameAt;
       _lastFrameAt = now;
-      if (netSession) { if (dt > 1000) dt = 1000; }
+      if (netSession || specSession) { if (dt > 1000) dt = 1000; } // online (playing or watching): never drop time
       else if (dt > 250) dt = SIM_STEP_MS; // tab was in the background: don't fast-forward
       _simBacklog += dt;
-      const maxSteps = netSession ? NET_MAX_STEPS_PER_FRAME : MAX_STEPS_PER_FRAME;
+      const maxSteps = netSession || specSession ? NET_MAX_STEPS_PER_FRAME : MAX_STEPS_PER_FRAME;
       let steps = 0;
       while (_simBacklog >= SIM_STEP_MS && steps < maxSteps) {
-        if (netSession) netTick(); else updateGamePhysics(); // online: the rollback session drives the sim (15)
+        if (netSession) netTick(); else if (specSession) specTick(); else updateGamePhysics(); // online: rollback (15) / spectating (16c)
         _simBacklog -= SIM_STEP_MS;
         steps++;
       }
@@ -164,7 +164,7 @@
       if (on && !_bgTicker) {
         try {
           _bgTicker = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},16)'], { type: 'text/javascript' })));
-          _bgTicker.onmessage = () => { if (document.hidden && netSession) _simSteps(performance.now()); };
+          _bgTicker.onmessage = () => { if (document.hidden && (netSession || specSession)) _simSteps(performance.now()); };
         } catch (e) { _bgTicker = null; } // workers blocked (e.g. inside an artifact): nothing to do
       } else if (!on && _bgTicker) { _bgTicker.terminate(); _bgTicker = null; }
     }

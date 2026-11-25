@@ -20,7 +20,11 @@
     function onlineMe() { return online.players.find(p => p.id === online.id) || null; }
     function onlineIsHost() { return online.id && online.host === online.id; }
     function onlineMySeat() { const me = onlineMe(); return me ? me.seat : 0; }
+    function onlineViewSeat() { return Math.max(0, onlineMySeat()); } // cards are drawn from your seat (spectators: seat 0)
     function onlineHumanAt(seat) { return online.players.find(p => p.seat === seat) || null; }
+    function onlineSeated() { return online.players.filter(p => p.seat >= 0); }
+    function onlineSpectators() { return online.players.filter(p => p.seat < 0); }
+    function onlineAmSpectator() { const me = onlineMe(); return !!(me && me.seat < 0); }
     function onlineConnected() { return !!(online.ws && online.ws.readyState === 1 && online.id); }
 
     async function onlineIceServers() {
@@ -54,6 +58,7 @@
     function onlineLeave(keepRoomFlag) {
       online.ending = true;
       if (netSession) netStop();
+      if (specSession) specStop();
       onlineMatchSetup = null;
       for (const id of [...online.peers.keys()]) onlineClosePeer(id);
       if (online.ws) { try { online.ws.close(); } catch (e) { /* ignore */ } }
@@ -78,12 +83,14 @@
           if (!onlineIsHost() && m.settings) onlineApplySettings(m.settings);
           online.settings = m.settings;
           // connect to everyone we are not connected to yet; drop people who left
-          const ids = new Set(online.players.map(p => p.id));
+          // direct connections only between seated players (spectators get the match through the room server)
+          const iSit = !onlineAmSpectator();
+          const ids = new Set(iSit ? onlineSeated().map(p => p.id) : []);
           for (const id of [...online.peers.keys()]) if (!ids.has(id)) onlineClosePeer(id);
-          for (const p of online.players) if (p.id !== online.id && !online.peers.has(p.id)) onlineMakePeer(p.id);
-          if (netSession === null) localSlot = onlineMySeat(); // the setup screen is drawn from your seat
+          for (const p of onlineSeated()) if (iSit && p.id !== online.id && !online.peers.has(p.id)) onlineMakePeer(p.id);
+          if (netSession === null && !specSession) localSlot = Math.max(0, onlineMySeat()); // the setup screen is drawn from your seat
           // host: a seat a person sat down in is no longer a bot seat
-          if (onlineIsHost()) for (const p of online.players) if (p.seat > 0 && onlineSlots[p.seat] === 'BOT') onlineSlots[p.seat] = 'WAIT';
+          if (onlineIsHost()) for (const p of onlineSeated()) if (p.seat > 0 && onlineSlots[p.seat] === 'BOT') onlineSlots[p.seat] = 'WAIT';
           if (onlineIsHost()) onlineSendSettings();
           if (uiScreen === 'SETUP' && battleOnline) refreshSetupScreen();
           break;
@@ -91,6 +98,8 @@
         case 'left': onlineClosePeer(m.id); break;
         case 'signal': onlineOnSignal(m.from, m.data); break;
         case 'start': onlineBeginMatch(m.setup); break;
+        case 'feed': if (specSession) specReceive(m); break;
+        case 'ended': if (specSession) { specStop(); onlineMatchSetup = null; openSetup(); } break;
         case 'error': {
           const msgs = {
             'no-room': '❓ Room not found', 'full': '🚪 That room is full', 'started': '⚔️ That room is in a match right now',
@@ -226,6 +235,19 @@
       return r;
     }
 
+    // spectator feed: our own FINAL inputs (frame now+delay, never change) to the room server, ~10 times a second.
+    // Nobody waits for this: the room relays it to spectators, who watch 1 s behind (16c)
+    setInterval(() => {
+      const n = netSession;
+      if (!n || !onlineMatchSetup || !onlineConnected()) return;
+      const f0 = (online.feedSent || 0) + 1;
+      const ins = [];
+      for (let f = f0; n.local.has(f) && ins.length < 600; f++) ins.push(n.local.get(f));
+      if (!ins.length) return;
+      onlineSend({ t: 'feed', m: onlineMatchSetup.seed, f0, in: ins });
+      online.feedSent = f0 + ins.length - 1;
+    }, 100);
+
     // ping every peer twice a second (lobby + match), and watch for silent players during a match
     setInterval(() => {
       if (!online.peers.size) return;
@@ -263,21 +285,21 @@
       return is2v2 && seat !== 0 && onlineSlots[seat] === 'BOT' ? 'BOT' : 'WAIT';
     }
     function onlineEveryoneLinked() {
-      const humans = online.players.filter(p => onlineActiveSeats().includes(p.seat));
+      const humans = onlineSeated().filter(p => onlineActiveSeats().includes(p.seat));
       const need = humans.length - 1;
       return humans.every(p => p.id === online.id ? [...online.peers.values()].filter(x => x.open).length >= need : (p.links || 0) >= need);
     }
     function onlineCanStart() {
       if (!onlineConnected() || !onlineIsHost()) return false;
-      if (online.players.some(p => !onlineActiveSeats().includes(p.seat))) return false; // someone has no seat in this mode
+      if (onlineSeated().some(p => !onlineActiveSeats().includes(p.seat))) return false; // someone has no seat in this mode
       if (!onlineActiveSeats().every(s => onlineSeatState(s) !== 'WAIT')) return false;
       return onlineEveryoneLinked() && onlineEveryoneReady();
     }
     // every player except the host pressed "I'm ready" (the host's ready = pressing Begin)
-    function onlineEveryoneReady() { return online.players.every(p => p.id === online.host || p.ready); }
+    function onlineEveryoneReady() { return onlineSeated().every(p => p.id === online.host || p.ready); }
     function onlineToggleReady() {
       const me = onlineMe();
-      if (!me || onlineIsHost() || netSession) return;
+      if (!me || onlineIsHost() || netSession || me.seat < 0) return;
       sfx.play('ui');
       onlineSend({ t: 'ready', on: !me.ready });
     }
@@ -287,7 +309,7 @@
       let arena = currentArena, time = arenaTime[currentArena];
       if (arenaRandom) { arena = _pick(SETUP_ARENAS); time = Math.random() < 0.5 ? 'DAY' : 'NIGHT'; }
       const configs = {}, humans = [];
-      const used = online.players.map(p => p.name);
+      const used = onlineSeated().map(p => p.name);
       for (const seat of onlineActiveSeats()) {
         const h = onlineHumanAt(seat);
         if (h) { configs[seat] = h.cfg; humans.push(seat); continue; }
@@ -315,11 +337,12 @@
       setArena(setup.arena);
       nextMatchSeed = setup.seed;
       const seat = onlineMySeat();
+      online.feedSent = 0;
+      if (seat < 0 || !setup.humans.includes(seat)) { specStart(setup); return; } // watching (16c)
       if (setup.humans.length <= 1) {
-        // only you + bots: nothing to sync, so it runs like a normal local match (no input delay, no network)
-        localSlot = seat;
-        for (let s = 0; s < 4; s++) simHuman[s] = s === seat;
+        // only you + bots: nothing to sync (no input delay, no peers), but it still records your inputs for spectators
         startMatch();
+        netStart({ localSlot: seat, humans: setup.humans, delay: 0, send: () => {} });
         return;
       }
       startMatch();                                   // frame 0 of the match...
@@ -341,15 +364,16 @@
     // leaving a match back to the room (Match Setup / Esc), rematch from the victory screen
     function onlineEndMatchToRoom() {
       if (netSession) netStop();
+      if (specSession) specStop();
       onlineMatchSetup = null;
-      localSlot = onlineMySeat();
+      localSlot = Math.max(0, onlineMySeat());
       if (onlineIsHost()) onlineSend({ t: 'ended' });
     }
 
     // move yourself to a free seat (card d on screen = seat d XOR your seat)
     function onlineTakeSeat(d) {
       if (!onlineConnected() || online.started || netSession) return;
-      const seat = d ^ onlineMySeat();
+      const seat = d ^ onlineViewSeat();
       if (onlineHumanAt(seat)) return;
       sfx.play('ui');
       onlineSend({ t: 'seat', seat });
@@ -359,7 +383,7 @@
     let onlineSwapPick = null; // absolute seat picked first
     function onlineSwapClick(d) {
       if (!onlineConnected() || !onlineIsHost() || !is2v2 || netSession) return;
-      const seat = d ^ onlineMySeat();
+      const seat = d ^ onlineViewSeat();
       sfx.play('ui');
       if (onlineSwapPick === null) { onlineSwapPick = seat; refreshSetupScreen(); return; }
       const a = onlineSwapPick; onlineSwapPick = null;
@@ -373,12 +397,41 @@
       refreshSetupScreen();
     }
 
+    // host: person -> seat (-1 = spectators; a taken seat swaps the two). Anyone may move THEMSELVES to the spectators.
+    function onlineMove(id, seat) {
+      if (!onlineConnected() || netSession || specSession) return;
+      sfx.play('ui');
+      if (id === online.id && seat === -1 && !onlineIsHost()) { onlineSend({ t: 'seat', seat: -1 }); return; }
+      if (!onlineIsHost()) { onlineToast('👑 Only the host can move players'); return; }
+      if (seat > 0 && onlineSlots[seat] === 'BOT') onlineSlots[seat] = 'WAIT'; // a person replaces the bot
+      onlineSend({ t: 'move', id, seat });
+    }
+    const ONLINE_SEAT_NAMES = { 0: 'Blue 1', 2: 'Blue 2', 1: 'Red 1', 3: 'Red 2' };
+    function onlineRenderSpectators() {
+      const panel = document.getElementById('onlineRoomPanel');
+      if (!panel) return;
+      let box = document.getElementById('onlineSpecBox');
+      if (!box) { box = document.createElement('div'); box.id = 'onlineSpecBox'; box.className = 'online-spec'; panel.appendChild(box); }
+      const specs = onlineSpectators(), host = onlineIsHost();
+      if (!onlineConnected() || !specs.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const seats = onlineActiveSeats();
+      box.innerHTML = `<div class="online-room-label">👁 Spectators (${specs.length})</div>` + specs.map(p => {
+        const me = p.id === online.id;
+        let btns = '';
+        if (host) btns = seats.map(s => `<button class="bot-btn" onclick="onlineMove(${p.id}, ${s})">${onlineHumanAt(s) ? '⇄' : '→'} ${is2v2 ? ONLINE_SEAT_NAMES[s] : (s === 0 ? 'Player 1' : 'Player 2')}</button>`).join('');
+        return `<div class="online-spec-row"><span class="online-spec-name">${_escHtml(p.name)}${p.id === online.host ? ' 👑' : ''}${me ? ' (you)' : ''}</span><span class="online-spec-btns">${btns}</span></div>`;
+      }).join('') + (onlineAmSpectator() ? `<div class="online-room-hint">You'll watch the match 1 s behind live. Take a free seat to play.</div>` : '');
+    }
+    function _escHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
     // ---------- Multiplayer screen ----------
     function onlineRefreshPings() {
       for (let d = 0; d < 4; d++) {
-        const seat = d ^ onlineMySeat(), h = onlineHumanAt(seat);
+        const seat = d ^ onlineViewSeat(), h = onlineHumanAt(seat);
         const el = document.getElementById('setupPerk-' + d);
         if (!el || !h || h.id === online.id || !onlineActiveSeats().includes(seat)) continue;
+        if (onlineAmSpectator()) { el.textContent = '🎮 Player'; continue; } // spectators don't connect to the players
         const p = online.peers.get(h.id);
         el.textContent = p && p.open ? (p.rtt ? `📶 ${Math.round(p.rtt)} ms` : '📶 …') : '🔗 Connecting…';
       }
@@ -405,7 +458,7 @@
       onlineSetSlot = function (slot, state) {
         if (!is2v2) return;
         if (onlineConnected() && !onlineIsHost()) { onlineToast('👑 Only the host can change this'); return; }
-        onlineSlots[slot ^ onlineMySeat()] = state; // the button is on a display card; seats are absolute
+        onlineSlots[slot ^ onlineViewSeat()] = state; // the button is on a display card; seats are absolute
         sfx.play('ui');
         refreshSetupScreen();
       };
@@ -426,11 +479,13 @@
         const r = _refresh.apply(this, arguments);
         if (!battleOnline || !onlineAvailable()) return r;
         const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-        const mine = onlineMySeat(), host = onlineIsHost();
+        const mine = onlineViewSeat(), host = onlineIsHost(), spectating = onlineAmSpectator();
         if (onlineConnected()) {
           onlineSendProfile();
           onlineSendSettings();
-          setText('setupModeLabel', `Room ${onlineRoomCode} · ${is2v2 ? '2v2' : '1v1'} · ${online.players.length}/${is2v2 ? 4 : 2} players${host ? ' · You are the host' : ''}`);
+          const nSpec = onlineSpectators().length;
+          setText('setupModeLabel', `Room ${onlineRoomCode} · ${is2v2 ? '2v2' : '1v1'} · ${onlineSeated().length}/${is2v2 ? 4 : 2} players` +
+            (nSpec ? ` · 👁 ${nSpec}` : '') + (spectating ? ' · You are spectating' : '') + (host ? ' · You are the host' : ''));
         } else {
           setText('setupModeLabel', `Room ${onlineRoomCode} · Connecting…`);
         }
@@ -439,7 +494,9 @@
         lab('#fighterCard-2 .uppercase', `Your Ally · ${kind(2)}`);
         lab('#fighterCard-3 .uppercase', `Rival 2 · ${kind(3)}`);
         setText('setupOppLabel', is2v2 ? `Rival 1 · ${kind(1)}` : 'Opponent · Player');
-        for (let d = 1; d < (is2v2 ? 4 : 2); d++) {
+        setText('setupYouLabel', spectating ? (is2v2 ? 'Blue 1 · Player' : 'Player 1') : 'You');
+        const edit = document.getElementById('setupEditBtn'); if (edit) edit.style.display = spectating ? 'none' : '';
+        for (let d = spectating ? 0 : 1; d < (is2v2 ? 4 : 2); d++) {
           const seat = d ^ mine, h = onlineHumanAt(seat), st = onlineSeatState(seat);
           const card = document.getElementById('setupPortrait-' + d);
           const btns = document.getElementById('setupBotBtns-' + d);
@@ -477,10 +534,21 @@
             btns.insertAdjacentHTML('beforeend', `<button onclick="onlineSwapClick(${d})" class="bot-btn${onlineSwapPick === seat ? ' on' : ''}">${label}</button>`);
           }
         } else onlineSwapPick = null;
+        // host: move a seated person to the spectators (their own card: anyone can choose to spectate)
+        if (onlineConnected()) for (let d = 0; d < (is2v2 ? 4 : 2); d++) {
+          const seat = d ^ mine, h = onlineHumanAt(seat), btns = document.getElementById('setupBotBtns-' + d);
+          if (!h || !btns) continue;
+          if (host && h.id !== online.id) btns.insertAdjacentHTML('beforeend', `<button onclick="onlineMove(${h.id}, -1)" class="bot-btn">👁 To spectators</button>`);
+          else if (h.id === online.id) btns.insertAdjacentHTML('beforeend', `<button onclick="onlineMove(${h.id}, -1)" class="bot-btn">👁 Spectate</button>`);
+        }
+        onlineRenderSpectators();
         onlineRefreshPings();
         const start = document.getElementById('setupStartBtn');
         if (start && onlineConnected()) {
-          if (!host) { // guests: the big button is your Ready toggle
+          if (!host && spectating) { // spectators: nothing to press, the match starts when the host begins
+            start.disabled = true; start.classList.add('waiting');
+            start.textContent = '👁 SPECTATING · THE MATCH STARTS WHEN THE HOST BEGINS';
+          } else if (!host) { // guests: the big button is your Ready toggle
             const me = onlineMe(), r = !!(me && me.ready);
             start.disabled = false;
             start.classList.toggle('waiting', r);

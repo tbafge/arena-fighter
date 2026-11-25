@@ -736,3 +736,9 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .hud-cd-row { justify-content: center; }
 .hud-cd.right { display: none !important; }
 .hud-cd.left { border-right: 3px solid #22d3ee; }
+/* online room: spectators list (16) */
+.online-spec { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(56, 189, 248, 0.25); }
+.online-spec-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.online-spec-name { font-size: 12px; font-weight: 700; color: #e0e7ff; }
+.online-spec-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.online-spec-btns .bot-btn { padding: 2px 7px; font-size: 10px; }

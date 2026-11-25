@@ -301,12 +301,12 @@
         <div class="fighter-card border-cyan-400/50">
           <canvas class="fighter-portrait" id="setupPortrait-0"></canvas>
           <div class="min-w-0 flex-1">
-            <div class="text-[10px] uppercase tracking-widest text-cyan-300">You</div>
+            <div id="setupYouLabel" class="text-[10px] uppercase tracking-widest text-cyan-300">You</div>
             <div id="setupName-0" class="font-cinzel font-black text-base text-white truncate">LONG CHEN</div>
             <div id="setupClass-0" class="text-xs text-slate-300 truncate">Kensei Ronin · Katana Blade</div>
             <div id="setupPerk-0" class="text-[11px] text-amber-300/90 truncate">Vanguard Soul</div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="openForge(0, 'SETUP')" class="mt-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 hover:border-cyan-300 transition">✎ Edit</button>
+              <button id="setupEditBtn" onclick="openForge(0, 'SETUP')" class="mt-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 border border-cyan-400/40 text-[11px] font-bold text-cyan-200 hover:border-cyan-300 transition">✎ Edit</button>
               <div id="setupBotBtns-0" class="bot-btns"></div>
             </div>
           </div>
@@ -756,6 +756,7 @@
   <script src="js/14y-sim-snapshot.js"></script>
   <script src="js/15-netplay.js"></script>
   <script src="js/16-online.js"></script>
+  <script src="js/16c-spectate.js"></script>
   <script src="js/16b-version-check.js"></script>
   <script src="js/17-account.js"></script>
   <script src="js/14z-sim-wrap.js"></script>

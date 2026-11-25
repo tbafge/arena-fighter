@@ -1,4 +1,5 @@
-// Online room with only you + bots (2v2: 3 bots): runs as a local match (no netplay), keeps playing, Quit returns
+// Online room with only you + bots (2v2: 3 bots): runs locally (a netplay session with no peers and no input delay, so
+// spectators can watch), keeps playing, Quit returns
 // to the room, offline Battle afterwards is normal. Needs: npx wrangler dev --port 8787. Usage: node tools/online-solo-test.js
 const { chromium } = require('playwright');
 (async () => {
@@ -19,6 +20,6 @@ const { chromium } = require('playwright');
   await p.evaluate(() => openTitle()); await p.waitForTimeout(200);
   await p.evaluate(() => { openBattle(); startBattle(); }); await p.waitForTimeout(500);
   const offline = await p.evaluate(() => ({ gs: gameState, human: simHuman.join(','), local: localSlot, session: !!netSession, online: !!onlineMatchSetup }));
-  const ok = can.can && !st.session && later.gs === 'PLAYING' && later.frame > 400 && back.screen === 'SETUP' && back.inRoom && offline.human === 'true,false,false,false' && !offline.session && !errs.length;
+  const ok = can.can && (!st.session || (st.remotes && st.remotes.length === 0 && st.stalls === 0)) && later.gs === 'PLAYING' && later.frame > 400 && back.screen === 'SETUP' && back.inRoom && offline.human === 'true,false,false,false' && !offline.session && !errs.length;
   console.log(JSON.stringify({ can, st, later, back, offline, errs }, null, 1)); console.log(ok ? 'PASS' : 'FAIL'); await b.close();
 })();

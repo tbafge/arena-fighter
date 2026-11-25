@@ -1,7 +1,9 @@
 // The Best Arena Fighter Game Ever — online matchmaker (Cloudflare Worker + one Durable Object per room).
 // The fights themselves do NOT go through here: players connect directly to each other (WebRTC, js/16-online.js)
 // and exchange inputs peer-to-peer. This server only:
-//   - keeps rooms by 5-character code (create / join, max 4 people, same game version only)
+//   - keeps rooms by 5-character code (create / join, 4 player seats + spectators, same game version only)
+//   - spectators (seat -1): players send their own FINAL inputs here ('feed'); the room relays them to the spectators
+//     and keeps the match's input log so someone who starts watching mid-match can catch up
 //   - tells everyone who is in the room (seats, names, host) and passes WebRTC "signals" between them
 //   - relays the host's room settings and the "start" message (seed + setup) to everyone
 //   - hands out ICE servers (Cloudflare STUN; TURN from Metered (METERED_ICE_URL secret) or Cloudflare
@@ -15,8 +17,10 @@ const ACCOUNT_ROUTES = /^\/api\/(account|shop|gacha|pay|admin)\//;
 const accountsStub = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName('main'));
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{5}$/;   // no 0 / O / 1 / I (same alphabet as the client)
-const MAX_PLAYERS = 4;
+const MAX_PLAYERS = 4;      // seats
+const MAX_PEOPLE = 16;      // seats + spectators
 const MAX_MSG = 64 * 1024;
+const LOG_CHUNK = 3000;     // frames per slot per catch-up message (keeps each message well under 1 MB)
 
 export default {
   async fetch(request, env) {
@@ -122,18 +126,21 @@ export class Room {
     } else {
       if (create) return fail('taken');
       if (meta.version !== version) return fail('version', { roomVersion: meta.version });
-      if (others.length >= MAX_PLAYERS) return fail('full');
-      if (meta.started) return fail('started');
+      if (others.length >= MAX_PEOPLE) return fail('full');
     }
     const id = meta.nextId++;
     if (!meta.host) meta.host = id;
-    // seat: the first free one in join order (0 host, then 1 rival, 2 ally, 3 rival 2); the host can rearrange
+    // seat: the first free one of the current mode (0 host, then 1 rival, 2 ally, 3 rival 2); the host can rearrange.
+    // Mode full or a match running -> spectator (seat -1)
     const taken = new Set(others.map(ws => this.info(ws).seat));
+    const seats = meta.settings && meta.settings.is2v2 ? MAX_PLAYERS : 2;
     let seat = 0; while (taken.has(seat)) seat++;
+    if (seat >= seats || meta.started) seat = -1;
     server.serializeAttachment({ id, name, seat, cfg: null, ready: false, account: !!aname });
     await this.ctx.storage.put('meta', meta);
     server.send(JSON.stringify({ t: 'welcome', id, seat, host: meta.host, settings: meta.settings }));
     this.broadcastRoom(meta);
+    if (meta.started && meta.setup) this.catchUp(server, meta.setup); // watching a match already in progress
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -168,8 +175,8 @@ export class Room {
         this.broadcastRoom(meta); break;
       case 'seat': { // anyone: move to a free seat (lobby only) — e.g. a friend joins your team in 2v2
         const seat = msg.seat | 0;
-        if (meta.started || seat < 0 || seat >= MAX_PLAYERS) return;
-        if (this.sockets().some(s => s !== ws && this.info(s).seat === seat)) return; // taken
+        if (meta.started || seat < -1 || seat >= MAX_PLAYERS) return;
+        if (seat >= 0 && this.sockets().some(s => s !== ws && this.info(s).seat === seat)) return; // taken
         me.seat = seat; ws.serializeAttachment(me);
         this.broadcastRoom(meta); break;
       }
@@ -185,14 +192,43 @@ export class Room {
       }
       case 'start': // host: everybody starts the same match (seed, setup, configs per slot)
         if (!isHost) return;
-        meta.started = true; await this.ctx.storage.put('meta', meta);
+        meta.started = true; meta.setup = msg.setup || null; await this.ctx.storage.put('meta', meta);
+        this.log = null; // fresh input log for this match
         for (const s of this.sockets()) { const a = this.info(s); if (a.ready) { a.ready = false; s.serializeAttachment(a); } } // fresh "ready" next time
         this.broadcast({ t: 'start', setup: msg.setup });
         break;
       case 'ended': // host: match over, room open again (rematch / changes)
         if (!isHost) return;
-        meta.started = false; await this.ctx.storage.put('meta', meta);
+        meta.started = false; meta.setup = null; await this.ctx.storage.put('meta', meta);
+        this.log = null;
+        this.broadcast({ t: 'ended' });
         this.broadcastRoom(meta); break;
+      case 'feed': { // a player's own final inputs (frames f0..): kept for late spectators, relayed to spectators
+        if (!meta.started || me.seat < 0 || !Array.isArray(msg.in) || !meta.setup || msg.m !== meta.setup.seed) return;
+        const log = this.matchLog(meta.setup.seed), s = me.seat, arr = log[s] || (log[s] = []);
+        const f0 = msg.f0 | 0;
+        if (f0 !== arr.length + 1) { if (f0 > arr.length + 1) return; } // gaps never happen (TCP); repeats are trimmed
+        const fresh = msg.in.slice(arr.length + 1 - f0);
+        if (!fresh.length) return;
+        for (const r of fresh) arr.push(r);
+        const out = JSON.stringify({ t: 'feed', m: meta.setup.seed, s, f0: arr.length - fresh.length + 1, in: fresh });
+        for (const ws2 of this.sockets()) if (this.info(ws2).seat < 0) { try { ws2.send(out); } catch (e) { /* closing */ } }
+        break;
+      }
+      case 'move': { // host: person <id> to seat <seat> (-1 = spectators). A seat already taken swaps the two people.
+        if (!isHost || meta.started) return;
+        const seat = msg.seat | 0;
+        if (seat < -1 || seat >= MAX_PLAYERS) return;
+        const who = this.sockets().find(s => this.info(s).id === msg.id);
+        if (!who) return;
+        const a = this.info(who);
+        if (seat >= 0) {
+          const other = this.sockets().find(s => s !== who && this.info(s).seat === seat);
+          if (other) { const b = this.info(other); b.seat = a.seat; b.ready = false; other.serializeAttachment(b); }
+        }
+        a.seat = seat; a.ready = false; who.serializeAttachment(a);
+        this.broadcastRoom(meta); break;
+      }
       case 'chat': this.broadcast({ t: 'chat', from: me.id, text: String(msg.text || '').slice(0, 200) }); break;
     }
   }
@@ -212,6 +248,21 @@ export class Room {
     await this.ctx.storage.put('meta', meta);
     this.broadcast({ t: 'left', id: me.id });
     this.broadcastRoom(meta);
+  }
+
+  // the current match's input log ({ slot: [input per frame from frame 1] }); in memory only — if the room is ever
+  // evicted mid-match, late spectators simply wait for the next match
+  matchLog(seed) {
+    if (!this.log || this.log.seed !== seed) this.log = { seed, slots: {} };
+    return this.log.slots;
+  }
+  catchUp(ws, setup) {
+    ws.send(JSON.stringify({ t: 'start', setup, spectate: true }));
+    const log = this.log && this.log.seed === setup.seed ? this.log.slots : {};
+    for (const s of Object.keys(log)) {
+      const arr = log[s];
+      for (let i = 0; i < arr.length; i += LOG_CHUNK) ws.send(JSON.stringify({ t: 'feed', m: setup.seed, s: +s, f0: i + 1, in: arr.slice(i, i + LOG_CHUNK) }));
+    }
   }
 
   broadcast(obj) {
