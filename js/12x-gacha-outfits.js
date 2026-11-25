@@ -319,11 +319,21 @@
           for (let i = N; i >= 0; i--) { const [x, y] = pts[i], ww = w * (1 - (i / N) * 0.35); ctx.lineTo(x, y + ww); }
           ctx.closePath();
           ctx.fillStyle = col; ctx.fill();
-          ctx.strokeStyle = ink; ctx.lineWidth = 1.0; ctx.stroke();
-          // frayed end
-          const [ex, ey] = pts[N];
-          ctx.strokeStyle = col; ctx.lineWidth = 0.9;
-          ctx.beginPath(); for (let k = -1; k <= 1; k++) { ctx.moveTo(ex, ey + k * w * 0.5); ctx.lineTo(ex - 3, ey + k * w * 0.6 + 1); } ctx.stroke();
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.0;   // both long edges, no line across the end
+          ctx.beginPath(); pts.forEach(([x, y], i) => { const ww = w * (1 - (i / N) * 0.35); if (i) ctx.lineTo(x, y - ww); else ctx.moveTo(x, y - ww); });
+          ctx.moveTo(pts[0][0], pts[0][1] + w); pts.forEach(([x, y], i) => { const ww = w * (1 - (i / N) * 0.35); ctx.lineTo(x, y + ww); });
+          ctx.stroke();
+          // clean swallowtail cut at the end (a V-notch, like a ribbon end) — continues the tail's own end edge
+          const [ex, ey] = pts[N], [px2, py2] = pts[N - 1];
+          let dx = ex - px2, dy2 = ey - py2; const dl = Math.hypot(dx, dy2) || 1; dx /= dl; dy2 /= dl;
+          const W = w * 0.65, tip = 3.0 + Math.sin(t * 0.15 + ph) * 0.3;
+          const A = [ex, ey - W], B = [ex, ey + W];
+          const T1 = [A[0] + dx * tip, A[1] + dy2 * tip], T2 = [B[0] + dx * (tip - 0.5), B[1] + dy2 * (tip - 0.5)], M = [ex + dx * 0.9, ey + dy2 * 0.9];
+          ctx.beginPath(); ctx.moveTo(A[0] - dx * 0.5, A[1] - dy2 * 0.5); ctx.lineTo(T1[0], T1[1]); ctx.lineTo(M[0], M[1]); ctx.lineTo(T2[0], T2[1]);
+          ctx.lineTo(B[0] - dx * 0.5, B[1] - dy2 * 0.5); ctx.closePath();
+          ctx.fillStyle = col; ctx.fill();
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.0; ctx.lineJoin = 'round';
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(T1[0], T1[1]); ctx.lineTo(M[0], M[1]); ctx.lineTo(T2[0], T2[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
         };
         // faint ki aura behind the body (breathing; stronger in the air)
         const ap = 0.5 + 0.5 * Math.sin(t * 0.05), air = f && f.z > 4 ? 1.4 : 1;
