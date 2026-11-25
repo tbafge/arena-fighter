@@ -375,10 +375,17 @@
         const yoke = ctx.createLinearGradient(-10, 0, 10, 0);
         yoke.addColorStop(0, shadeHexColor(C.leg, -0.2)); yoke.addColorStop(0.6, C.leg); yoke.addColorStop(1, shadeHexColor(C.leg, 0.12));
         ctx.fillStyle = yoke; // pants rise from the narrow waist and widen over the hips into the wide legs
+        // (no hem across the legs: the bottom splits at the crotch and runs straight into the two trouser legs)
         ctx.beginPath(); ctx.moveTo(-6.6, -34.2); ctx.quadraticCurveTo(0.1, -32.8, 6.8, -34.2);
-        ctx.bezierCurveTo(8.6, -31.0, 10.2, -28.0, 10.6, -24.0); ctx.quadraticCurveTo(0.2, -21.6, -10.4, -24.0);
+        ctx.bezierCurveTo(8.6, -31.0, 10.2, -28.0, 10.8, -21.0);
+        ctx.quadraticCurveTo(6.0, -19.6, 1.6, -20.4); ctx.quadraticCurveTo(0.4, -23.6, 0.0, -25.2);
+        ctx.quadraticCurveTo(-0.6, -23.6, -2.0, -20.4); ctx.quadraticCurveTo(-6.2, -19.6, -10.6, -21.0);
         ctx.bezierCurveTo(-10.0, -28.0, -8.4, -31.0, -6.6, -34.2); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(6.8, -34.2); ctx.bezierCurveTo(8.6, -31.0, 10.2, -28.0, 10.8, -21.0);   // sides only
+        ctx.moveTo(-6.6, -34.2); ctx.bezierCurveTo(-8.4, -31.0, -10.0, -28.0, -10.6, -21.0);
+        ctx.moveTo(1.2, -21.4); ctx.quadraticCurveTo(0.4, -23.6, 0.0, -25.2); ctx.quadraticCurveTo(-0.5, -23.6, -1.6, -21.4); // crotch seam
+        ctx.stroke();
         ctx.strokeStyle = ink; ctx.globalAlpha = 0.3; ctx.lineWidth = 0.7; // gathered pleats at the waist
         ctx.beginPath(); [-4, -1, 2.4, 5].forEach(x => { ctx.moveTo(x, -32.6); ctx.quadraticCurveTo(x * 1.25, -28.4, x * 1.5, -24.4); }); ctx.stroke(); ctx.globalAlpha = 1;
         ctx.fillStyle = C.leg;
@@ -482,7 +489,9 @@
         ctx.quadraticCurveTo(0, 20.6, -W[1] - 3.0, 18.8);
         ctx.bezierCurveTo(-W[1] - 2.4, 12, -W[1] - 1.4, 6, -W[1] - 0.4, -1.0);
         ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.1;   // sides + hem only: no line across the knee
+        ctx.beginPath(); ctx.moveTo(W[1] + 0.4, -1.2); ctx.bezierCurveTo(W[1] + 1.6, 6, W[1] + 2.8, 12, W[1] + 3.4, 18.8);
+        ctx.quadraticCurveTo(0, 20.6, -W[1] - 3.0, 18.8); ctx.bezierCurveTo(-W[1] - 2.4, 12, -W[1] - 1.4, 6, -W[1] - 0.4, -1.0); ctx.stroke();
         ctx.strokeStyle = ink; ctx.globalAlpha = 0.32; ctx.lineWidth = 0.7; // hanging folds
         ctx.beginPath(); ctx.moveTo(-1.6, 2); ctx.quadraticCurveTo(-2.8, 10, -3.4, 18.4); ctx.moveTo(2.4, 3); ctx.quadraticCurveTo(3.6, 11, 4.4, 18.6); ctx.stroke();
         ctx.globalAlpha = 1;
