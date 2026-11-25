@@ -91,7 +91,17 @@
             <span><kbd>Shift</kbd> Dash</span><span><kbd>C</kbd> Throw</span>
             <span><kbd>X</kbd> Combo Break</span><span><kbd>Q</kbd> Skill · <kbd>R</kbd> Ult</span>
           </div>
-        </details>`;
+        </details>
+        <div class="fg-help" tabindex="0" aria-label="What the stats mean">?
+          <div class="fg-help-tip">
+            <p><b style="color:#f59e0b">HP</b> How much damage you can take (perk included).</p>
+            <p><b style="color:#fb7185">Power</b> Multiplies all the damage you deal. Healing isn't affected.</p>
+            <p><b style="color:#c084fc">Atk Spd</b> How fast your basic attacks recover and chain into the next one.</p>
+            <p><b style="color:#34d399">Speed</b> How fast you move.</p>
+            <p><b style="color:#38bdf8">Reach</b> How far your basic attacks hit.</p>
+            <p><b style="color:#facc15">Ultimate</b> How fast your Ultimate meter fills.</p>
+          </div>
+        </div>`;
     }
 
     // silent: continuous inputs (custom colour picker drag, typing the name) make no click sound

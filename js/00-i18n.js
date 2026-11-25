@@ -381,6 +381,13 @@
       'R again · vortex pulls them in': 'R de nuevo · el torbellino lo atrae', '🌀 GALE VORTEX!': '🌀 ¡VÓRTICE DE VENDAVAL!'
     });
     Object.assign(ES, { 'Atk Spd': 'Vel. atq', 'ATK SPD': 'VEL. ATQ', 'Ultimate': 'Definitiva', 'ULTIMATE': 'DEFINITIVA' }); // class stats card
+    Object.assign(ES, { // class stats help (?)
+      'How much damage you can take (perk included).': 'Cuánto daño aguantás (con el perk incluido).',
+      "Multiplies all the damage you deal. Healing isn't affected.": 'Multiplica todo el daño que hacés. No afecta la curación.',
+      'How fast your basic attacks recover and chain into the next one.': 'Qué tan rápido se recuperan tus ataques básicos y encadenan el siguiente.',
+      'How fast you move.': 'Qué tan rápido te movés.', 'How far your basic attacks hit.': 'Hasta dónde llegan tus ataques básicos.',
+      'How fast your Ultimate meter fills.': 'Qué tan rápido se llena tu medidor de Definitiva.'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],
