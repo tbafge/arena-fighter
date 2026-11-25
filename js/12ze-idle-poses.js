@@ -60,9 +60,10 @@
           if (cls === 'GUNNER' || cls === 'WHIPPER') { sh = 0.06 + w2 * 0.02; el = -0.28; A = 1.42; }
           else if (cls === 'ONMYO') { sh = -0.78 + w2 * 0.03; el = -0.95; A = -0.55; }
           const lean = -0.02 + w * 0.012;
-          return { bobY: 0.6 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: 0.1, headPitch: -0.02, headTilt: 0.12 + w2 * 0.015,
-            hipSwayX: 3.0 + w2 * 0.3, pelvisTilt: 0.1,
-            legL_hip: -0.12, legL_knee: 0.06, legL_ankle: 0.08, legR_hip: 0.16, legR_knee: 0.3, legR_ankle: -0.1,
+          return { bobY: 0.6 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: -0.06, headTilt: 0.2 + w2 * 0.02,
+            hipSwayX: 4.4 + w2 * 0.4, pelvisTilt: 0.17, spineLean: -0.06 + w * 0.01, headPitch: 0.05,
+            // feet close together; far knee bent forward with the heel lifted (weight on the near leg)
+            legL_hip: 0.03, legL_knee: 0.02, legL_ankle: -0.02, legR_hip: -0.08, legR_knee: 0.52, legR_ankle: 0.42,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.58, armBack_elbow: -1.5, coatFlare: 0.05 };
         } },
@@ -70,9 +71,10 @@
         pose: (t, w, w2, cls) => {
           const sh = -0.08 + w2 * 0.03, el = -0.82, lean = -0.03 + w * 0.012;
           const A = POSE_EASY[cls] !== undefined ? POSE_EASY[cls] : -1.0;
-          return { bobY: 1.2 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: 0.14, headPitch: 0.02, headTilt: -0.12 + w2 * 0.015,
-            hipSwayX: -3.4 - w2 * 0.3, pelvisTilt: -0.12,
-            legL_hip: 0.14, legL_knee: 0.04, legL_ankle: -0.18, legR_hip: -0.3, legR_knee: 0.3, legR_ankle: 0.0,
+          return { bobY: 1.2 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: 0.08, headTilt: -0.2 + w2 * 0.02,
+            hipSwayX: -2.6 - w2 * 0.3, pelvisTilt: -0.17, spineLean: 0.02 + w * 0.01, headPitch: 0.06,
+            // strong hip pop on the far side; near knee bent and tucked in, toe pointed
+            legL_hip: -0.12, legL_knee: 0.4, legL_ankle: -0.12, legR_hip: -0.02, legR_knee: 0.03, legR_ankle: -0.02,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.6, armBack_elbow: -1.45, coatFlare: 0.04 };
         } },
@@ -80,9 +82,10 @@
         pose: (t, w, w2, cls) => {
           const sh = -0.3 + w2 * 0.02, el = -0.32, lean = -0.04 + w * 0.01;
           const A = POSE_EASE[cls] !== undefined ? POSE_EASE[cls] : 0.5;
-          return { bobY: 0.4 + w * 1.1, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: 0.04, headPitch: 0.05, headTilt: -0.06,
-            hipSwayX: 1.2, pelvisTilt: 0.04,
-            legL_hip: -0.12, legL_knee: 0.06, legL_ankle: 0.08, legR_hip: 0.12, legR_knee: 0.14, legR_ankle: -0.06,
+          return { bobY: 0.4 + w * 1.1, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: 0.04, headPitch: 0.09, headTilt: -0.12,
+            hipSwayX: 2.4, pelvisTilt: 0.09, spineLean: -0.05 + w * 0.01,
+            // feet together, one knee softly bent in front of the other (a demure stance)
+            legL_hip: -0.02, legL_knee: 0.06, legL_ankle: 0.0, legR_hip: -0.05, legR_knee: 0.32, legR_ankle: 0.26,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.66, armBack_elbow: -1.35, coatFlare: 0.03 };
         } },

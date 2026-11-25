@@ -12,7 +12,7 @@ const OUT = process.argv[2], G = process.argv[3] || 'MALE', SETS = JSON.parse(pr
     ART_UPGRADE.hairV2 = true; ART_UPGRADE.bodyV2Male = true;
     const n = SETS.length, cw = 1800 / n;
     SETS.forEach((ov, i) => {
-      const cfg = Object.assign({}, fighterConfigs[0], { classId: CLS, gender: G, outfitId: 1, hairId: G === 'MALE' ? 7 : 1, hairColor: '#2a2135', skinColor: '#e8c2a4' });
+      const cfg = Object.assign({}, fighterConfigs[0], { classId: CLS, gender: G, outfitId: G === 'MALE' ? 1 : 1, hairId: G === 'MALE' ? 7 : 1, hairColor: '#2a2135', skinColor: '#e8c2a4' });
       const f = new Fighter(0, cfg); f.facing = Math.PI * 0.12; f.blinkTimer = 100; f.animTime = 40; f.hairSway = 0.1;
       for (let k = 0; k < 80; k++) updateSmoothRigKinematics(f, 'IDLE');
       Object.assign(f.rig, ov);
