@@ -310,7 +310,7 @@
           const N = 14, pts = [];
           for (let i = 0; i <= N; i++) {
             const u = i / N;
-            const x = -7.5 - u * len * (0.68 + lift / 37.5);                                    // twice the sideways reach (thickness / drop unchanged)
+            const x = -7.5 - u * len * (0.34 + lift / 75);                                      // hang lower, stream less
             const y = -62 + dy + u * len * (1.05 - lift / 60) + Math.sin(t * 0.12 + ph - u * 5) * (1.0 + u * 3.6);
             pts.push([x, y]);
           }
@@ -330,8 +330,8 @@
         const au = ctx.createRadialGradient(0, -44, 6, 0, -44, 40);
         au.addColorStop(0, `rgba(251, 146, 60, ${(0.10 + 0.08 * ap) * air})`); au.addColorStop(0.6, `rgba(234, 88, 12, ${(0.05 + 0.04 * ap) * air})`); au.addColorStop(1, 'rgba(234, 88, 12, 0)');
         ctx.fillStyle = au; ctx.beginPath(); ctx.ellipse(0, -44, 30, 42, 0, 0, Math.PI * 2); ctx.fill();
-        tail(58, 3.4, 1.3, 2.0, shadeHexColor(C.sec, -0.15));   // narrower tails
-        tail(66, 4.2, 0, -0.6, shadeHexColor(C.sec, 0.12));
+        tail(58, 6.8, 1.3, 2.0, shadeHexColor(C.sec, -0.15));
+        tail(66, 8.4, 0, -0.6, shadeHexColor(C.sec, 0.12));
       },
       torso(ctx, cfg, r, skin, ink) {
         const C = _xoCols(cfg);
