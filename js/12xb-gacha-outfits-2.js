@@ -150,7 +150,37 @@
         ctx.fillStyle = C.trim; ctx.fillRect(6.0 - sway, -21.4, 2.8, 0.9);
       },
       detail: [],
-      arm: { bareU: true, bareF: true, bell: false, bulk: 1.06 },
+      arm: { bareU: true, bareF: true, bell: false, bulk: 1.113 },
+      upper(ctx, cfg, far, ink) { // tribal dragon tattoo wrapping the bare upper arm (claw blades round a coiling spine)
+        ctx.save();
+        ctx.fillStyle = far ? 'rgba(20, 12, 34, 0.6)' : 'rgba(22, 12, 38, 0.88)';
+        const blade = (x0, y0, cx, cy, x1, y1, w) => { // tapered crescent stroke: thick in the middle, sharp at both ends
+          const nx = -(y1 - y0), ny = x1 - x0, l = Math.hypot(nx, ny) || 1;
+          ctx.beginPath(); ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(cx + nx / l * w, cy + ny / l * w, x1, y1);
+          ctx.quadraticCurveTo(cx - nx / l * w, cy - ny / l * w, x0, y0); ctx.fill();
+        };
+        ctx.beginPath(); ctx.moveTo(-4.6, 0); ctx.lineTo(4.6, 0); ctx.lineTo(3.8, 14.2); ctx.lineTo(-3.8, 14.2); ctx.closePath(); ctx.clip(); // stay on the skin
+        blade(-3.9, 0.8, 3.4, 5.2, -2.4, 13.4, 1.9);    // main coiling spine
+        const q = u => [(1 - u) * (1 - u) * -3.9 + 2 * u * (1 - u) * 3.4 + u * u * -2.4, (1 - u) * (1 - u) * 0.8 + 2 * u * (1 - u) * 5.2 + u * u * 13.4];
+        const thorn = (u, tx, ty, bend, w) => { // a hooked claw rooted in the spine: wide at the root, sharp at the tip
+          const [bx, by] = q(u), dx = tx - bx, dy = ty - by, l = Math.hypot(dx, dy) || 1, px = -dy / l, py = dx / l;
+          const cx = (bx + tx) / 2 + px * bend, cy = (by + ty) / 2 + py * bend;
+          ctx.beginPath(); ctx.moveTo(bx + px * w, by + py * w); ctx.quadraticCurveTo(cx + px * w * 0.4, cy + py * w * 0.4, tx, ty);
+          ctx.quadraticCurveTo(cx - px * w * 0.6, cy - py * w * 0.6, bx - px * w, by - py * w); ctx.closePath(); ctx.fill();
+        };
+        thorn(0.28, 4.4, 1.2, 1.0, 1.2);     // outer claws hook up toward the shoulder
+        thorn(0.48, 4.6, 4.8, 0.9, 1.1);
+        thorn(0.68, 3.8, 8.6, 0.8, 1.0);
+        thorn(0.40, -4.4, 3.2, -0.9, 0.9);   // inner claws
+        thorn(0.80, -4.2, 9.2, -0.8, 0.8);
+        ctx.beginPath(); const [hx, hy] = q(0.02); ctx.arc(hx + 0.6, hy + 0.2, 1.0, 0, Math.PI * 2); ctx.fill(); // knot where it starts
+        if (!far) { // faint violet glow along the spine, like the runes
+          ctx.strokeStyle = 'rgba(192, 132, 252, 0.5)'; ctx.lineWidth = 0.4;
+          ctx.beginPath(); ctx.moveTo(-3.4, 1.6); ctx.quadraticCurveTo(2.6, 5.2, -2.0, 12.6); ctx.stroke();
+        }
+        ctx.restore();
+      },
       // (no pauldrons: bare shoulders; the gacha flair is the spinning dragon-glow aura, drawn by the wrapper below)
       fore(ctx, cfg, far, ink) {
         const C = _xoCols(cfg);
@@ -301,29 +331,44 @@
         ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
         const glow = '#c084fc';                                                       // the dragon's violet
         const rings = [[-50, 30, 9, 0.05, -0.16], [-32, 25, 7.5, -0.065, 0.2]];      // height, rx, ry, spin, tilt
+        const fm = front ? 0.65 : 1;                                                  // lighter where it crosses his body
+        const half = (a0, a1) => [Math.max(a0, front ? 0 : Math.PI), Math.min(a1, front ? Math.PI : TAU)];
         for (const [hy, rx, ry, spd, tilt] of rings) {
           ctx.save(); ctx.translate(0, hy); ctx.rotate(tilt);
           const h0 = front ? 0 : Math.PI, h1 = h0 + Math.PI;                          // this half of the ring
-          // a band of coloured fog: wide, soft, layered strokes (no hard lines)
-          const fm = front ? 0.6 : 1;                                                // lighter where it crosses his body
-          for (const [lw, al] of [[12, 0.05], [7, 0.07], [3.5, 0.1]]) {
-            ctx.strokeStyle = rgba(glow, al * fm); ctx.lineWidth = lw;
-            ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
-          }
-          // denser fog clouds drifting round it (soft puffs, brighter where they bunch up)
-          for (let j = 0; j < 9; j++) {
-            const a = ((t * spd + j * TAU / 9 + Math.sin(t * 0.02 + j) * 0.25) % TAU + TAU) % TAU;
-            if ((a < Math.PI) !== front) continue;
-            const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry, r = 5 + 2 * Math.sin(t * 0.05 + j * 1.3);
-            const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r);
-            g.addColorStop(0, rgba(glow, 0.24 * fm)); g.addColorStop(1, rgba(glow, 0));
-            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ex, ey, r * 1.6, r, 0, 0, TAU); ctx.fill();
+          // a faint haze under crisp thin lines of light
+          ctx.strokeStyle = rgba(glow, 0.06 * fm); ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
+          ctx.strokeStyle = rgba(glow, 0.42 * fm); ctx.lineWidth = 1.0;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
+          ctx.strokeStyle = rgba('#e9d5ff', 0.22 * fm); ctx.lineWidth = 0.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx + 2.6, ry + 1.1, 0, h0, h1); ctx.stroke();
+          // three streaks of light racing round the ring (bright head, fading tail)
+          for (let j = 0; j < 3; j++) {
+            const a = ((t * spd * 1.6 + j * TAU / 3) % TAU + TAU) % TAU, dir = spd > 0 ? 1 : -1;
+            for (let s = 0; s < 4; s++) {
+              const e0 = a - dir * 0.22 * s, e1 = a - dir * 0.22 * (s + 1);
+              for (const off of [0, TAU]) {                                           // handle wrap past 0
+                const [b0, b1] = half(Math.min(e0, e1) + off, Math.max(e0, e1) + off);
+                if (b1 <= b0) continue;
+                ctx.strokeStyle = rgba(s ? glow : '#f5d0fe', (0.75 - s * 0.17) * fm); ctx.lineWidth = 1.8 - s * 0.35;
+                ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, b0, b1); ctx.stroke();
+              }
+            }
           }
           ctx.restore();
         }
+        // subtle drifting sparkles (like the Starfall Oracle's stars): rise, twinkle, fade. No blur, no gradients.
+        for (let k = 0; k < 8; k++) {
+          if ((k % 2 === 0) !== front) continue;
+          const P = 200 + k * 23, life = ((t + k * 61) % P) / P;
+          const px = Math.sin(k * 2.4) * 26 + Math.sin(t * 0.03 + k) * 4, py = -14 - life * 72;
+          const a = Math.sin(life * Math.PI) * (0.55 + 0.3 * Math.sin(t * 0.15 + k * 1.7));
+          if (a > 0.04) _goStar(ctx, px, py, 1.1 + (k % 3) * 0.4, k % 3 ? '#e9d5ff' : '#f5d0fe', a * fm);
+        }
         if (!front) {                                                                  // soft abyssal glow behind him
           const g = ctx.createRadialGradient(0, -48, 6, 0, -48, 62);
-          g.addColorStop(0, rgba('#a855f7', 0.16 + 0.06 * Math.sin(t * 0.07))); g.addColorStop(1, rgba('#a855f7', 0));
+          g.addColorStop(0, rgba('#a855f7', 0.12 + 0.05 * Math.sin(t * 0.07))); g.addColorStop(1, rgba('#a855f7', 0));
           ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -48, 50, 70, 0, 0, TAU); ctx.fill();
         }
         ctx.restore();
