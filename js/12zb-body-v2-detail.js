@@ -275,8 +275,7 @@
         }
         // outer contour, brush weight
         ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
-        // (no line up the wrist side: the hand flows out of the wrist; only the knuckles and the far edge are inked)
-        ctx.beginPath(); ctx.moveTo(-2.9, 4.0); ctx.quadraticCurveTo(-2.6, 4.8, -1.9, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-2.4, 0.0); ctx.bezierCurveTo(-3.4, 1.5, -3.3, 3.8, -1.9, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.stroke();
         ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(2.4, 4.8); ctx.bezierCurveTo(3.7, 3.6, 3.9, 1.4, 2.5, 0.0); ctx.stroke();
       }
