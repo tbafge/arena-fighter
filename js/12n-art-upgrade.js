@@ -20,6 +20,8 @@
       FEMALE: { L: 1.3, T: 1.08, Wt: 0.94, H: 0.82, A: 1.03, Wl: 0.9 }
     };
     let _bv = null; // proportions of the fighter being drawn (null = classic body)
+    // fine art detail (hair strand texture, outfit stitching / patterns, ponytail physics): off on the LOW graphics level
+    function _gfxFine() { return typeof GFX === 'undefined' || GFX.fineDetail !== false; }
     function bodyV2For(cfg, isGhost) {
       if (cfg.gender !== 'FEMALE' && ART_UPGRADE.bodyV2Male) return BODY_V2.MALE;
       if (cfg.gender === 'FEMALE' && ART_UPGRADE.bodyV2Female) return BODY_V2.FEMALE;
@@ -99,7 +101,7 @@
         }
         // HAIR V2: plain hair masses (crowns / caps, drawn as plain shapes) get strands flowing out from the crown;
         // locks (Path2D) already carry their own strands. Hair ties / pins / ribbons are skipped (not hair colours).
-        if (hairTex && layer === 'FRONT' && !path && hairColours.has(String(fs))) {
+        if (hairTex && layer === 'FRONT' && !path && hairColours.has(String(fs)) && _gfxFine()) {
           this.clip(rule || 'nonzero');
           hairV2CrownStrands(this, hb);
         }

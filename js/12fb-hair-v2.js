@@ -345,6 +345,7 @@
       const vz = f.vz || 0;
       // rest: hanging down, slightly back; streams further back with speed, floats with vertical speed, idle breeze
       const target = 0.22 + sway * 0.85 + Math.min(0.7, Math.abs(vz) * 0.05) + Math.sin(t * 0.07) * 0.07;
+      if (!_gfxFine()) return { a1: target, a2: target + 0.1 };   // LOW graphics: follows the sway directly, no spring
       let st = _hv2TailState.get(f);
       if (!st) { st = { a1: target, w1: 0, a2: target + 0.1, w2: 0, t, hx: headX, hy: headY, tilt }; _hv2TailState.set(f, st); return st; }
       let n = t - st.t;

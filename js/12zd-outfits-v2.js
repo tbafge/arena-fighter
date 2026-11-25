@@ -9,10 +9,35 @@
     let _ov2Seg = null, _ov2Cfg = null, _ov2Far = false;
     const _OV2_STITCH = 'rgba(20, 14, 30, 0.42)';
 
+    // stitched / plain line along points ([x,y] = line to, [cx,cy,x,y] = curve to). Dashes are drawn as short marks
+    // along the flattened curve in ONE stroke (setLineDash is slow on canvas)
     function _ov2Dash(ctx, col, lw, dash, pts, alpha = 1) {
-      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.setLineDash(dash); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) { const q = pts[i]; if (q.length === 4) ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]); else ctx.lineTo(q[0], q[1]); }
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (!dash || !dash.length) {
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) { const q = pts[i]; if (q.length === 4) ctx.quadraticCurveTo(q[0], q[1], q[2], q[3]); else ctx.lineTo(q[0], q[1]); }
+      } else {
+        const P = [[pts[0][0], pts[0][1]]];
+        for (let i = 1; i < pts.length; i++) {
+          const q = pts[i], [x0, y0] = P[P.length - 1];
+          if (q.length === 4) for (let k = 1; k <= 8; k++) { const u = k / 8, v = 1 - u; P.push([v * v * x0 + 2 * v * u * q[0] + u * u * q[2], v * v * y0 + 2 * v * u * q[1] + u * u * q[3]]); }
+          else P.push([q[0], q[1]]);
+        }
+        const on = dash[0], off = dash[1] === undefined ? dash[0] : dash[1];
+        let drawing = true, left = on;
+        for (let i = 1; i < P.length; i++) {
+          let [ax, ay] = P[i - 1]; const [bx, by] = P[i];
+          let seg = Math.hypot(bx - ax, by - ay); if (!seg) continue;
+          const dx = (bx - ax) / seg, dy = (by - ay) / seg;
+          while (seg > 0) {
+            const step = Math.min(left, seg), nx = ax + dx * step, ny = ay + dy * step;
+            if (drawing) { ctx.moveTo(ax, ay); ctx.lineTo(nx, ny); }
+            ax = nx; ay = ny; seg -= step; left -= step;
+            if (left <= 1e-6) { drawing = !drawing; left = drawing ? on : off; }
+          }
+        }
+      }
       ctx.stroke(); ctx.restore();
     }
     function _ov2Ribs(ctx, x0, x1, y0, y1, col, step = 0.7) {   // ribbed knit band (cuffs, hems)
@@ -369,8 +394,7 @@
       },
       // 12 · Storm Fist: bandage overlap shading + stitch, small frays
       12(ctx, cfg, ink) {
-        ctx.save(); ctx.strokeStyle = 'rgba(120, 100, 80, 0.4)'; ctx.lineWidth = 0.3; ctx.setLineDash([0.4, 0.5]); ctx.beginPath();
-        for (const y of [-47.2, -44.4, -41.6, -38.8, -36.0]) { ctx.moveTo(-6.5, y); ctx.quadraticCurveTo(0.2, y + 0.9, 7, y - 0.2); } ctx.stroke(); ctx.restore();
+        for (const y of [-47.2, -44.4, -41.6, -38.8, -36.0]) _ov2Dash(ctx, 'rgba(120, 100, 80, 0.4)', 0.3, [0.4, 0.5], [[-6.5, y], [0.2, y + 0.9, 7, y - 0.2]]);
       }
     };
 
@@ -452,14 +476,14 @@
     };
 
     function outfitV2Torso(ctx, cfg, isFemale, ink) {
-      if (!_bv || (isFemale ? !_artFemaleDraw : !_artMaleDraw)) return;
+      if (!_bv || (isFemale ? !_artFemaleDraw : !_artMaleDraw) || !_gfxFine()) return;
       const o = isFemale ? null : OUTFIT_V2_MALE[cfg.outfitId], tf = (isFemale ? OUTFIT_V2_TORSO_F : OUTFIT_V2_TORSO)[cfg.outfitId];
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (o && o.torso) o.torso(ctx, cfg, ink); else if (tf) tf(ctx, cfg, ink);
       ctx.restore();
     }
     function outfitV2Limb(ctx, len, w0, w1, wm, fill, isSkin) {
-      if (!_bv || !(_artMaleDraw || _artFemaleDraw) || !_ov2Cfg || !_ov2Seg) return;
+      if (!_bv || !(_artMaleDraw || _artFemaleDraw) || !_ov2Cfg || !_ov2Seg || !_gfxFine()) return;
       const fem = _ov2Cfg.gender === 'FEMALE', id = _ov2Cfg.outfitId, o = fem ? null : OUTFIT_V2_MALE[id];
       ctx.save(); ctx.lineCap = 'round';
       if (o && o.limb) o.limb(ctx, _ov2Seg, len, w0, w1, wm, fill, isSkin, '#1b1424');

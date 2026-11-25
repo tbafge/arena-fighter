@@ -18,9 +18,9 @@
 
     // ---- Graphics quality: HIGH (original) / MEDIUM / LOW; AUTO steps down when the frame rate stays low ----
     const GFX_LEVELS = {
-      HIGH: { supersample: 1.45, outlineCopies: 8 },
-      MEDIUM: { supersample: 1.15, outlineCopies: 8 },
-      LOW: { supersample: 1.0, outlineCopies: 4 }
+      HIGH: { supersample: 1.45, outlineCopies: 8, fineDetail: true },
+      MEDIUM: { supersample: 1.15, outlineCopies: 8, fineDetail: true },
+      LOW: { supersample: 1.0, outlineCopies: 4, fineDetail: false }   // LOW: no hair strand texture / stitching / patterns / ponytail physics
     };
     function setGfxLevel(level, auto) {
       GFX.level = level;
