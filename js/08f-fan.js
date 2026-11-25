@@ -166,6 +166,7 @@
     //   1 Iron War Fan: separate overlapping steel plates with sharpened tips (a saw-edged silhouette)
     //   2 Phoenix Plume: a spread of long fire feathers with eye-spots and ember tips
     function drawFanShape(ctx, r, spread, trim, glow, ink, style = 0) {
+      if (typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.fanClosed) spread = 0.14; // idle pose: folded shut
       ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       const a0 = -spread / 2, a1 = spread / 2;
       const P = (a, d) => [Math.cos(a) * d, Math.sin(a) * d];
@@ -293,7 +294,7 @@
       ctx.fillStyle = ['#1f1219', '#334155', '#7c2d12'][style] || '#1f1219';
       ctx.beginPath(); ctx.roundRect(-8, -1.8, 12, 3.6, 1.2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
       ctx.translate(3, 0);
-      ctx.rotate(-0.15 + Math.sin(t * 0.05) * 0.05);
+      ctx.rotate(typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.fanClosed ? 0 : -0.15 + Math.sin(t * 0.05) * 0.05);
       drawFanShape(ctx, 26, 2.0, trim, glow, ink, style);
       // tassel
       ctx.strokeStyle = trim; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-10, 1); ctx.quadraticCurveTo(-13, 5, -12 + Math.sin(t * 0.09) * 1.5, 9); ctx.stroke();

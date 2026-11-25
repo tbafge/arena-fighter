@@ -975,6 +975,13 @@
             tipY = Math.sin(sweep * 0.45) * reach + snapDir * 10 * Math.sin(prog * Math.PI);
             segCount = 8;
           }
+        } else if (typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.whipDrape) {
+          // Idle pose: the lash goes up from the hand, over the shoulder, and hangs down the back
+          const sw = Math.sin(animTime * 0.06) * 1.2;
+          cp1x = 12; cp1y = -3;
+          cp2x = 15; cp2y = -17;
+          tipX = -24 + sw; tipY = -15;
+          segCount = 7;
         } else {
           // Idle / Moving: Compact coiled serpentine lash undulating naturally near the hand
           const wave1 = Math.sin(animTime * 0.12) * 5.5;

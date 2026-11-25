@@ -281,8 +281,9 @@
       const aura = GACHA_WEAPONS.FAN[1];
       ctx.save(); ctx.translate(4, 0);
       _gwGrip(ctx, -8, 4, 1.8, '#f8fafc', '#e11d48', ink);
-      ctx.translate(3, 0); ctx.rotate(-0.15 + Math.sin(t * 0.05) * 0.05);
-      const N = 9, R = 26, a0 = -1.05, a1 = 1.05;
+      const _closed = typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.fanClosed; // idle pose: folded shut
+      ctx.translate(3, 0); ctx.rotate(_closed ? 0 : -0.15 + Math.sin(t * 0.05) * 0.05);
+      const N = 9, R = 26, a0 = _closed ? -0.07 : -1.05, a1 = _closed ? 0.07 : 1.05;
       _gwGlow(ctx, aura, t, slash, () => {
         for (let k = 0; k < N; k++) {
           const a = a0 + (a1 - a0) * k / (N - 1);
