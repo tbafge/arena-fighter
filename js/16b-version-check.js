@@ -11,9 +11,21 @@
         const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
         const v = (await r.json()).version;
-        if (typeof v === 'string' && v && v !== GAME_VERSION) versionCheck.latest = v;
+        if (typeof v === 'string' && v && v !== GAME_VERSION) {
+          versionCheck.latest = v; // always the newest deployed version, also while the screen is already up
+          const vv = document.getElementById('vsVers');
+          if (versionCheck.shown && vv) vv.textContent = `You have v${GAME_VERSION} · new: v${v}`;
+        }
       } catch (e) { /* offline: try again later */ }
       showVersionScreenIfIdle();
+    }
+    // Reload straight into the newest page: ask the server what's live right now, then load the page with that version
+    // in the address so no cache along the way can hand back an older copy (keeps the other address options, e.g. ?desktop).
+    async function versionReload() {
+      let v = versionCheck.latest || '';
+      try { const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) v = (await r.json()).version || v; } catch (e) {}
+      const u = new URL(location.href); u.searchParams.set('v', v || Date.now()); u.hash = '';
+      location.replace(u.toString());
     }
     function versionScreenBusy() { // don't interrupt a fight in progress
       return typeof uiScreen !== 'undefined' && uiScreen === 'MATCH' && typeof gameState !== 'undefined' && gameState !== 'MATCH_OVER';
