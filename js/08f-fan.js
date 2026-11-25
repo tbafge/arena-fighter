@@ -4,7 +4,8 @@
     //   LMB x3 -> RMB and E: spinning fan launcher -> RANGED Chase (air hold, like the Orb).
     //   Q  WHIRLWIND: spin with the fan circling around you, knocking nearby enemies back (5s CD).
     //   R  GALE SCAR: throw the fan in a long, moderately wide line; hits deal damage + knockback, and it leaves a trail
-    //      for 1s that chips + nudges enemies passing through. Recast within 2s for a second throw at 25% damage.
+    //      for 1s that chips + nudges enemies passing through. Recast within 2s: GALE VORTEX, a whirlwind in front of you
+    //      that pulls in everyone the throw hit (plus anyone standing in it), deals 25% damage and briefly staggers them.
     // ============================================================================
     const FAN_Q_COOLDOWN = 300;          // 5 s
     const FAN_Q_RADIUS = 225;           // drawn circle size (150 -> 225, +50%)
@@ -16,6 +17,11 @@
     const FAN_TRAIL_FRAMES = 60;         // 1 s
     const FAN_TRAIL_TICK = 20;
     const FAN_RECAST_WINDOW = 120;       // 2 s
+    const FAN_VORTEX_DIST = 120;         // whirlwind centre, in front of the caster
+    const FAN_VORTEX_RADIUS = 150;       // anyone inside it is caught too
+    const FAN_VORTEX_REACH = 900;        // marked targets further than this are out of its pull
+    const FAN_VORTEX_PULL = 20;          // frames of pulling
+    const FAN_VORTEX_STAGGER = 14;       // then a very short stagger (~0.23 s)
     var fanTrails = [];                  // { x0, y0, x1, y1, life, maxLife, mult, ownerSlot, ticks: Map, color }
 
     function isFan(f) { return f && f.classObj && f.classObj.id === 'FAN'; }
@@ -65,6 +71,7 @@
     // ---------- R: Gale Scar ----------
     function startFanUlt(f, opp, recast) {
       f.fanUltRecast = recast;
+      if (!recast) f.fanUltMarks = [];                    // slots the throw lands on (the recast's whirlwind pulls them)
       ultSetState(f, 'ULT_FAN', 22);
       f.facing = ultAim(f, opp);
       f.vx *= 0.2; f.vy *= 0.2;
@@ -76,10 +83,11 @@
     function updateFanUlt(f, opp) {
       f.vx *= 0.6; f.vy *= 0.6;
       if (f.stateTimer < 8) f.facing = ultAim(f, opp);    // aim can be adjusted during the wind-up
-      if (f.stateTimer === 8) {
-        const a = f.facing, mult = f.fanUltRecast ? 0.25 : 1;
+      if (f.stateTimer === 8 && f.fanUltRecast) { startFanVortex(f); }
+      else if (f.stateTimer === 8) {
+        const a = f.facing;
         projectiles.push({
-          kind: 'fanUlt', ownerSlot: f.slot, ang: a, mult,
+          kind: 'fanUlt', ownerSlot: f.slot, ang: a, mult: 1,
           x: f.x + Math.cos(a) * 30, y: f.y + Math.sin(a) * 30, z: f.z + 46,
           ox: f.x + Math.cos(a) * 30, oy: f.y + Math.sin(a) * 30,
           vx: Math.cos(a) * FAN_ULT_SPEED, vy: Math.sin(a) * FAN_ULT_SPEED,
@@ -88,7 +96,7 @@
         });
         sfx.play('swing3'); sfx.play('chase');
         camera.shake = Math.max(camera.shake, 6);
-        if (!f.fanUltRecast) f.ultRecastTimer = FAN_RECAST_WINDOW; // HUD shows RECAST [R] like the Orb
+        f.ultRecastTimer = FAN_RECAST_WINDOW; // HUD shows RECAST [R] like the Orb
       }
       if (f.stateTimer >= f.stateDuration) ultEnd(f);
     }
@@ -105,6 +113,7 @@
         p.hit.push(e);
         if (!ultConnect(f, e)) continue;
         f.ultHit = true;
+        if (f.fanUltMarks && !f.fanUltMarks.includes(e.slot)) f.fanUltMarks.push(e.slot);
         applyDamage(e, Math.round(FAN_ULT_DMG * p.mult * f.dmgScale));
         if (e.state !== 'KO') {
           ultKnockback(f, e, p.ang, p.mult < 1 ? 12 : 24, p.mult < 1 ? 4 : 7.5, 40);
@@ -123,6 +132,58 @@
       }
       return false;
     }
+    // ---------- R recast: Gale Vortex ----------
+    // A whirlwind in front of the caster. Everyone the throw hit (and anyone standing in it) is dragged into its centre
+    // over FAN_VORTEX_PULL frames, takes 25% damage, then staggers very briefly. Lives in `projectiles` (kind 'fanVortex')
+    // so rollback snapshots it with everything else.
+    function startFanVortex(f) {
+      const a = f.facing, cx = f.x + Math.cos(a) * FAN_VORTEX_DIST, cy = f.y + Math.sin(a) * FAN_VORTEX_DIST;
+      const p = { kind: 'fanVortex', ownerSlot: f.slot, x: cx, y: cy, z: f.z, life: FAN_VORTEX_PULL + 16, maxLife: FAN_VORTEX_PULL + 16,
+        pull: [], color: f.config.glowColor, trim: f.config.trimColor, spin: 0 };
+      const marks = f.fanUltMarks || [];
+      for (const e of enemiesOf(f)) {
+        if (!isAliveF(e)) continue;
+        const d = Math.hypot(e.x - cx, e.y - cy);
+        if (!(marks.includes(e.slot) && d <= FAN_VORTEX_REACH) && !(d <= FAN_VORTEX_RADIUS && Math.abs(e.z - f.z) < 140)) continue;
+        if (!ultConnect(f, e)) continue;
+        f.ultHit = true;
+        applyDamage(e, Math.round(FAN_ULT_DMG * 0.25 * f.dmgScale));
+        if (e.state === 'KO') continue;
+        ultClearHolds(e);
+        e.stunTimer = 0; e.isStunned = false; e.thrownByAttack4 = false;
+        e.state = 'HITSTUN'; e.stateTimer = 0; e.stateDuration = FAN_VORTEX_PULL + FAN_VORTEX_STAGGER;
+        e.vz = Math.min(e.vz, 0);
+        p.pull.push(e.slot);
+        spawnHitSparks(e.x, e.y, e.z + 40, p.color, 12, 8);
+        spawnCallout(e.x, e.y, e.z + 50, '🌀 GALE VORTEX!', '#fbcfe8', 1.15);
+      }
+      f.fanUltMarks = [];
+      projectiles.push(p);
+      spawnShockwave(cx, cy, 6, p.color, FAN_VORTEX_RADIUS, false);
+      sfx.play('swing3'); sfx.play('chase');
+      camera.shake = Math.max(camera.shake, 8);
+      if (p.pull.length) hitStopOn(5, [f, ...p.pull.map(s => fighters[s]).filter(Boolean)], true);
+    }
+    function updateFanVortex(p) {
+      p.life--; p.spin += 0.45;
+      const age = p.maxLife - p.life;
+      if (age <= FAN_VORTEX_PULL) for (const s of p.pull) {
+        const e = fighters[s];
+        if (!e || !isAliveF(e) || e.state !== 'HITSTUN') continue;
+        const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy);
+        if (d < 6) { e.vx = 0; e.vy = 0; continue; }
+        const sp = Math.min(d, Math.max(10, d * 0.22));    // fast from far, eases in near the centre
+        e.vx = dx / d * sp; e.vy = dy / d * sp;
+        e.facing = Math.atan2(dy, dx);
+        if (age === FAN_VORTEX_PULL) { e.vx *= 0.2; e.vy *= 0.2; }
+      }
+      if (p.life % 3 === 0) {
+        const a = p.spin * 2, r = 30 + (p.life % 5) * 18;
+        particles.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, z: p.z + 10 + (p.life % 7) * 10, vx: -Math.sin(a) * 4, vy: Math.cos(a) * 4, vz: 1.2, color: p.color, size: 3, life: 14, maxLife: 14 });
+      }
+      return p.life <= 0;
+    }
+
     function _segDist(x, y, x0, y0, x1, y1) {
       const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1;
       const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / L));
@@ -490,12 +551,27 @@
       ctx.restore();
     }
 
+    function drawFanVortex(ctx, p) {
+      const k = p.life / p.maxLife, grow = Math.min(1, (p.maxLife - p.life) / 6), fade = Math.min(1, p.life / 10);
+      const c = toIso(p.x, p.y, 0);
+      ctx.save(); ctx.translate(c.isoX, c.isoY); ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.28 * fade; ctx.fillStyle = p.color;                     // ground swirl
+      ctx.beginPath(); ctx.ellipse(0, 0, FAN_VORTEX_RADIUS * grow, FAN_VORTEX_RADIUS * 0.5 * grow, 0, 0, Math.PI * 2); ctx.fill();
+      for (let j = 0; j < 5; j++) {                                               // rising funnel of wind arcs
+        const h = j * 22, r = (FAN_VORTEX_RADIUS * (0.95 - j * 0.12)) * grow, rot = p.spin * (1.4 + j * 0.25) + j;
+        ctx.globalAlpha = (0.75 - j * 0.1) * fade; ctx.strokeStyle = j % 2 ? '#ffffff' : p.color; ctx.lineWidth = 3.2 - j * 0.4;
+        ctx.beginPath(); ctx.ellipse(0, -h, r, r * 0.42, 0, rot, rot + Math.PI * 1.15); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -h, r, r * 0.42, 0, rot + Math.PI, rot + Math.PI * 1.7); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // ---------- AI ----------
     function aiFan(bot, target, dist) {
       if (!isFan(bot) || !['IDLE', 'MOVE'].includes(bot.state)) return false;
       const aggro = aiDifficulty === 'NOVICE' ? 0.02 : (aiDifficulty === 'ADEPT' ? 0.05 : 0.1);
       // recast the Gale Scar while the window is open
-      if (bot.ultRecastTimer > 0 && bot.ultRecastTimer < 100 && dist < FAN_ULT_RANGE && simRand() < 0.15) { triggerPlayerAction(bot.slot, 'ULTIMATE'); return true; }
+      if (bot.ultRecastTimer > 0 && bot.ultRecastTimer < 100 && (bot.fanUltMarks || []).length && dist < FAN_VORTEX_REACH && simRand() < 0.15) { triggerPlayerAction(bot.slot, 'ULTIMATE'); return true; }
       // Whirlwind when crowded or being pressured
       if (bot.specialCooldown <= 0 && dist < FAN_Q_REACH - 20 && (['ATTACK1', 'ATTACK2', 'ATTACK3'].includes(target.state) || simRand() < aggro)) {
         triggerPlayerAction(bot.slot, 'SPECIAL'); return true;

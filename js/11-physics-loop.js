@@ -929,7 +929,7 @@
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const proj = projectiles[i];
         // City cover soaks up projectiles at ground level (ultimate shells / Gale Scar pass over it)
-        if (proj.kind !== 'ultshell' && proj.kind !== 'fanUlt' && proj.kind !== 'pillar' && projectileInCover(proj.x, proj.y, proj.z || 0)) {
+        if (proj.kind !== 'ultshell' && proj.kind !== 'fanUlt' && proj.kind !== 'fanVortex' && proj.kind !== 'pillar' && projectileInCover(proj.x, proj.y, proj.z || 0)) {
           spawnHitSparks(proj.x, proj.y, proj.z || 30, '#cbd5e1', 10, 6);
           projectiles.splice(i, 1);
           continue;
@@ -949,6 +949,10 @@
         }
         if (proj.kind === 'fanUlt') {
           if (updateFanUltProjectile(proj)) projectiles.splice(i, 1);
+          continue;
+        }
+        if (proj.kind === 'fanVortex') {
+          if (updateFanVortex(proj)) projectiles.splice(i, 1);
           continue;
         }
         const attacker = fighters[proj.ownerSlot];

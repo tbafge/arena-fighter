@@ -1269,6 +1269,10 @@
           drawFanUltProjectile(ctx, proj);
           continue;
         }
+        if (proj.kind === 'fanVortex') {
+          drawFanVortex(ctx, proj);
+          continue;
+        }
         const pIso = toIso(proj.x, proj.y, proj.z);
         const shadowIso = toIso(proj.x, proj.y, 0);
 

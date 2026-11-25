@@ -52,6 +52,23 @@ const ONLY = process.argv.slice(2);
     await setup('KENSEI', 300); await p.evaluate(() => { window.__aimX = -130; window.__aimY = 400; });
     await act('ULTIMATE'); await step(40); await log('missed');
   }
+  if (want('FAN')) {
+    console.log('--- FAN Gale Scar + Gale Vortex recast');
+    await setup('FAN', 300);
+    await act('ULTIMATE'); await step(14); await log('throw'); await shot('fan-throw');
+    await step(30); await log('knocked away');
+    const mk = await p.evaluate(() => fighters[0].fanUltMarks.slice()); console.log('  marks', mk);
+    await act('ULTIMATE'); await step(10); await log('vortex start'); await shot('fan-vortex');
+    await step(10); await log('pulling');
+    await step(10); await log('pulled in');
+    await step(16); await log('stagger over');
+    const v = await p.evaluate(() => { const [a, d] = fighters; return Math.round(Math.hypot(d.x - (a.x + Math.cos(a.facing) * 120), d.y - (a.y + Math.sin(a.facing) * 120))); });
+    console.log('  distance from vortex centre', v);
+    console.log('  recast without a hit: vortex only catches what is in it');
+    await setup('FAN', 300); await p.evaluate(() => { window.__aimX = -130; window.__aimY = 400; });
+    await act('ULTIMATE'); await step(30); await p.evaluate(() => { window.__aimX = undefined; window.__aimY = undefined; });
+    await act('ULTIMATE'); await step(30); await log('missed both');
+  }
   if (want('ONMYO')) {
     console.log('--- ONMYO Spirit Vortex');
     await setup('ONMYO', 240);

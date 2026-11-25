@@ -373,6 +373,13 @@
       'Blue {} · Player': 'Azul {} · Jugador', 'Only the host can move players': 'Solo el anfitrión puede mover jugadores',
       '👑 Only the host can move players': '👑 Solo el anfitrión puede mover jugadores'
     });
+    Object.assign(ES, { // Fan R recast: Gale Vortex
+      'Long fan throw: damage + knockback, leaves a {}s trail; recast within {}s: a whirlwind in front of you pulls in everyone it hit and briefly staggers them':
+        'Lanzamiento largo de abanico: daño y empuje, deja un rastro de {}s; relanzalo en {}s: un torbellino frente a vos atrae a todos los que golpeó y los aturde un instante',
+      'Press R to throw the fan through the enemy, then press R again within {}s: a whirlwind pulls them back in front of you.':
+        'Apretá R para lanzar el abanico a través del enemigo y volvé a apretar R en {}s: un torbellino lo trae de vuelta frente a vos.',
+      'R again · vortex pulls them in': 'R de nuevo · el torbellino lo atrae', '🌀 GALE VORTEX!': '🌀 ¡VÓRTICE DE VENDAVAL!'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

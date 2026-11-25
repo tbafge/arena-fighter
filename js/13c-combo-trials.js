@@ -59,8 +59,8 @@
           steps: [{ u: 1, t: 'R · Harvest Moon' }, { fl: 1, n: 3, t: 'Float ×2 → LMB ×3 finishers' }] }]
       ,FAN: [..._COMMON,
         { name: 'Whirlwind', loose: true, tip: 'Get close and press Q: the fan circles you and blows the enemy away.', steps: [{ h: 'SPECIAL_FANSPIN', t: 'Q · Whirlwind hits' }] },
-        { name: 'Gale Scar', loose: true, tip: 'Press R to throw the fan through the enemy, then press R again within 2s for the echo throw.',
-          steps: [{ h: 'ULT', t: 'R · Gale Scar hits' }, { h: 'ULT', t: 'R again · echo hits' }] }]
+        { name: 'Gale Scar', loose: true, tip: 'Press R to throw the fan through the enemy, then press R again within 2s: a whirlwind pulls them back in front of you.',
+          steps: [{ h: 'ULT', t: 'R · Gale Scar hits' }, { h: 'ULT', t: 'R again · vortex pulls them in' }] }]
     };
 
     const trials = { idx: 0, step: 0, count: 0, idle: 0, cls: null, last: null, done: {}, flash: 0, clearedAt: 0 };

@@ -24,7 +24,7 @@
       GUNNER:  { name: 'Cataclysm Round',   icon: '💥', color: '#fb923c', desc: 'Huge explosive shot: heavy damage + big knockback' },
       WHIPPER: { name: "Serpent's Embrace", icon: '🐍', color: '#f472b6', desc: 'Homing pull, then LMB for a whip flurry (no Combo Break)' },
       CLERIC:  { name: 'Divine Judgment',   icon: '☀️', color: '#34d399', desc: 'Knockback wave + an 8s sanctuary healing you and allies 7.5%/s; revives a fallen ally in range (10% HP)' },
-      FAN:     { name: 'Gale Scar',         icon: '🪭', color: '#f472b6', desc: 'Long fan throw: damage + knockback, leaves a 1s trail; recast within 2s for a 25% echo' },
+      FAN:     { name: 'Gale Scar',         icon: '🪭', color: '#f472b6', desc: 'Long fan throw: damage + knockback, leaves a 1s trail; recast within 2s: a whirlwind in front of you pulls in everyone it hit and briefly staggers them' },
       REAPER:  { name: 'Harvest Moon',      icon: '🌙', color: '#a78bfa', desc: '7s: LMB x3 -> RMB fires auto-aimed scythe waves; launches float the enemy (up to 3 times)' }
     };
 
