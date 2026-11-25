@@ -112,12 +112,12 @@ export const CATALOG = {
    },
    {
     "id": "gacha:pose:2",
-    "name": "Battle Ready (M)",
+    "name": "Easy Stance (M)",
     "kind": "pose"
    },
    {
     "id": "gacha:pose:3",
-    "name": "Stoic Guardian (M)",
+    "name": "At Ease (M)",
     "kind": "pose"
    }
   ]

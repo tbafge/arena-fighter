@@ -8,6 +8,10 @@
     const _POSE_SMALL = { GUNNER: 1, FAN: 1, ONMYO: 1, WHIPPER: 1 };
     // wrist angle that points the weapon at angle A (0 = forward, + = down, -PI/2 = straight up), given the arm angles
     const _poseWrist = (A, sh, el, lean) => A - (sh + el + lean);
+    // per-weapon angles (0 = forward, + = down, - = up): Easy Stance keeps a diagonal like the default idle,
+    // At Ease lowers the weapon forward (small weapons point at the floor in front, the whip hangs)
+    const POSE_EASY = { GUNNER: 0.6, WHIPPER: 1.3, FAN: -1.1, ONMYO: -0.4, TITAN: -1.05, MIKO: -1.0, REAPER: -1.0 };
+    const POSE_EASE = { KENSEI: 0.45, TITAN: 0.28, MIKO: 0.24, MAGE: 0.38, CLERIC: 0.5, REAPER: 0.16, GUNNER: 0.95, WHIPPER: 1.35, FAN: 0.65, ONMYO: 0.5 };
     const IDLE_POSES = {
       // ---- male ----
       1: { gender: 'MALE', name: 'Shoulder Rest', desc: 'Weapon slung over the shoulder, fist on the hip, feet planted wide',
@@ -22,28 +26,27 @@
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.62, armBack_elbow: -1.35, coatFlare: 0.05 };
         } },
-      2: { gender: 'MALE', name: 'Battle Ready', desc: 'Low, wide fighting stance with the guard up',
+      2: { gender: 'MALE', name: 'Easy Stance', desc: 'Weight on one leg, free hand on the hip, weapon held easy',
         pose: (t, w, w2, cls) => {
-          // long weapons held up in guard; the pistol aimed forward; fan / orb / whip held out in front
-          const sh = -0.95 + w2 * 0.04, el = -0.75, lean = 0.16 + w * 0.02;
-          const A = cls === 'GUNNER' ? 0.08 : (_POSE_SMALL[cls] ? -0.6 : -1.25);
-          return { bobY: 5.2 + w * 1.2, spineLean: lean, chestBreath: w * 0.03, chestTwist: -0.1, headPitch: -0.12, headTilt: 0,
-            hipSwayX: -1.2, pelvisTilt: -0.04,
-            legL_hip: -0.55, legL_knee: 0.42, legL_ankle: 0.22, legR_hip: 0.42, legR_knee: 0.62, legR_ankle: -0.3,
+          // relaxed weight shift; the weapon keeps the default diagonal (it reads well with every weapon)
+          const sh = -0.08 + w2 * 0.03, el = -0.82, lean = -0.03 + w * 0.012;
+          const A = POSE_EASY[cls] !== undefined ? POSE_EASY[cls] : -1.0;   // more upright than the default
+          return { bobY: 1.2 + w * 1.3, spineLean: lean, chestBreath: w * 0.02, chestTwist: 0.12, headPitch: -0.05, headTilt: -0.09 + w2 * 0.015,
+            hipSwayX: -2.6, pelvisTilt: -0.08,
+            legL_hip: -0.08, legL_knee: 0.03, legL_ankle: 0.05, legR_hip: 0.28, legR_knee: 0.34, legR_ankle: -0.12,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
-            armBack_shoulder: -0.55, armBack_elbow: -2.05, coatFlare: 0.2 };
+            armBack_shoulder: 0.6, armBack_elbow: -1.4, coatFlare: 0.04 };
         } },
-      3: { gender: 'MALE', name: 'Stoic Guardian', desc: 'Upright and unmoving, weapon at his side, a hand behind the back',
+      3: { gender: 'MALE', name: 'At Ease', desc: 'Upright, chin up, weapon lowered out in front',
         pose: (t, w, w2, cls) => {
-          // long weapons stand upright beside him (tip up, never through the floor); small ones hang at his side
-          const small = _POSE_SMALL[cls];
-          const sh = small ? -0.12 : -0.72, el = small ? -0.38 : -0.12, lean = -0.05;   // long weapons: arm out front so the shaft clears the face
-          const A = small ? 1.35 : -1.18;   // long weapons: upright but tilted forward, clear of the face
-          return { bobY: w * 0.8, spineLean: lean, chestBreath: 0.03 + w * 0.025, chestTwist: 0.04, headPitch: -0.1, headTilt: 0,
-            hipSwayX: 0, pelvisTilt: 0,
-            legL_hip: -0.16, legL_knee: 0.04, legL_ankle: 0.1, legR_hip: 0.16, legR_knee: 0.04, legR_ankle: -0.1,
+          // feet apart, chest open; the weapon points forward and down, away from the legs (never into the floor)
+          const sh = -0.3 + w2 * 0.02, el = -0.32, lean = -0.04 + w * 0.01;
+          const A = POSE_EASE[cls] !== undefined ? POSE_EASE[cls] : 0.5;
+          return { bobY: 0.4 + w * 1.1, spineLean: lean, chestBreath: 0.02 + w * 0.025, chestTwist: 0.05, headPitch: -0.09, headTilt: 0.03,
+            hipSwayX: 0.6, pelvisTilt: 0.02,
+            legL_hip: -0.2, legL_knee: 0.06, legL_ankle: 0.12, legR_hip: 0.2, legR_knee: 0.08, legR_ankle: -0.12,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
-            armBack_shoulder: 0.95 + w2 * 0.02, armBack_elbow: -1.05, coatFlare: 0.03 };
+            armBack_shoulder: 0.7, armBack_elbow: -1.3, coatFlare: 0.03 };
         } },
       // (female poses come later, with the female visual overhaul)
     };
