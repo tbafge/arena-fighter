@@ -16,8 +16,8 @@
     // BODY V2 proportions (owner-approved mock "A"): legs x1.32, torso x1.12 tall / x0.92 wide, head x0.8, arms x1.05.
     // Gameplay (hitboxes, reach, movement) never changes: this is drawing only.
     const BODY_V2 = {
-      MALE: { L: 1.32, T: 1.12, Wt: 0.92, H: 0.8, A: 1.05, Wl: 0.9 },
-      FEMALE: { L: 1.3, T: 1.08, Wt: 0.94, H: 0.82, A: 1.03, Wl: 0.9 }
+      MALE: { L: 1.32, T: 1.12, Wt: 0.92, H: 0.88, A: 1.05, Wl: 0.9 },     // head (+ hair) 10% bigger than first approved (0.8)
+      FEMALE: { L: 1.3, T: 1.08, Wt: 0.94, H: 0.779, A: 1.03, Wl: 0.9 }  // head (+ hair) 5% smaller than first approved (0.82)
     };
     let _bv = null; // proportions of the fighter being drawn (null = classic body)
     // fine art detail (hair strand texture, outfit stitching / patterns, ponytail physics): off on the LOW graphics level
