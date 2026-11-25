@@ -15,14 +15,13 @@
     const IDLE_POSES = {
       // ---- male ----
       1: { gender: 'MALE', name: 'Shoulder Rest', desc: 'Weapon slung over the shoulder, fist on the hip, feet planted wide',
-        weapon: cls => cls === 'FAN' ? { fanClosed: true } : cls === 'WHIPPER' ? { whipDrape: true } : null,
+        weapon: cls => cls === 'FAN' ? { fanClosed: true } : null,
         pose: (t, w, w2, cls) => {
           // hand at chest height in front of the shoulder (never over the face); long weapons and the closed fan lie
-          // back over the shoulder, the whip is draped over it. The pistol hangs loosely at the side (a gunslinger's
+          // back over the shoulder. The pistol and the whip hang loosely at the side (a gunslinger's
           // rest) and the orb floats over the palm held out at chest height.
           let sh = -0.12 + w2 * 0.03, el = -2.15, A = -2.62;
-          if (cls === 'WHIPPER') A = -1.57;
-          else if (cls === 'GUNNER') { sh = 0.06 + w2 * 0.02; el = -0.28; A = 1.42; }
+          if (cls === 'GUNNER' || cls === 'WHIPPER') { sh = 0.06 + w2 * 0.02; el = -0.28; A = 1.42; }
           else if (cls === 'ONMYO') { sh = -0.78 + w2 * 0.03; el = -0.95; A = -0.55; }
           const lean = -0.03 + w * 0.015;
           return { bobY: 0.6 + w * 1.4, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: 0.08, headPitch: -0.07, headTilt: 0.04,
@@ -55,7 +54,7 @@
         } },
       // (female poses come later, with the female visual overhaul)
     };
-    let _poseWeapon = null; // weapon hints while a posed fighter is drawn: { fanClosed, whipDrape } (drawing only)
+    let _poseWeapon = null; // weapon hints while a posed fighter is drawn: { fanClosed } (drawing only)
     const _POSE_STATE = new WeakMap(); // f -> { w } blend weight (visual only)
     function idlePoseFor(f) {
       if (!f || !f.config || f.isShape) return null;

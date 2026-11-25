@@ -3,8 +3,6 @@
     // ============================================================================
     // Smooth tapered organic limb: seamless cylindrical gradient + open joint caps so limbs flow without dark dividing seams
     let _limbFadeTop = 0;
-    // idle pose "whip draped over the shoulder": the lash is drawn after the arm (on top of the shoulder), in the hand frame
-    let _whipShoulderM = null, _whipDrapeLater = null;
     function _limb(ctx, len, w0, w1, bul, fill, ink, isSkin = false, openBottom = false) {
       const wm = Math.max(w0, w1) + bul;
       const p = new Path2D();
@@ -106,7 +104,6 @@
       // 1. UPPER ARM SEGMENT + PER-OUTFIT HOOKS
       const bulk = (XO && XO.arm && XO.arm.bulk) || 1; // extra-muscular outfits (js/12x)
       _ov2Seg = 'upper'; _ov2Far = !!far;
-      if (!far) _whipShoulderM = ctx.getTransform();
       _limb(ctx, 14.2, (m ? 4.6 : 3.6) * bulk, bell ? 7.6 : (m ? 3.8 : 3.1) * bulk, (m ? 1.4 : .8) * bulk, uc, ink, bareU, true);
       _ov2Seg = null;
 
@@ -978,11 +975,6 @@
             tipY = Math.sin(sweep * 0.45) * reach + snapDir * 10 * Math.sin(prog * Math.PI);
             segCount = 8;
           }
-        } else if (typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.whipDrape) {
-          // Idle pose: the lash is drawn later, over the shoulder (drawWhipDrape, called by the rig after the arm)
-          _whipDrapeLater = { M: ctx.getTransform(), skin: _weaponSkin, trimColor, glowColor, inkLine, animTime };
-          cp1x = 10; cp1y = 0; cp2x = 12; cp2y = 0; tipX = 14; tipY = 0; segCount = 1; // (only the handle is kept now)
-          ctx.save(); ctx.beginPath(); ctx.rect(-40, -40, 47.4, 80); ctx.clip(); _whipDrapeLater.clip = true;
         } else {
           // Idle / Moving: Compact coiled serpentine lash undulating naturally near the hand
           const wave1 = Math.sin(animTime * 0.12) * 5.5;
@@ -1063,7 +1055,6 @@
         }
         ctx.restore();
         }
-        if (_whipDrapeLater && _whipDrapeLater.clip) { _whipDrapeLater.clip = false; ctx.restore(); }
       } else if (classId === 'GUNNER') {
         // Rune Pistol: long-slide sidearm with a glowing spirit core, gold rune inlay and muzzle ring.
         // Barrel runs along +x above the fist; the grip sits inside the hand.
@@ -1202,24 +1193,3 @@
       ctx.restore();
     }
 
-    // draped whip: from the handle up over the top of the near shoulder and down behind the back. ctx is in the spine
-    // frame (called by the rig right after the front arm), so the lash lies ON the shoulder instead of through it.
-    function drawWhipDrape(ctx) {
-      const D = _whipDrapeLater; _whipDrapeLater = null;
-      if (!D || !_whipShoulderM) return;
-      const SP = ctx.getTransform(), Hi = D.M.inverse();
-      const dev = (x, y) => SP.transformPoint(new DOMPoint(x, y));
-      const sd = _whipShoulderM.transformPoint(new DOMPoint(0, 0));
-      const toH = p => Hi.transformPoint(p);
-      const S = toH(sd);
-      const o = dev(0, 0), vec = (x, y) => { const q = dev(x, y), a = toH(new DOMPoint(sd.x + q.x - o.x, sd.y + q.y - o.y)); return [a.x - S.x, a.y - S.y]; };
-      const up = vec(0, -1), back = vec(-1, 0), down = vec(0, 1), fwd = vec(1, 0);
-      const P = (u, b, d, f) => [S.x + up[0] * u + back[0] * b + down[0] * d + fwd[0] * f, S.y + up[1] * u + back[1] * b + down[1] * d + fwd[1] * f];
-      const sw = Math.sin(D.animTime * 0.06) * 0.8;
-      const c1 = P(9, 0, 0, 3), c2 = P(10, 9, 0, 0), tp = P(0, 9 + sw, 24, 0);
-      ctx.save(); ctx.setTransform(D.M);
-      ctx.beginPath(); ctx.rect(-400, -400, 800, 800); ctx.rect(-19, -6, 26.4, 12); ctx.clip('evenodd');   // everything but the handle (already drawn in the hand)
-      if (D.skin) drawWhipSkin(D.skin, ctx, D.trimColor, D.glowColor, D.inkLine, null, c1[0], c1[1], c2[0], c2[1], tp[0], tp[1], 7, false, D.animTime);
-      else drawWhipV2(ctx, D.trimColor, D.glowColor, D.inkLine, null, c1[0], c1[1], c2[0], c2[1], tp[0], tp[1], 7, false, D.animTime);
-      ctx.restore();
-    }
