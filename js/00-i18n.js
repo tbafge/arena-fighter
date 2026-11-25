@@ -211,7 +211,7 @@
       'Abyssal Dragon Sovereign': 'Soberano del Dragón Abisal', 'Open War-Coat, Dragon Sash, Scale Pauldron & Spectral Dragon': 'Abrigo de guerra abierto, faja del dragón, hombrera de escamas y dragón espectral',
       'Starfall Oracle': 'Oráculo de la Lluvia Estelar', 'Starlit Crop Halter, Slit Sheer Skirt, Moon & Orbiting Stars': 'Top halter corto estrellado, pollera transparente con tajos, luna y estrellas en órbita',
       'Heavenfall Edge': 'Filo de la Caída Celestial', 'Worldbreaker': 'Rompemundos', 'Eclipse Sigil Orb': 'Orbe del Sello del Eclipse', 'Thunder God Mallet': 'Mazo del Dios del Trueno',
-      'Starweaver Staff': 'Bastón Tejeestrellas', 'Seraph Sunwand': 'Varita Solar Seráfica', 'Dragon Lash': 'Látigo del Dragón', 'Nova Revolver': 'Revólver Nova',
+      'Stormrend Staff': 'Bastón Rompetormentas', 'Seraph Sunwand': 'Varita Solar Seráfica', 'Dragon Lash': 'Látigo del Dragón', 'Nova Revolver': 'Revólver Nova',
       'Abyss Harvester': 'Segador del Abismo', 'Celestial Crane Fan': 'Abanico de la Grulla Celestial',
       'NEW!': '¡NUEVO!', 'Owned · +{} 🪙': 'Repetido · +{} 🪙', 'pity': 'garantía', 'Equip in Customize →': 'Equipar en Personalizar →', 'Drop rates': 'Probabilidades',
       '👊 Storm Fist': '👊 Puño de la Tormenta', "😇 Seraph's Grace": '😇 Gracia Seráfica', '✨ Effect or title': '✨ Efecto o título', '· Nothing': '· Nada',

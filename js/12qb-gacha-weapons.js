@@ -10,7 +10,7 @@
       TITAN:   ['Worldbreaker', '#f97316', 92],
       ONMYO:   ['Eclipse Sigil Orb', '#a855f7', 0],
       MIKO:    ['Thunder God Mallet', '#facc15', 60],
-      MAGE:    ['Starweaver Staff', '#22d3ee', 66],
+      MAGE:    ['Stormrend Staff', '#22d3ee', 66],
       CLERIC:  ['Seraph Sunwand', '#fde047', 46],
       WHIPPER: ['Dragon Lash', '#ef4444', 0],
       GUNNER:  ['Nova Revolver', '#38bdf8', 24],
@@ -157,25 +157,60 @@
         }
         ctx.restore();
       },
-      // ---- Starweaver Staff: silver staff, a hollow star frame with a floating gem, weaving star ribbons
+      // ---- Stormrend Staff: obsidian shaft split by glowing storm cracks, iron bands, a spiked pommel; the head is three
+      // curved iron talons clutching a jagged floating storm crystal, with lightning arcing between the talons
       MAGE(ctx, t, ink, slash, aura) {
-        ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        const sg = ctx.createLinearGradient(0, -2, 0, 2); sg.addColorStop(0, '#f1f5f9'); sg.addColorStop(1, '#94a3b8');
-        ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(-26, -2.0, 76, 4.0, 1.4); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.strokeStyle = aura; ctx.lineWidth = 0.6; ctx.beginPath(); for (let x = -22; x < 46; x += 6) { ctx.moveTo(x, -2); ctx.lineTo(x + 3, 2); } ctx.stroke();
-        ctx.translate(60, 0);
-        const star = () => { ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 6.2 : 14; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); };
-        ctx.save(); ctx.rotate(Math.PI / 2 + Math.sin(t * 0.03) * 0.15);
-        _gwGlow(ctx, aura, t, slash, () => { star(); ctx.strokeStyle = _GW_GOLD; ctx.lineWidth = 3.2; ctx.stroke(); });
-        star(); ctx.strokeStyle = ink; ctx.lineWidth = 0.7; ctx.stroke();
+        ctx.save(); ctx.lineJoin = 'miter'; ctx.lineCap = 'round';
+        const iron = '#3f3f46', ironL = '#a1a1aa';
+        // spiked pommel
+        ctx.fillStyle = _metalGrad(ctx, -32, -3, -26, 3, ironL); ctx.beginPath(); ctx.moveTo(-26, -2.6); ctx.lineTo(-33.5, 0); ctx.lineTo(-26, 2.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
+        // obsidian shaft
+        const sg = ctx.createLinearGradient(0, -2.2, 0, 2.2); sg.addColorStop(0, '#3b3b4a'); sg.addColorStop(0.5, '#18181f'); sg.addColorStop(1, '#09090c');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(-26, -2.1); ctx.lineTo(48, -2.5); ctx.lineTo(48, 2.5); ctx.lineTo(-26, 2.1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.stroke();
+        // glowing storm cracks running up the shaft
+        const fl = 0.6 + 0.4 * Math.sin(t * 0.13);
+        _gwGlow(ctx, aura, t, slash, () => {
+          ctx.strokeStyle = aura; ctx.globalAlpha = 0.7 + 0.3 * fl; ctx.lineWidth = 0.6; ctx.beginPath();
+          ctx.moveTo(-20, 0.6); ctx.lineTo(-12, -0.9); ctx.lineTo(-5, 0.8); ctx.lineTo(4, -0.7); ctx.lineTo(12, 1.0); ctx.lineTo(22, -0.8); ctx.lineTo(31, 0.7); ctx.lineTo(41, -1.0); ctx.lineTo(47, 0.2);
+          ctx.moveTo(4, -0.7); ctx.lineTo(7, -2.0); ctx.moveTo(22, -0.8); ctx.lineTo(25, 1.9); ctx.stroke(); ctx.globalAlpha = 1;
+        });
+        // iron bands with rivets
+        for (const x of [-22, 2, 30]) {
+          ctx.fillStyle = _metalGrad(ctx, x, -3, x + 3, 3, iron); ctx.beginPath(); ctx.moveTo(x, -3.0); ctx.lineTo(x + 3.2, -3.4); ctx.lineTo(x + 3.2, 3.4); ctx.lineTo(x, 3.0); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.7; ctx.stroke();
+          ctx.fillStyle = ironL; ctx.beginPath(); ctx.arc(x + 1.6, 0, 0.5, 0, _GW_TAU); ctx.fill();
+        }
+        // collar where the talons grow out
+        ctx.fillStyle = _metalGrad(ctx, 46, -4, 52, 4, iron); ctx.beginPath(); ctx.moveTo(46, -3.0); ctx.lineTo(52, -4.6); ctx.lineTo(53.5, 0); ctx.lineTo(52, 4.6); ctx.lineTo(46, 3.0); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.translate(62, 0);
+        // three talons curling round the crystal (top, bottom, and a short back one)
+        const talon = (sgn, len) => {
+          ctx.beginPath(); ctx.moveTo(-9.5, sgn * 2.4);
+          ctx.quadraticCurveTo(-6, sgn * (len + 4), 4, sgn * (len + 1)); ctx.lineTo(7.5, sgn * (len - 3.6));          // hooked tip
+          ctx.quadraticCurveTo(2, sgn * (len - 1.2), -5.6, sgn * 1.2); ctx.closePath();
+          ctx.fillStyle = _metalGrad(ctx, -8, sgn * len, 6, 0, ironL); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-7, sgn * 3.2); ctx.quadraticCurveTo(-4.4, sgn * (len + 1.6), 3.4, sgn * (len - 0.2)); ctx.stroke();
+        };
+        talon(-1, 11); talon(1, 11);
+        // jagged storm crystal, floating and slowly turning
+        const cy = Math.sin(t * 0.09) * 0.8, rot = Math.sin(t * 0.04) * 0.18;
+        ctx.save(); ctx.translate(0, cy); ctx.rotate(rot);
+        const shard = new Path2D(); shard.moveTo(10.5, 0); shard.lineTo(3, -3.2); shard.lineTo(1.2, -6.8); shard.lineTo(-2.6, -2.6); shard.lineTo(-6, -1.2); shard.lineTo(-4.2, 1.6); shard.lineTo(-1.6, 6.0); shard.lineTo(2.4, 3.0); shard.closePath();
+        const cg = ctx.createLinearGradient(-6, -6, 10, 6); cg.addColorStop(0, '#0e7490'); cg.addColorStop(0.45, '#67e8f9'); cg.addColorStop(0.6, '#ecfeff'); cg.addColorStop(1, '#155e75');
+        _gwGlow(ctx, aura, t, slash, () => { ctx.fillStyle = cg; ctx.fill(shard); });
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.stroke(shard);
+        ctx.strokeStyle = 'rgba(236,254,255,0.8)'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(-2.6, -2.6); ctx.lineTo(2.4, 3.0); ctx.moveTo(3, -3.2); ctx.lineTo(2.4, 3.0); ctx.stroke();
         ctx.restore();
-        const gy = Math.sin(t * 0.1) * 1.2;
-        const gg = ctx.createRadialGradient(-1, gy - 1.5, 0.3, 0, gy, 4.4); gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.5, '#67e8f9'); gg.addColorStop(1, '#0e7490');
-        _gwGlow(ctx, aura, t, slash, () => { ctx.fillStyle = gg; ctx.beginPath(); ctx.moveTo(0, gy - 4.6); ctx.lineTo(3.4, gy); ctx.lineTo(0, gy + 4.6); ctx.lineTo(-3.4, gy); ctx.closePath(); ctx.fill(); });
-        ctx.strokeStyle = ink; ctx.lineWidth = 0.6; ctx.stroke();
-        ctx.strokeStyle = 'rgba(165,243,252,0.8)'; ctx.lineWidth = 0.7; // ribbons of starlight
-        ctx.beginPath(); for (let i = 0; i <= 20; i++) { const u = i / 20, x = -14 - u * 30, y = Math.sin(u * 9 + t * 0.12) * 4 * u; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-        ctx.beginPath(); for (let i = 0; i <= 20; i++) { const u = i / 20, x = -14 - u * 26, y = -Math.sin(u * 8 + t * 0.12 + 1) * 3.4 * u; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+        // lightning arcing between the talon tips through the crystal (re-rolls every few frames)
+        const seed = Math.floor(t / 4);
+        const jit = k => (Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
+        _gwGlow(ctx, aura, t, slash, () => {
+          ctx.strokeStyle = '#ecfeff'; ctx.lineWidth = 0.7; ctx.globalAlpha = 0.55 + 0.45 * fl;
+          ctx.beginPath(); ctx.moveTo(5.5, -9.5);
+          for (let k = 1; k < 6; k++) ctx.lineTo(5.5 + jit(k) * 4 - 1.5, -9.5 + k * 3.8);
+          ctx.lineTo(5.5, 9.5); ctx.stroke(); ctx.globalAlpha = 1;
+        });
+        // a few storm sparks flicking off the crystal
+        for (let k = 0; k < 3; k++) { const u = ((t * 0.02 + k / 3) % 1); _gwSpark(ctx, 6 + u * 10, (jit(k + 9) - 0.5) * 10 * u, 1.2, k % 2 ? '#ffffff' : aura, (1 - u) * 0.9); }
         ctx.restore();
       },
       // ---- Seraph Sunwand: white-gold wand, a sunburst of six wings round a radiant core, a floating halo
