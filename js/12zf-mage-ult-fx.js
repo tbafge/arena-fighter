@@ -4,8 +4,8 @@
     //   Burst (frame of the push): a bright floor shockwave races out to the push radius with a dome edge and
     //   radial light rays, so you SEE who it reaches; every enemy it hits shows an impact flare and wind/astral
     //   streaks while flying back (opp.mageBlastFrame, set by 08c).
-    //   Buff (8 s): rotating sigil ring under the feet that empties as the buff runs out, astral wings of light
-    //   behind the shoulders, glowing staff-hand trail of stars, and speed streaks while moving.
+    //   Buff (8 s): rotating sigil ring under the feet that empties as the buff runs out, a glowing aura,
+    //   orbiting star shards and speed streaks while moving.
     //   Everything is derived from sim state (stateTimer, ultMageTimer, mageBlastFrame): nothing here changes it.
     // ============================================================================
     const _MU_TAU = Math.PI * 2;
@@ -109,19 +109,6 @@
         const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 95);
         g.addColorStop(0, _muRgba(col, 0.32 * fade * pulse)); g.addColorStop(1, _muRgba(col, 0));
         ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, 70, 100, 0, 0, _MU_TAU); ctx.fill();
-        // astral wings of light behind the shoulders (gently flapping)
-        const flap = Math.sin(t * 0.08) * 0.12;
-        for (const s of [-1, 1]) {
-          for (let k = 0; k < 4; k++) {
-            const ang = -Math.PI / 2 + s * (0.55 + k * 0.32 + flap), L = 62 - k * 9;
-            const bx = cx + s * 6, by = cy - 20;
-            const tx = bx + Math.cos(ang) * L, ty = by + Math.sin(ang) * L * 0.9;
-            const lg = ctx.createLinearGradient(bx, by, tx, ty);
-            lg.addColorStop(0, _muRgba(col, 0.05)); lg.addColorStop(1, `rgba(255,255,255,${0.55 * fade})`);
-            ctx.strokeStyle = lg; ctx.lineWidth = 5 - k; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo((bx + tx) / 2 + s * 10, (by + ty) / 2 + 12, tx, ty); ctx.stroke();
-          }
-        }
         // three star shards orbiting (front half drawn bigger = depth)
         for (let k = 0; k < 3; k++) {
           const a = t * 0.07 + k * _MU_TAU / 3, front = Math.sin(a) > 0;
