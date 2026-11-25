@@ -255,8 +255,10 @@
           const fg2 = ctx.createLinearGradient(0, ya, 0, yb); fg2.addColorStop(0, S.light); fg2.addColorStop(0.6, S.base); fg2.addColorStop(1, S.deep);
           ctx.fillStyle = fg2; ctx.beginPath(); ctx.moveTo(-3.6, ya); ctx.quadraticCurveTo(0, ya + 0.35, 4, ya - 0.1); ctx.lineTo(4, yb); ctx.quadraticCurveTo(0, yb + 0.4, -3.6, yb); ctx.closePath(); ctx.fill();
           _bvBlob(ctx, -2.3, ya + step * 0.4, 0.75, step * 0.38, 0, 'rgba(255, 250, 244, A)', 0.5); // knuckle bump light
-          ctx.strokeStyle = _BV_LINE; ctx.lineWidth = 0.42;
-          ctx.beginPath(); ctx.moveTo(-3.0, yb); ctx.quadraticCurveTo(0, yb + 0.42, 3.2, yb - 0.08); ctx.stroke();
+          if (k < 3) { // soft, short gaps between the fingers (not hard lines across the whole fist)
+            ctx.strokeStyle = _BV_LINE_SOFT; ctx.lineWidth = 0.3;
+            ctx.beginPath(); ctx.moveTo(0.6, yb + 0.25); ctx.quadraticCurveTo(1.9, yb + 0.3, 3.1, yb - 0.05); ctx.stroke();
+          }
           ctx.fillStyle = nail; ctx.globalAlpha = 0.75; // fingertip nails peeking at the far edge
           ctx.beginPath(); ctx.ellipse(2.9 - k * 0.15, ya + step * 0.55, 0.36, step * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
         }
@@ -266,13 +268,15 @@
           ctx.fillStyle = S.base;
           ctx.beginPath(); ctx.moveTo(-2.9, 0.6); ctx.bezierCurveTo(-1.8, -0.2, 0.6, 0.4, 2.2, 1.4); ctx.quadraticCurveTo(2.7, 2.1, 2.0, 2.4); ctx.bezierCurveTo(0.8, 1.9, -1.4, 1.6, -2.8, 2.0); ctx.closePath(); ctx.fill();
           _bvBlob(ctx, 0.2, 0.9, 1.5, 0.45, 0.2, 'rgba(255, 250, 244, A)', 0.45);
-          ctx.strokeStyle = ink; ctx.lineWidth = 0.6;
-          ctx.beginPath(); ctx.moveTo(-2.3, 2.0); ctx.bezierCurveTo(-0.6, 1.7, 1.0, 2.0, 2.0, 2.4); ctx.quadraticCurveTo(2.7, 2.1, 2.2, 1.4); ctx.stroke();
+          // thumb edge: a soft shading line, not an ink stroke (it read as a stray line crossing the fist)
+          ctx.strokeStyle = _BV_LINE_SOFT; ctx.lineWidth = 0.32;
+          ctx.beginPath(); ctx.moveTo(-1.2, 1.85); ctx.bezierCurveTo(-0.2, 1.75, 1.0, 2.0, 2.0, 2.35); ctx.stroke();
           ctx.fillStyle = nail; ctx.beginPath(); ctx.ellipse(1.75, 1.75, 0.42, 0.32, 0.5, 0, Math.PI * 2); ctx.fill();
         }
         // outer contour, brush weight
         ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
-        ctx.beginPath(); ctx.moveTo(-2.4, 0.0); ctx.bezierCurveTo(-3.4, 1.5, -3.3, 3.8, -1.9, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.stroke();
+        // (no line up the wrist side: the hand flows out of the wrist; only the knuckles and the far edge are inked)
+        ctx.beginPath(); ctx.moveTo(-2.9, 4.0); ctx.quadraticCurveTo(-2.6, 4.8, -1.9, 5.2); ctx.quadraticCurveTo(0.4, 6.0, 2.4, 4.8); ctx.stroke();
         ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(2.4, 4.8); ctx.bezierCurveTo(3.7, 3.6, 3.9, 1.4, 2.5, 0.0); ctx.stroke();
       }
