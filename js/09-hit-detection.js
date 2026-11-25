@@ -681,6 +681,8 @@
 
     function applyDamage(victim, amount) {
       let remaining = amount;
+      const iron = boonCount(victim, 'IRON'); // Endless boon: take 8% less damage per stack
+      if (iron && remaining > 0) remaining = Math.max(1, Math.round(remaining * (1 - 0.08 * iron)));
       // Combo damage tally for the HUD (shown next to the hit counter); shield-absorbed damage counts too
       const dealer = comboAttackerOf(victim);
       statsDamage(victim, dealer, amount);
@@ -706,7 +708,10 @@
         return;
       }
 
+      const hpBefore = victim.hp;
       victim.hp = Math.max(0, victim.hp - remaining);
+      const leech = boonCount(dealer, 'LEECH'); // Endless boon: heal 4% of the damage you deal per stack
+      if (leech && dealer !== victim && dealer.state !== 'KO' && dealer.hp > 0) dealer.hp = Math.min(dealer.maxHp, dealer.hp + (hpBefore - victim.hp) * 0.04 * leech);
       gainSpirit(victim, 8);
       koIfDown(victim);
     }

@@ -388,6 +388,14 @@
       'How fast you move.': 'Qué tan rápido te movés.', 'How far your basic attacks hit.': 'Hasta dónde llegan tus ataques básicos.',
       'How fast your Ultimate meter fills.': 'Qué tan rápido se llena tu medidor de Definitiva.'
     });
+    Object.assign(ES, { // Endless boons (13m)
+      'Sharpened Edge': 'Filo Afilado', '+{}% damage': '+{}% de daño', 'Vitality': 'Vitalidad', '+{}% max HP (healed now)': '+{}% de vida máxima (curada ya)',
+      'Swift Feet': 'Pies Veloces', '+{}% move speed': '+{}% de velocidad', 'Quick Hands': 'Manos Rápidas', '+{}% attack speed': '+{}% de velocidad de ataque',
+      'Spirit Well': 'Pozo de Espíritu', 'Ultimate charges {}% faster': 'La Definitiva carga {}% más rápido', 'Focus': 'Concentración',
+      'Skill (Q) recharges {}% faster': 'La habilidad (Q) se recarga {}% más rápido', 'Iron Skin': 'Piel de Hierro', 'Take {}% less damage': 'Recibís {}% menos de daño',
+      'Lifesteal': 'Robo de Vida', 'Heal {}% of the damage you deal': 'Te curás el {}% del daño que hacés', 'Second Wind': 'Segundo Aire', 'Heal {}% HP now': 'Curás {}% de vida ya',
+      'Pick a boon for round {}': 'Elegí una mejora para la ronda {}', '({} shapes)': '({} formas)', 'Endless': 'Infinito'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],
@@ -417,6 +425,7 @@
       [/^(.+) \(you\)$/, (m, n) => `${n} (vos)`],
       [/^(.+) (outfit)$/, (m, n) => `Atuendo ${tr(n).toLowerCase()}`]
     ];
+    ES_PATTERNS.push([/^(.+) (SHARPENED EDGE|VITALITY|SWIFT FEET|QUICK HANDS|SPIRIT WELL|FOCUS|IRON SKIN|LIFESTEAL|SECOND WIND)$/, (m, i, n) => `${i} ${tr(n.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase())).toUpperCase()}`]);
 
     // ---------- lookup ----------
     const _esExact = new Map(), _esLower = new Map(), _trCache = new Map();

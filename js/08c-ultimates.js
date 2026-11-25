@@ -9,7 +9,7 @@
     const ULT_GAIN_RATE = (1 / 3) * 0.85; // −15% overall gain
     const ULT_PASSIVE_FRAMES = 120;  // passive ultimate meter gain every 2 s
     const ULT_PASSIVE_AMOUNT = 0.85;  // +0.85% per tick (−15%)
-    function ultChargeOf(f) { return (f.classObj && f.classObj.ultCharge) || 1; } // per-class meter speed (03 CLASSES)
+    function ultChargeOf(f) { return ((f.classObj && f.classObj.ultCharge) || 1) * (1 + 0.2 * boonCount(f, 'SPIRIT')); } // per-class meter speed (03 CLASSES)
     function gainSpirit(f, amount) {
       f.spirit = Math.min(100, f.spirit + amount * ULT_GAIN_RATE * ultChargeOf(f));
     }
@@ -49,8 +49,7 @@
     }
 
     function ultBaseStats(f) {
-      f.moveSpeed = 5.4 * f.classObj.speedMult * f.perkObj.spdBonus;
-      f.dmgScale = f.classObj.dmgMult * f.perkObj.dmgBonus;
+      fighterBaseStats(f);
     }
 
     function ultAim(f, opp) {

@@ -155,7 +155,11 @@
         if (f.iframeTimer > 0) f.iframeTimer--;
         if (f.repulseGrace > 0) f.repulseGrace--;
         if (f.comboBreakCooldown > 0) f.comboBreakCooldown--;
-        if (f.specialCooldown > 0) f.specialCooldown--;
+        if (f.specialCooldown > 0) {
+          f.specialCooldown--;
+          const focus = boonCount(f, 'FOCUS'); // Endless boon: Q recharges 20% faster per stack
+          if (focus) { f.cdAcc = (f.cdAcc || 0) + 0.2 * focus; while (f.cdAcc >= 1) { f.cdAcc -= 1; if (f.specialCooldown > 0) f.specialCooldown--; } }
+        }
         if (f.chaseWindowTimer > 0) f.chaseWindowTimer--;
         if (f.pendingSkyChase > 0) {
           f.pendingSkyChase--;

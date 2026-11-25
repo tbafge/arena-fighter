@@ -2,6 +2,15 @@
     // 5. FIGHTER ENTITY & SONIC BATTLE COMBAT STATE MACHINE
     // ============================================================================
     const BASE_HP = 2000;      // base max HP (doubled from 1000); perks add on top
+    // Endless boons (js/13m): stacks per boon id on f.boons; 0 outside Endless
+    function boonCount(f, id) { return (f && f.boons && f.boons[id]) || 0; }
+    // Base move speed / damage / attack speed from class + perk (+ Endless boons). Everything that drops a temporary
+    // buff back to normal calls this, so boons are never lost.
+    function fighterBaseStats(f) {
+      f.moveSpeed = 5.4 * f.classObj.speedMult * f.perkObj.spdBonus * (1 + 0.08 * boonCount(f, 'SWIFT'));
+      f.dmgScale = f.classObj.dmgMult * f.perkObj.dmgBonus * (1 + 0.10 * boonCount(f, 'POWER'));
+      f.atkSpeed = (f.classObj.atkSpeed || 1) * (1 + 0.10 * boonCount(f, 'HASTE'));
+    }
     class Fighter {
       constructor(slot, config) {
         this.slot = slot; // 0 = player, 1 = opponent (AI bot or training dummy), 2 = ally (2v2), 3 = 2nd opponent (2v2)
@@ -19,9 +28,8 @@
         this.classObj = CLASSES.find(c => c.id === config.classId) || CLASSES[0];
         this.perkObj = PERKS.find(p => p.id === config.perkId) || PERKS[0];
         this.maxHp = Math.round(BASE_HP * (this.classObj.hpMult || 1)) + this.perkObj.hpBonus;
-        this.atkSpeed = this.classObj.atkSpeed || 1;
-        this.moveSpeed = 5.4 * this.classObj.speedMult * this.perkObj.spdBonus;
-        this.dmgScale = this.classObj.dmgMult * this.perkObj.dmgBonus;
+        this.boons = {};
+        fighterBaseStats(this);
       }
 
       resetForRound() {
@@ -67,8 +75,7 @@
         this.ultLastState = null;
         this.whipHookedOpp = false;
         if (this.classObj) {       // drop any leftover buff stats
-          this.moveSpeed = 5.4 * this.classObj.speedMult * this.perkObj.spdBonus;
-          this.dmgScale = this.classObj.dmgMult * this.perkObj.dmgBonus;
+          fighterBaseStats(this);
         }
 
         // State machine: IDLE, MOVE, DASH, ATTACK1, ATTACK2, ATTACK3, HEAVY_LAUNCH, CHASE_LEAP, DUNK_SLAM, GUARD, PARRY_SUCCESS, HITSTUN, LAUNCHED, WALL_SPLAT, GROUND_BOUNCE, KO
