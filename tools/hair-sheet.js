@@ -8,18 +8,18 @@ const IDS = process.argv[5] ? process.argv[5].split(',').map(Number) : null;
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1800, height: 980 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').join(__dirname, '../index.html') + '?desktop'); await p.waitForTimeout(500);
-  await p.evaluate(([G, V2, IDS]) => {
+  await p.evaluate(([G, V2, IDS, process_HC]) => {
     window.requestAnimationFrame = () => 0;
     document.body.innerHTML = '<canvas id="fc" width="1800" height="980"></canvas>';
     const C = document.getElementById('fc').getContext('2d');
     C.fillStyle = '#1d1830'; C.fillRect(0, 0, 1800, 980);
-    ART_UPGRADE.bodyV2Male = true; ART_UPGRADE.hairV2 = V2;
+    ART_UPGRADE.bodyV2Male = true; ART_UPGRADE.bodyV2Female = true; ART_UPGRADE.hairV2 = V2; ART_UPGRADE.hairV2Female = V2;
     const ids = IDS || HAIRSTYLES[G].map(h => h.id);
     const cols = Math.min(5, ids.length), rows = Math.ceil(ids.length / cols);
     const cw = 1800 / cols, ch = 980 / rows;
     ids.forEach((id, i) => {
       const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
-      const cfg = Object.assign({}, fighterConfigs[0], { gender: G, hairId: id, outfitId: 1, classId: 'GUNNER', hairColor: '#3b2a4a', skinColor: '#e8c2a4', eyeColor: '#b45309' });
+      const cfg = Object.assign({}, fighterConfigs[0], { gender: G, hairId: id, outfitId: 1, classId: 'GUNNER', hairColor: process_HC, skinColor: '#e8c2a4', eyeColor: '#b45309' });
       const mk = fa => { const f = new Fighter(0, cfg); f.facing = fa; f.blinkTimer = 100; f.animTime = 40; f.hairSway = 0.12; for (let k = 0; k < 80; k++) updateSmoothRigKinematics(f, 'IDLE'); return f; };
       const V = G === 'MALE';
       const hy = V ? -85.6 : -74, s = ch / 56;
@@ -32,8 +32,8 @@ const IDS = process.argv[5] ? process.argv[5].split(',').map(Number) : null;
       C.font = '800 17px sans-serif'; C.fillStyle = '#fde68a'; C.textAlign = 'left';
       C.fillText(`${id} · ${HAIRSTYLES[G][id].name}`, x + 10, y + 22);
     });
-    ART_UPGRADE.bodyV2Male = false;
-  }, [G, V2, IDS]);
+    ART_UPGRADE.bodyV2Male = false; ART_UPGRADE.bodyV2Female = false;
+  }, [G, V2, IDS, process.env.HC || '#3b2a4a']);
   await p.screenshot({ path: OUT });
   console.log('errors', errs); await b.close();
 })();

@@ -8,8 +8,8 @@
     //   - big hair masses drawn as plain shapes (crowns, caps): a fine strand texture (12n hair fill pass).
     //   Then individual hairstyles get reshaped one by one (more locks / bangs) on top of this.
     // ============================================================================
-    Object.assign(ART_UPGRADE, { hairV2: false });
-    function _hairV2On() { return typeof ART_UPGRADE !== 'undefined' && ART_UPGRADE.hairV2 && _artMaleDraw; }
+    Object.assign(ART_UPGRADE, { hairV2: false, hairV2Female: false });
+    function _hairV2On() { return typeof ART_UPGRADE !== 'undefined' && ((ART_UPGRADE.hairV2 && _artMaleDraw) || (ART_UPGRADE.hairV2Female && _artFemaleDraw)); }
     // tiny deterministic jitter per strand (no randomness: the same every frame)
     const _hv2j = k => (Math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1;
 
@@ -53,12 +53,6 @@
           ctx.quadraticCurveTo(tx + off * 0.8 - sweep * 0.2 + (k % 2 ? 0.6 : -0.6), (top + t[1]) / 2, tx + off * 0.4 + sweep * 0.1, t[1] - 0.6);
           ctx.stroke();
         });
-        // shine streaks
-        for (let k = 0; k < 3; k++) {
-          const x = tx - 1.2 + k * 1.1 - sweep * 0.5 - (tx - (x0 + x1) / 2) * 0.2, y = top + 3.0 + (k % 2) * 0.7;
-          ctx.strokeStyle = k === 1 ? 'rgba(255, 255, 255, 0.5)' : C.light; ctx.globalAlpha = 0.6; ctx.lineWidth = 0.5;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + sweep * 0.08 + 0.15, y + 1.5 + (k % 2) * 0.5); ctx.stroke();
-        }
       });
       ctx.globalAlpha = 1;
     }
@@ -79,7 +73,8 @@
       const deep = shadeHexColor(base, -0.3), dark = shadeHexColor(base, -0.15), light = shadeHexColor(base, 0.3);
       ctx.lineCap = 'round';
       // never past the head: some hair fills are thin open shapes, and a long strand clipped to one shows as a stray line
-      ctx.beginPath(); ctx.arc(-1, -6, 17, 0, Math.PI * 2); ctx.clip();
+      // (Path2D only: the caller's current path must survive, it is often stroked right after the fill)
+      const lim = new Path2D(); lim.arc(-1, -6, 17, 0, Math.PI * 2); ctx.clip(lim);
       const N = 16;
       for (let k = 0; k < N; k++) {
         const j = _hv2j(k + 40) - 0.5;
@@ -91,9 +86,9 @@
         const tone = k % 3;
         ctx.strokeStyle = tone === 0 ? deep : tone === 1 ? dark : light;
         ctx.globalAlpha = tone === 2 ? 0.3 : 0.42; ctx.lineWidth = tone === 2 ? 0.32 : 0.42;
-        ctx.beginPath(); ctx.moveTo(cx0, cy0);
-        ctx.quadraticCurveTo((cx0 + ex) / 2 - Math.sin(a) * bend, (cy0 + ey) / 2 + Math.cos(a) * bend, ex, ey);
-        ctx.stroke();
+        const st = new Path2D(); st.moveTo(cx0, cy0);
+        st.quadraticCurveTo((cx0 + ex) / 2 - Math.sin(a) * bend, (cy0 + ey) / 2 + Math.cos(a) * bend, ex, ey);
+        ctx.stroke(st);
       }
       ctx.globalAlpha = 1;
     }

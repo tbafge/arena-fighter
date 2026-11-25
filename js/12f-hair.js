@@ -46,7 +46,12 @@
 
         // True top-to-tip hair sheen gradient (never inverted at the root!)
         const hGrad = ctx.createLinearGradient(0, minY, 0, Math.max(minY + 8, maxY));
-        hGrad.addColorStop(0, fillCol);
+        if (_hairV2On() && minY < -9 && minY > -17 && fillCol[0] === '#') {
+          // HAIR V2: locks rooted on the scalp fade in at the root, so they melt into the crown (no seam line)
+          const h = fillCol.replace('#', ''), rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(', ');
+          const f = Math.min(0.4, 3.0 / Math.max(1, Math.max(minY + 8, maxY) - minY));
+          hGrad.addColorStop(0, `rgba(${rgb}, 0)`); hGrad.addColorStop(f, fillCol);
+        } else hGrad.addColorStop(0, fillCol);
         hGrad.addColorStop(0.65, fillCol);
         hGrad.addColorStop(1, lightCol);
         ctx.fillStyle = hGrad;
@@ -150,7 +155,6 @@
         ctx.stroke();
         if (_hairV2On()) _hairV2Fringe(ctx, tips, notches, sweep, top, x0, x1, { base: col, dark: darkCol, deep: deepCol, light: lightCol, ink: inkLine });
         ctx.restore();
-        if (_hairV2On()) _hairV2Wisps(ctx, tips, notches, sweep, inkLine);
         ctx.strokeStyle = inkLine;
         ctx.lineWidth = 1.05;
         ctx.stroke(edge);
@@ -672,8 +676,8 @@
       ctx.closePath();
       ctx.fill();
 
-      // Crown top cel-shadow along hairline
-      ctx.fillStyle = darkCol;
+      // Crown top cel-shadow along hairline (HAIR V2: none, it made a hard band behind the fringe)
+      ctx.fillStyle = _hairV2On() ? baseCol : darkCol;
       ctx.beginPath();
       ctx.moveTo(-11.2, -6.5);
       ctx.bezierCurveTo(-9.5, -15.5, 2.5, -16.8, 10.2, -9.5);
@@ -1136,7 +1140,7 @@
       // 5. Crisp Zig-Zag Anime "Angel-Ring" Specular Highlight Band across the Crown
       ctx.fillStyle = lightCol;
       // 5. Smooth Curved Anime "Angel-Ring" Specular Halo across the Crown (No sharp zig-zag polygon)
-      if (!(!isFemale && _hairV2On())) { // HAIR V2: no angel-ring band
+      if (!_hairV2On()) { // HAIR V2: no angel-ring band
       ctx.save();
       ctx.globalAlpha = 0.58;
       ctx.fillStyle = lightCol;
