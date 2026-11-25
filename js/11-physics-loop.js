@@ -112,10 +112,13 @@
               roundTimer--;
               document.getElementById('hudTimer').textContent = String(roundTimer).padStart(2, '0');
               if (roundTimer === 0) {
-                // Time Over Verdict
-                // Time Over: the team with more total HP left wins
-                const teamHp = t => fighters.filter(f => f.team === t).reduce((s, f) => s + Math.max(0, f.hp), 0);
-                handleRoundEnd(teamHp(0) >= teamHp(1) ? 0 : 1);
+                // Time Over: the team that dealt more damage this round wins (= what the other team took, shields included,
+                // as on the stats screen); an exact tie goes to the higher % of HP left.
+                const lines = roundStats ? roundStats.lines : null;
+                const dealt = t => lines ? fighters.filter(f => f.team !== t).reduce((s, f) => s + lines[f.slot].taken, 0) : 0;
+                const hpPct = t => { const fs = fighters.filter(f => f.team === t); const m = fs.reduce((s, f) => s + f.maxHp, 0) || 1; return fs.reduce((s, f) => s + Math.max(0, f.hp), 0) / m; };
+                const d0 = dealt(0), d1 = dealt(1);
+                handleRoundEnd(d0 !== d1 ? (d0 > d1 ? 0 : 1) : (hpPct(0) >= hpPct(1) ? 0 : 1));
               }
             }
           }
