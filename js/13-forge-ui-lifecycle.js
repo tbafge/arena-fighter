@@ -74,7 +74,7 @@
         <div class="fg-stats">
           ${_forgeStat('HP', (hp - 1700) / 900, '#f59e0b', hp)}
           ${_forgeStat('Power', (c.dmgMult * perk.dmgBonus - 0.9) / 0.38, '#fb7185', pct(c.dmgMult * perk.dmgBonus))}
-          ${_forgeStat('Atk Spd', ((c.atkSpeed || 1) - 0.8) / 0.36, '#c084fc', pct(c.atkSpeed || 1))}
+          ${_forgeStat('Atk Spd', ((c.atkSpeed || 1) - 0.7) / 0.55, '#c084fc', pct(c.atkSpeed || 1))}
           ${_forgeStat('Speed', (c.speedMult * perk.spdBonus - 0.86) / 0.36, '#34d399', pct(c.speedMult * perk.spdBonus))}
           ${_forgeStat('Reach', Math.sqrt(Math.max(0, c.range - 90) / 220), '#38bdf8', c.range)}
           ${_forgeStat('Ultimate', ((c.ultCharge || 1) - 0.55) / 0.55, '#facc15', pct(c.ultCharge || 1))}
@@ -96,7 +96,7 @@
           <div class="fg-help-tip">
             <p><b style="color:#f59e0b">HP</b> How much damage you can take (perk included).</p>
             <p><b style="color:#fb7185">Power</b> Multiplies all the damage you deal. Healing isn't affected.</p>
-            <p><b style="color:#c084fc">Atk Spd</b> How fast your basic attacks recover and chain into the next one.</p>
+            <p><b style="color:#c084fc">Atk Spd</b> How fast your basic attacks swing, hit and chain into the next one.</p>
             <p><b style="color:#34d399">Speed</b> How fast you move.</p>
             <p><b style="color:#38bdf8">Reach</b> How far your basic attacks hit.</p>
             <p><b style="color:#facc15">Ultimate</b> How fast your Ultimate meter fills.</p>

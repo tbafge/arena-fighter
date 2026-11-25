@@ -139,7 +139,8 @@
       if (f.activeSlash && f.activeSlash.classId === 'GUNNER' && f.activeSlash.flash > 0) f.activeSlash.flash--;
 
       const ff = gunFireFrame(f.state);
-      if (ff !== undefined && f.stateTimer === ff) {
+      // fires once when the swing clock reaches its frame (attack speed can step over or repeat a frame)
+      if (ff !== undefined && f.stateTimer >= ff && (f.prevStateTimer ?? ff - 1) < ff) {
         if (f.state.startsWith('AIR_')) {
           spawnGunShotAt(f, opp, f.state === 'AIR_FINISHER', false);
         } else {

@@ -51,6 +51,7 @@
         this.ultArmor = false;
         this.ultArmorSnap = null;
         this.ultRecastTimer = 0;   // Onmyo: free recast window
+        this.atkAcc = 0; this.prevStateTimer = 0; // attack-speed swing clock (11)
         this.fanUltMarks = [];     // Fan: slots Gale Scar hit (the recast's vortex pulls them)
         this.ultMageTimer = 0;     // Mage: Astral Ascension buff
         this.reaperEmpowered = 0;  // Reaper: Harvest Moon (7s)

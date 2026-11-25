@@ -140,7 +140,17 @@
 
         ultEnforceArmor();
         f.animTime++;
-        f.stateTimer++;
+        f.prevStateTimer = f.stateTimer;
+        if (f.atkSpeed && f.atkSpeed !== 1 && ATK_CLOCK_STATES.includes(f.state)) {
+          // Class attack speed: the whole basic swing (wind-up, hit window, recovery, chain timing and animation) runs on a
+          // scaled clock. Whole-frame steps of 0/1/2 keep stateTimer an integer; per-frame checks use crossing tests.
+          f.atkAcc = (f.atkAcc || 0) + f.atkSpeed;
+          const n = Math.floor(f.atkAcc); f.atkAcc -= n; f.stateTimer += n;
+        } else f.stateTimer++;
+        // buffered LMB during a basic chain: fire it as soon as the next swing is allowed
+        if (f.bufferedAction === 'ATTACK' && ATK_CHAIN_AT[f.state] !== undefined && f.stateTimer >= ATK_CHAIN_AT[f.state]) {
+          f.bufferedAction = null; triggerPlayerAction(i, 'ATTACK');
+        }
         if (f.dashCooldown > 0) f.dashCooldown--;
         if (f.iframeTimer > 0) f.iframeTimer--;
         if (f.repulseGrace > 0) f.repulseGrace--;

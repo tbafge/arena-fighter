@@ -384,7 +384,7 @@
     Object.assign(ES, { // class stats help (?)
       'How much damage you can take (perk included).': 'Cuánto daño aguantás (con el perk incluido).',
       "Multiplies all the damage you deal. Healing isn't affected.": 'Multiplica todo el daño que hacés. No afecta la curación.',
-      'How fast your basic attacks recover and chain into the next one.': 'Qué tan rápido se recuperan tus ataques básicos y encadenan el siguiente.',
+      'How fast your basic attacks swing, hit and chain into the next one.': 'Qué tan rápido golpean tus ataques básicos y encadenan el siguiente.',
       'How fast you move.': 'Qué tan rápido te movés.', 'How far your basic attacks hit.': 'Hasta dónde llegan tus ataques básicos.',
       'How fast your Ultimate meter fills.': 'Qué tan rápido se llena tu medidor de Definitiva.'
     });
