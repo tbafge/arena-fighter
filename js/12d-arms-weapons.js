@@ -36,6 +36,7 @@
       ctx.quadraticCurveTo(wm * .52, len * .42, w1 * .38, len - 2);
       ctx.stroke();
       drawMaleLimbDetail(ctx, len, w0, w1, wm, fill, isSkin);
+      if (typeof outfitV2Limb === 'function') outfitV2Limb(ctx, len, w0, w1, wm, fill, isSkin); // OUTFITS V2 (12zd)
       ctx.restore();
 
       // Stroke ONLY the left and right outer contours (never stroke across the top/bottom joint sockets!)
@@ -102,7 +103,9 @@
 
       // 1. UPPER ARM SEGMENT + PER-OUTFIT HOOKS
       const bulk = (XO && XO.arm && XO.arm.bulk) || 1; // extra-muscular outfits (js/12x)
+      _ov2Seg = 'upper'; _ov2Far = !!far;
       _limb(ctx, 14.2, (m ? 4.6 : 3.6) * bulk, bell ? 7.6 : (m ? 3.8 : 3.1) * bulk, (m ? 1.4 : .8) * bulk, uc, ink, bareU, true);
+      _ov2Seg = null;
 
       if (m) {
         if (id === 0 && !far) {
@@ -200,7 +203,9 @@
 
       const fbulk = (XO && XO.arm && XO.arm.bulk) || 1;
       if (XO && XO.arm && XO.arm.smoothElbow) _limbFadeTop = 6;
+      _ov2Seg = 'fore'; _ov2Far = !!far;
       _limb(ctx, 14, (bell ? 4 : 3.6) * fbulk, (m ? 2.9 : 2.5) * fbulk, (m ? 1.2 : .65) * fbulk, fc, ink, bareF, false);
+      _ov2Seg = null;
       _limbFadeTop = 0;
 
       if (XO && XO.arm && XO.arm.smoothElbow) {

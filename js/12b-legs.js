@@ -71,7 +71,9 @@
         ctx.stroke();
 
         // 1. THIGH SEGMENT (Open-cap seamless stroke)
+        _ov2Seg = 'thigh'; _ov2Far = !!L.b;
         _limb(ctx, 17.5, W[0], W[1], 1.45, tc, ink, thighBare, true);
+        _ov2Seg = null;
 
         if (isFemale) {
           // Female thigh-high stocking lower-thigh fill & curved garter cuff band (Zettai Ryouiki on outfits 0, 4, 5, 7)
@@ -206,7 +208,9 @@
         ctx.ellipse(0, 0.2, W[1] * 0.96, W[1] * 0.85, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        _ov2Seg = 'calf';
         _limb(ctx, 17.5, W[1] * 0.96, W[3], isFemale ? 1.55 : 1.2, cc, ink, calfBare, false);
+        _ov2Seg = null;
 
         // Delicate hand-drawn anime knee dimple line instead of a closed circle
         ctx.strokeStyle = ink;

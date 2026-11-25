@@ -560,7 +560,7 @@
       const isFemale = cfg.gender === 'FEMALE';
       const r = f.rig;
       const bv = bodyV2For(cfg, isGhost), BO = bodyV2Offsets(bv); // BODY V2 proportions (12n), null = classic
-      _bv = bv;
+      _bv = bv; _ov2Cfg = bv ? cfg : null;
       _artMaleDraw = !isFemale && !isGhost;   // art-upgrade passes (see 12n), per gender
       _artFemaleDraw = isFemale && !isGhost;
 
@@ -686,7 +686,7 @@
       if (bv) ctx.restore();
 
       ctx.restore(); // End Spine hierarchy
-      _bv = null;
+      _bv = null; _ov2Cfg = null;
 
       // 6. SAKUGA CRESCENT INK-WASH SLASH SMEAR
       if (f.activeSlash && !isGhost) {

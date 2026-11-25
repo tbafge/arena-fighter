@@ -60,6 +60,7 @@
       ctx.clip();
       drawSculptedTorsoRaw(ctx, cfg, isFemale, r, skin, inkLine);
       drawOutfitDetail(ctx, cfg, isFemale, inkLine);
+      if (typeof outfitV2Torso === 'function') outfitV2Torso(ctx, cfg, isFemale, inkLine); // OUTFITS V2 (12zd)
       drawMaleTorsoDetail(ctx); // art-upgrade torso shading (male & female, each switchable)
       ctx.restore();
 
