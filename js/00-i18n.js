@@ -358,6 +358,21 @@
     };
 
     // name-carrying sentences (the name part is translated too when it is known)
+    // ---------- character presets (13l) + spectating (16 / 16c) ----------
+    Object.assign(ES, {
+      '⭐ Presets': '⭐ Presets', 'Presets': 'Presets', 'Character Presets': 'Presets de personaje',
+      "Save your fighter's whole look and build, then load it back any time. Your name never changes.": 'Guardá el look y la build completos de tu luchador y cargalos cuando quieras. Tu nombre nunca cambia.',
+      "Save this bot's whole look and build, then load it back any time. Your name never changes.": 'Guardá el look y la build completos de este bot y cargalos cuando quieras. Tu nombre nunca cambia.',
+      '⭐ Load': '⭐ Cargar', '💾 Overwrite': '💾 Sobrescribir', 'Save the current character over this preset': 'Guardar el personaje actual sobre este preset',
+      'Delete': 'Borrar', 'Rename': 'Renombrar', '＋ Save current character as a new preset': '＋ Guardar el personaje actual como preset nuevo',
+      // spectators
+      "You'll watch the match 1 s behind live. Take a free seat to play.": 'Vas a ver la partida con 1 s de retraso. Sentate en un lugar libre para jugar.',
+      '👁 To spectators': '👁 A espectadores', '👁 Spectate': '👁 Mirar', '👁 Spectating': '👁 Mirando', '🎮 Player': '🎮 Jugador',
+      '👁 SPECTATING · THE MATCH STARTS WHEN THE HOST BEGINS': '👁 MIRANDO · LA PARTIDA EMPIEZA CUANDO EL ANFITRIÓN ARRANQUE',
+      'You are spectating': 'Estás mirando', '{} s delay': '{} s de retraso', 'Player {}': 'Jugador {}',
+      'Blue {} · Player': 'Azul {} · Jugador', 'Only the host can move players': 'Solo el anfitrión puede mover jugadores',
+      '👑 Only the host can move players': '👑 Solo el anfitrión puede mover jugadores'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],
@@ -376,6 +391,15 @@
       [/^(.+) style$/, (m, n) => `Estilo ${tr(n)}`],
       [/^✨ \+(\d+) HP \((.+)\)$/, (m, a, l) => `✨ +${a} PV (${tr(l)})`],
       [/^Trial (\d+)\/(\d+): (.+)$/, (m, a, b, n) => `Desafío ${a}/${b}: ${tr(n)}`],
+      [/^Preset (\d+)$/, (m, n) => `Preset ${n}`],
+      [/^💾 Saved as “(.+)”$/, (m, n) => `💾 Guardado como “${n}”`],
+      [/^💾 Saved over “(.+)”$/, (m, n) => `💾 Guardado sobre “${n}”`],
+      [/^🗑 Deleted “(.+)”$/, (m, n) => `🗑 Borrado “${n}”`],
+      [/^⭐ Loaded “(.+)” · 🔒 one item you don’t own was set to default$/, (m, n) => `⭐ Cargado “${n}” · 🔒 un objeto que no tenés volvió al de por defecto`],
+      [/^⭐ Loaded “(.+)” · 🔒 (\d+) items you don’t own were set to default$/, (m, n, k) => `⭐ Cargado “${n}” · 🔒 ${k} objetos que no tenés volvieron a los de por defecto`],
+      [/^⭐ Loaded “(.+)”$/, (m, n) => `⭐ Cargado “${n}”`],
+      [/^👁 Spectators \((\d+)\)$/, (m, k) => `👁 Espectadores (${k})`],
+      [/^(.+) \(you\)$/, (m, n) => `${n} (vos)`],
       [/^(.+) (outfit)$/, (m, n) => `Atuendo ${tr(n).toLowerCase()}`]
     ];
 
