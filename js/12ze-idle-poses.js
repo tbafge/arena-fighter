@@ -27,7 +27,7 @@
           const lean = -0.03 + w * 0.015;
           return { bobY: 0.6 + w * 1.4, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: 0.08, headPitch: -0.07, headTilt: 0.04,
             hipSwayX: 0.8, pelvisTilt: 0.02,
-            legL_hip: 0.32, legL_knee: 0.1, legL_ankle: -0.42, legR_hip: -0.3, legR_knee: 0.12, legR_ankle: 0.18,
+            legL_hip: -0.3, legL_knee: 0.12, legL_ankle: 0.18, legR_hip: 0.3, legR_knee: 0.14, legR_ankle: -0.2,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.62, armBack_elbow: -1.35, coatFlare: 0.05 };
         } },
