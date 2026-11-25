@@ -143,6 +143,13 @@
         return;
       }
 
+      // Second class skill (Z, js/08g)
+      if (action === 'SKILL2') {
+        if (['IDLE', 'MOVE', 'DASH', 'ATTACK1', 'ATTACK2', 'ATTACK3'].includes(f.state)) startZSkill(f, opp);
+        else f.bufferedAction = 'SKILL2';
+        return;
+      }
+
       if (action === 'SPECIAL') {
         if (['IDLE', 'MOVE', 'DASH', 'ATTACK1', 'ATTACK2', 'ATTACK3'].includes(f.state)) {
           executeSpecialAbility(f, opp);

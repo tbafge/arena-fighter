@@ -401,6 +401,22 @@
       '⚔️ BEGIN FREE-FOR-ALL': '⚔️ EMPEZAR TODOS CONTRA TODOS', 'EVERYONE ELSE': 'TODOS LOS DEMÁS', 'Last One Standing': 'El Último en Pie',
       '🔥 Rival {} (FFA)': '🔥 Rival {} (TCT)'
     });
+    Object.assign(ES, { // Z skills (08g)
+      'Iaido Stance': 'Postura Iaido', 'Sheathe for {}s: the first attack that would hit you is countered with a launching slash (Chase ready)': 'Envainás {}s: el primer ataque que te iba a pegar recibe un corte que lo lanza (Persecución lista)',
+      'Shikigami Familiar': 'Shikigami Familiar', 'A paper fox fights beside you for {}s, echoing your basic attacks at half damage': 'Un zorro de papel pelea a tu lado {}s y repite tus ataques básicos con la mitad de daño',
+      'Earthbreaker Charge': 'Carga Rompetierra', 'Invulnerable shoulder charge that carries the first enemy and hurls them (wall splat near a wall)': 'Embestida invulnerable que arrastra al primer enemigo y lo arroja (contra la pared si hay una cerca)',
+      'Hammer Toss': 'Lanzamiento de Martillo', 'Boomerang hammer that hits going out and coming back; gain a shield equal to the damage dealt for {}s': 'Martillo bumerán que pega a la ida y a la vuelta; ganás un escudo igual al daño hecho por {}s',
+      'Gravity': 'Gravedad', 'The enemy nearest your cursor is crushed: damage + {}% slow for {}s. Recast once within {}s': 'El enemigo más cercano a tu cursor es aplastado: daño + {}% de lentitud por {}s. Relanzalo una vez en {}s',
+      'Smite': 'Castigo Divino', 'A pillar of light falls on your cursor after {}s: damage + blind (their attacks miss) for {}s': 'Un pilar de luz cae en tu cursor tras {}s: daño + ceguera (sus ataques fallan) por {}s',
+      'Thorn Lash Swing': 'Balanceo Espinoso', 'Whip onto a spot and swing there, hitting everyone on the way': 'Enganchás el látigo a un punto y te balanceás hasta ahí, golpeando a todos en el camino',
+      'Ricochet Shot': 'Disparo de Rebote', 'A shot that bounces off walls and cover up to {} times, +{}% damage per bounce': 'Un disparo que rebota en paredes y coberturas hasta {} veces, +{}% de daño por rebote',
+      'Soul Siphon': 'Sifón de Almas', 'Tether your target for {}s, draining HP to yourself; breaks if they get too far': 'Atás a tu objetivo {}s y le drenás vida; se corta si se aleja demasiado',
+      'Mirror Dance': 'Danza del Espejo', 'Hop back and leave a mirror image for {}s that repeats your basic attacks at half damage': 'Saltás hacia atrás y dejás un reflejo por {}s que repite tus ataques básicos con la mitad de daño',
+      'SKILL [Z]: READY': 'HABILIDAD [Z]: LISTA', 'SKILL [Z]: {}s': 'HABILIDAD [Z]: {}s', 'RECAST [Z]: {}s': 'RELANZAR [Z]: {}s', 'Skills': 'Habilidades',
+      '🗡️ IAIDO': '🗡️ IAIDO', '🗡️ IAIDO COUNTER! [SPACE: CHASE]': '🗡️ ¡CONTRA IAIDO! [ESPACIO: PERSEGUIR]', '🦊 SHIKIGAMI!': '🦊 ¡SHIKIGAMI!', '🐂 EARTHBREAKER!': '🐂 ¡ROMPETIERRA!', '🐂 CAUGHT!': '🐂 ¡ATRAPADO!',
+      '🌌 GRAVITY!': '🌌 ¡GRAVEDAD!', '🌌 GRAVITY ×{}!': '🌌 ¡GRAVEDAD ×{}!', '🌌 NO TARGET IN RANGE': '🌌 SIN OBJETIVO EN RANGO', '⚡ SMITE · BLINDED!': '⚡ ¡CASTIGO · CEGADO!', '🌫️ MISS (BLINDED)': '🌫️ FALLO (CEGADO)',
+      '🩸 SOUL SIPHON!': '🩸 ¡SIFÓN DE ALMAS!', '🩸 TOO FAR': '🩸 DEMASIADO LEJOS', '🩸 TETHER BROKEN': '🩸 LAZO ROTO', '🪞 MIRROR DANCE!': '🪞 ¡DANZA DEL ESPEJO!', '🎯 RICOCHET ×{}!': '🎯 ¡REBOTE ×{}!', '▼ SLOWED': '▼ RALENTIZADO'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

@@ -55,7 +55,7 @@ const N = MODE === '2v2' || MODE === 'ffa' ? 4 : 2;
       renderArenaAndScene = () => {}; drawMenuPreviews = () => {};
       let h = (i * 7777 + 99) >>> 0;
       const hr = () => { h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ (h >>> 15), h | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const KEYS = ['KeyQ', 'KeyE', 'KeyX', 'KeyC', 'KeyR', 'ShiftLeft', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+      const KEYS = ['KeyQ', 'KeyZ', 'KeyE', 'KeyX', 'KeyC', 'KeyR', 'ShiftLeft', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
       let n = 0;
       const gather = simGatherLocalInput;
       simGatherLocalInput = function () {

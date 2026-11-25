@@ -80,6 +80,7 @@
           ${_forgeStat('Ultimate', ((c.ultCharge || 1) - 0.55) / 0.55, '#facc15', pct(c.ultCharge || 1))}
         </div>
         <div class="fg-move"><kbd>Q</kbd><div><b>${q[0]}</b> <span class="fg-cd">${q[2]}s</span><p>${q[1]}</p></div></div>
+        ${(() => { const z = Z_INFO[c.id]; return z ? `<div class="fg-move"><kbd>Z</kbd><div><b>${z.icon} ${z.name}</b> <span class="fg-cd">${z.cd}s</span><p>${z.desc}</p></div></div>` : ''; })()}
         <div class="fg-move ult"><kbd>R</kbd><div><b>${ult.icon || ''} ${ult.name}</b><p>${ult.desc}</p></div></div>
         <div class="fg-perk">🌿 <b>${perk.name}</b> · ${perk.desc}</div>
         <details class="fg-keys"${forgeKeysOpen ? ' open' : ''} ontoggle="forgeKeysOpen = this.open">
@@ -89,7 +90,7 @@
             <span><kbd>LMB</kbd> Attack ×4</span><span><kbd>LMB×3 → RMB</kbd> Launch</span>
             <span><kbd>RMB</kbd> Guard / Parry</span><span><kbd>Space</kbd> Jump / Chase</span>
             <span><kbd>Shift</kbd> Dash</span><span><kbd>C</kbd> Throw</span>
-            <span><kbd>X</kbd> Combo Break</span><span><kbd>Q</kbd> Skill · <kbd>R</kbd> Ult</span>
+            <span><kbd>X</kbd> Combo Break</span><span><kbd>R</kbd> Ultimate</span><span><kbd>Q</kbd> <kbd>Z</kbd> Skills</span>
           </div>
         </details>
         <div class="fg-help" tabindex="0" aria-label="What the stats mean">?
@@ -452,6 +453,19 @@
           p1SpecTag.textContent = `SKILL [Q]: ${s1}s`;
           p1SpecTag.className = 'hud-chip off';
         }
+      }
+
+      // Z skill chip (08g)
+      const zTag = document.getElementById('hudP1ZTag'), zi = zInfo(f1);
+      if (zTag) {
+        zTag.style.display = zi ? '' : 'none';
+        let txt, cls;
+        if (f1.zRecast > 0) { txt = `RECAST [Z]: ${(f1.zRecast / 60).toFixed(1)}s`; cls = 'hud-chip fuchsia'; }
+        else if (f1.zCooldown <= 0) { txt = 'SKILL [Z]: READY'; cls = 'hud-chip sky'; }
+        else { txt = `SKILL [Z]: ${(f1.zCooldown / 60).toFixed(1)}s`; cls = 'hud-chip off'; }
+        if (zTag.textContent !== txt) zTag.textContent = txt;
+        if (zTag.className !== cls) zTag.className = cls;
+        zTag.title = zi ? zi.name : '';
       }
 
       const p2SpecTag = document.getElementById('hudP2SpecialTag');

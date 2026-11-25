@@ -99,13 +99,14 @@
           const a = Math.atan2(d.y - bot.y, d.x - bot.x);
           bot.state = 'MOVE';
           bot.facing = a;
-          bot.vx = Math.cos(a) * bot.moveSpeed * 0.92;
-          bot.vy = Math.sin(a) * bot.moveSpeed * 0.92;
+          bot.vx = Math.cos(a) * moveSpeedOf(bot) * 0.92;
+          bot.vy = Math.sin(a) * moveSpeedOf(bot) * 0.92;
           return;
         }
       }
 
-      // 5b. Soul Reaper: Reaper's Step / empowered ranged chain (08e)
+      // 5b. Z skill (08g), Soul Reaper: Reaper's Step / empowered ranged chain (08e)
+      if (aiZSkill(bot, target, dist)) return;
       if (aiReaper(bot, target, dist)) return;
       if (aiFan(bot, target, dist)) return;
 
@@ -148,8 +149,8 @@
           const a = Math.atan2(detour.y - bot.y, detour.x - bot.x);
           bot.state = 'MOVE';
           bot.facing = a;
-          bot.vx = Math.cos(a) * bot.moveSpeed * 0.92;
-          bot.vy = Math.sin(a) * bot.moveSpeed * 0.92;
+          bot.vx = Math.cos(a) * moveSpeedOf(bot) * 0.92;
+          bot.vy = Math.sin(a) * moveSpeedOf(bot) * 0.92;
         } else if (dist <= bot.classObj.range * 0.92) {
           bot.vx *= 0.6;
           bot.vy *= 0.6;
@@ -158,8 +159,8 @@
           }
         } else {
           bot.state = 'MOVE';
-          bot.vx = Math.cos(angToTarget) * bot.moveSpeed * 0.92;
-          bot.vy = Math.sin(angToTarget) * bot.moveSpeed * 0.92;
+          bot.vx = Math.cos(angToTarget) * moveSpeedOf(bot) * 0.92;
+          bot.vy = Math.sin(angToTarget) * moveSpeedOf(bot) * 0.92;
           if (dist > 280 && bot.dashCooldown <= 0 && simRand() < aggroChance * 0.35) {
             triggerPlayerAction(bot.slot, 'DASH');
           }

@@ -36,7 +36,7 @@ async function runScenario({ scen, frames, render, gfx, dumpAt, dumpPart }) {
   simHuman[0] = human;
   let h = (scen * 104729 + 7) >>> 0;
   const hr = () => { h = (h + 0x6D2B79F5) >>> 0; let t = Math.imul(h ^ (h >>> 15), h | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const KEYS = ['KeyQ', 'KeyE', 'KeyX', 'KeyC', 'KeyR', 'ShiftLeft', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
+  const KEYS = ['KeyQ', 'KeyZ', 'KeyE', 'KeyX', 'KeyC', 'KeyR', 'ShiftLeft', 'Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
   for (let i = 0; i < frames; i++) {
     if (human) {
       if (i % 18 === 0) for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) keys[k] = hr() < 0.3;

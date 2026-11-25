@@ -112,6 +112,8 @@
         this.wakeUpIframes = false; // set by an Air Finisher: i-frames when getting back up
         this.comboBreakCooldown = 0; // 12 seconds (720 frames at 60fps)
         this.specialCooldown = 0;    // Class Q Special Ability cooldown
+        this.zCooldown = 0; this.zRecast = 0; this.zCarry = -1; this.iaidoUsed = false; // Z skill (08g)
+        this.slowTimer = 0; this.blindTimer = 0;                                       // Gravity slow / Smite blind
         this.shieldHp = 0;           // Titan Berserker 30% HP Shield
         this.shieldTimer = 0;        // 8 seconds (480 frames) shield duration
         this.maxShieldHp = Math.round(this.maxHp * 0.30);

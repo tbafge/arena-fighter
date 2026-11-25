@@ -1273,6 +1273,10 @@
           drawFanVortex(ctx, proj);
           continue;
         }
+        if (Z_PROJ_KINDS.includes(proj.kind)) {
+          drawZProjectile(ctx, proj);
+          continue;
+        }
         const pIso = toIso(proj.x, proj.y, proj.z);
         const shadowIso = toIso(proj.x, proj.y, 0);
 

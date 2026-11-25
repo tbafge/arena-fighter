@@ -42,7 +42,7 @@ async function run({ scen, frames, inputs, rbChance }) {
       let press = 0;
       if (r < 0.10) press = 1 << 0;               // ATTACK
       else if (r < 0.13) press = 1 << 1;          // GUARD
-      else if (r < 0.20) press = 1 << Math.floor(2 + hr() * 8); // SPECIAL..JUMP or direction tap
+      else if (r < 0.20) press = 1 << Math.floor(2 + hr() * 9); // SPECIAL..JUMP, SKILL2 (Z) or direction tap
       rec = { move, ax: Math.round(o.x + (hr() - 0.5) * 80), ay: Math.round(o.y + (hr() - 0.5) * 80), held: heldQ ? IN_HELD_Q : 0, press };
       log[frame] = rec;
     }

@@ -20,7 +20,7 @@
     const IN_W = 1, IN_A = 2, IN_S = 4, IN_D = 8;
     const IN_HELD_Q = 1, IN_HELD_LMB = 2, IN_HELD_RMB = 4;
     // press bits, dispatched in this fixed order every frame
-    const IN_PRESS_ACTIONS = ['ATTACK', 'GUARD', 'SPECIAL', 'HEAVY_LAUNCH', 'COMBO_BREAK', 'THROW', 'ULTIMATE', 'DASH', 'JUMP'];
+    const IN_PRESS_ACTIONS = ['ATTACK', 'GUARD', 'SPECIAL', 'HEAVY_LAUNCH', 'COMBO_BREAK', 'THROW', 'ULTIMATE', 'DASH', 'JUMP', 'SKILL2'];
     const IN_PRESS_DIR = 1 << IN_PRESS_ACTIONS.length; // a WASD key went down (Chase Pursuit / wall tech)
     function emptyInput() { return { move: 0, ax: 0, ay: 0, held: 0, press: 0 }; }
     const simInputs = [emptyInput(), emptyInput(), emptyInput(), emptyInput()];
@@ -30,7 +30,7 @@
     let _localPress = 0;                      // presses collected by the event handlers since the last sim step
 
     function _pressBit(action) { return 1 << IN_PRESS_ACTIONS.indexOf(action); }
-    const _KEY_ACTIONS = { KeyQ: 'SPECIAL', KeyE: 'HEAVY_LAUNCH', KeyX: 'COMBO_BREAK', KeyC: 'THROW', KeyR: 'ULTIMATE', ShiftLeft: 'DASH', Space: 'JUMP' };
+    const _KEY_ACTIONS = { KeyZ: 'SKILL2', KeyQ: 'SPECIAL', KeyE: 'HEAVY_LAUNCH', KeyX: 'COMBO_BREAK', KeyC: 'THROW', KeyR: 'ULTIMATE', ShiftLeft: 'DASH', Space: 'JUMP' };
 
     // Start of every sim step: build the local player's record for this frame
     function simGatherLocalInput() {

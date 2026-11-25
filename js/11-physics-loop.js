@@ -250,8 +250,8 @@
           const mv = getMoveVector(f.slot);
           if (mv.active) {
             f.state = 'MOVE';
-            f.vx = mv.x * f.moveSpeed;
-            f.vy = mv.y * f.moveSpeed;
+            f.vx = mv.x * moveSpeedOf(f);
+            f.vy = mv.y * moveSpeedOf(f);
           } else {
             f.state = 'IDLE';
             f.vx *= 0.72;
@@ -899,6 +899,7 @@
         updateReaper(f, opp);
         updateReaperFloatVictim(f);
         updateFan(f, opp);
+        updateZSkill(f, opp);
 
         // Check active attack hitboxes against every enemy (target first; a swing connects with one enemy)
         for (const e of hitOrder(f)) checkHitDetection(f, e);
@@ -948,7 +949,7 @@
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const proj = projectiles[i];
         // City cover soaks up projectiles at ground level (ultimate shells / Gale Scar pass over it)
-        if (proj.kind !== 'ultshell' && proj.kind !== 'fanUlt' && proj.kind !== 'fanVortex' && proj.kind !== 'pillar' && projectileInCover(proj.x, proj.y, proj.z || 0)) {
+        if (proj.kind !== 'ultshell' && proj.kind !== 'fanUlt' && proj.kind !== 'fanVortex' && proj.kind !== 'pillar' && !Z_PROJ_KINDS.includes(proj.kind) && projectileInCover(proj.x, proj.y, proj.z || 0)) {
           spawnHitSparks(proj.x, proj.y, proj.z || 30, '#cbd5e1', 10, 6);
           projectiles.splice(i, 1);
           continue;
@@ -972,6 +973,10 @@
         }
         if (proj.kind === 'fanVortex') {
           if (updateFanVortex(proj)) projectiles.splice(i, 1);
+          continue;
+        }
+        if (Z_PROJ_KINDS.includes(proj.kind)) { // Z skills (08g)
+          if (updateZProjectile(proj)) projectiles.splice(i, 1);
           continue;
         }
         const attacker = fighters[proj.ownerSlot];

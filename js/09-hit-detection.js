@@ -148,8 +148,15 @@
         return;
       }
 
+      // Blinded by Smite (08g): this swing misses
+      if (attacker.blindTimer > 0) {
+        attacker.hasHitCurrentSwing = true;
+        spawnCallout(defender.x, defender.y, defender.z + 35, '🌫️ MISS (BLINDED)', '#fef08a', 0.95);
+        return;
+      }
       // Check Defender Dash/Dodge i-frames (0.3s invulnerability)
       if (defender.iframeTimer > 0) {
+        if (defender.state === 'ZSK_IAIDO' && zIaidoCounter(defender, attacker)) { attacker.hasHitCurrentSwing = true; return; } // Kensei Iaido (08g)
         attacker.hasHitCurrentSwing = true;
         sfx.play('chase');
         spawnCallout(defender.x, defender.y, defender.z + 35, '💨 DODGED! (I-FRAME)', '#38bdf8', 1.1);
