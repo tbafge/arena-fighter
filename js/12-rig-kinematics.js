@@ -684,6 +684,7 @@
       if (bv) { ctx.save(); ctx.translate(0, -BO.dTop - 60); ctx.scale(bv.A, bv.A); ctx.translate(0, 60); }
       drawWeaponAndFrontArm(ctx, cfg, f.classObj.id, isFemale, r, f.animTime, skin, inkLine, f.activeSlash);
       if (bv) ctx.restore();
+      if (typeof drawWhipDrape === 'function') drawWhipDrape(ctx); // idle pose: whip over the shoulder (12d)
 
       ctx.restore(); // End Spine hierarchy
       _bv = null; _ov2Cfg = null;
