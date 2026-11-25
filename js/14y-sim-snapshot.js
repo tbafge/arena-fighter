@@ -19,6 +19,7 @@
       gameMode: [() => gameMode, v => { gameMode = v; }],
       currentArena: [() => currentArena, v => { currentArena = v; }],
       is2v2: [() => is2v2, v => { is2v2 = v; }],
+      isFFA: [() => isFFA, v => { isFFA = v; }],
       aiDifficulty: [() => aiDifficulty, v => { aiDifficulty = v; }],
       roundNumber: [() => roundNumber, v => { roundNumber = v; }],
       roundTimer: [() => roundTimer, v => { roundTimer = v; }],

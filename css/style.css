@@ -778,3 +778,9 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .preset-btns { display: flex; gap: 4px; flex-wrap: wrap; }
 .preset-new { padding: 10px; border-radius: 10px; border: 1px dashed rgba(245, 197, 66, 0.5); color: #fde68a; font-weight: 800; font-size: 12.5px; background: rgba(245, 197, 66, 0.06); }
 .preset-new:hover { background: rgba(245, 197, 66, 0.14); }
+
+/* Free-for-all HUD: the small bar under yours is a rival too */
+#combatHud.ffa #hudP1MateBar { background: linear-gradient(to right, #e11d48, #ec4899); }
+.setup-ffa #fighterCard-2 { border-color: rgba(251, 113, 133, 0.5); }
+.setup-ffa #setupLabel-2 { color: #fda4af; }
+.setup-ffa #setupVsDivider { display: none; }

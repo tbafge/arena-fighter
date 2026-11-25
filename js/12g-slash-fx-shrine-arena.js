@@ -666,7 +666,7 @@
             ctx.lineTo(shadowIso.isoX, shadowIso.isoY);
             ctx.stroke();
           } else if (!f.mageSlammed && !f.orbSlammed) {
-            ctx.strokeStyle = f.team === localSlot % 2 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 113, 133, 0.45)';
+            ctx.strokeStyle = f.team === myTeam() ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 113, 133, 0.45)';
             ctx.lineWidth = 1.6;
             ctx.setLineDash([5, 5]);
             ctx.beginPath();

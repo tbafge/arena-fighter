@@ -45,7 +45,7 @@
         this.vx = 0;
         this.vy = 0;
         this.vz = 0;
-        this.facing = this.team === 0 ? -Math.PI / 4 : (3 * Math.PI) / 4;
+        this.facing = (typeof isFFA !== 'undefined' && isFFA) ? Math.atan2(-this.y, -this.x) : (this.team === 0 ? -Math.PI / 4 : (3 * Math.PI) / 4);
 
         this.hp = this.maxHp;
         this.displayDamageHp = this.maxHp;

@@ -117,8 +117,10 @@
                 const lines = roundStats ? roundStats.lines : null;
                 const dealt = t => lines ? fighters.filter(f => f.team !== t).reduce((s, f) => s + lines[f.slot].taken, 0) : 0;
                 const hpPct = t => { const fs = fighters.filter(f => f.team === t); const m = fs.reduce((s, f) => s + f.maxHp, 0) || 1; return fs.reduce((s, f) => s + Math.max(0, f.hp), 0) / m; };
-                const d0 = dealt(0), d1 = dealt(1);
-                handleRoundEnd(d0 !== d1 ? (d0 > d1 ? 0 : 1) : (hpPct(0) >= hpPct(1) ? 0 : 1));
+                const teams = [...new Set(fighters.filter(f => f.state !== 'KO' && f.hp >= 1).map(f => f.team))].sort((a, b) => a - b); // teams still standing (2, or up to 4 in free-for-all)
+                let best = teams[0];
+                for (const t of teams.slice(1)) { const dt = dealt(t), db = dealt(best); if (dt > db || (dt === db && hpPct(t) > hpPct(best))) best = t; }
+                handleRoundEnd(best);
               }
             }
           }

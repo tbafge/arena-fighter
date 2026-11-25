@@ -396,6 +396,11 @@
       'Lifesteal': 'Robo de Vida', 'Heal {}% of the damage you deal': 'Te curás el {}% del daño que hacés', 'Second Wind': 'Segundo Aire', 'Heal {}% HP now': 'Curás {}% de vida ya',
       'Pick a boon for round {}': 'Elegí una mejora para la ronda {}', '({} shapes)': '({} formas)', 'Endless': 'Infinito'
     });
+    Object.assign(ES, { // free-for-all
+      'Free-for-all': 'Todos contra todos', 'FFA': 'TCT', 'Free-for-all: {} fighters, everyone for themselves': 'Todos contra todos: {} luchadores, cada uno por su cuenta',
+      '⚔️ BEGIN FREE-FOR-ALL': '⚔️ EMPEZAR TODOS CONTRA TODOS', 'EVERYONE ELSE': 'TODOS LOS DEMÁS', 'Last One Standing': 'El Último en Pie',
+      '🔥 Rival {} (FFA)': '🔥 Rival {} (TCT)'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

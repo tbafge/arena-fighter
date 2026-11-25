@@ -743,6 +743,9 @@
         camera.shake = 24;
         sfx.play('gong');
         spawnCallout(victim.x, victim.y, victim.z + 40, '💀 SOVEREIGN DEFEATED!', '#e11d48', 1.5);
-        if (teamEliminated(victim.team)) handleRoundEnd(1 - victim.team); // round ends when a whole team is down
+        if (isFFA) { // free-for-all: the round ends when one fighter is left standing
+          const alive = fighters.filter(f => f.state !== 'KO' && f.hp >= 1);
+          if (alive.length <= 1) handleRoundEnd(alive.length ? alive[0].team : victim.team);
+        } else if (teamEliminated(victim.team)) handleRoundEnd(1 - victim.team); // round ends when a whole team is down
       }
     }

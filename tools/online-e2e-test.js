@@ -1,6 +1,6 @@
 // Online end-to-end test: real rooms on the local matchmaker + direct WebRTC connections between browser pages.
 // Needs the Worker running locally:  npx wrangler dev --port 8787   (after python3 build.py)
-// Usage: node tools/online-e2e-test.js [1v1|2v2|2v2bots] [seconds=60]     (env ONLINE_URL=http://127.0.0.1:8787)
+// Usage: node tools/online-e2e-test.js [1v1|2v2|2v2bots|ffa] [seconds=60]     (env ONLINE_URL=http://127.0.0.1:8787)
 // Pages: host creates a room (Battle · Multiplayer), the others join with the code. Drawing is switched off in the
 // match (timing), every page has a scripted player. Checks: everybody connected, same match on every page (same
 // arena / roster / seats), confirmed checksums agree, no desync, all finish the same way.
@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const MODE = process.argv[2] || '1v1';
 const SECS = Number(process.argv[3]) || 60;
 const BASE = process.env.ONLINE_URL || 'http://127.0.0.1:8787';
-const N = MODE === '2v2' ? 4 : 2;
+const N = MODE === '2v2' || MODE === 'ffa' ? 4 : 2;
 
 (async () => {
   const b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
@@ -24,7 +24,7 @@ const N = MODE === '2v2' ? 4 : 2;
   const [host, ...guests] = pages;
   const out = {};
   // host: Battle · Multiplayer creates the room
-  await host.evaluate(mode => { openBattleOnline(); if (mode === '1v1' || mode === 'flow') setBattleMode(false); }, MODE);
+  await host.evaluate(mode => { openBattleOnline(); if (mode === '1v1' || mode === 'flow') setBattleMode(false); if (mode === 'ffa') setBattleMode('FFA'); }, MODE);
   await host.waitForFunction(() => online.id > 0, null, { timeout: 15000 });
   const code = await host.evaluate(() => onlineRoomCode);
   out.code = code;
@@ -77,7 +77,7 @@ const N = MODE === '2v2' ? 4 : 2;
   await host.evaluate(() => startBattle());
   await Promise.all(pages.map(p => p.waitForFunction(() => !!netSession, null, { timeout: 10000 }).catch(() => {})));
   out.started = await Promise.all(pages.map(p => p.evaluate(() => netSession ? { slot: localSlot, humans: netSession.humans.join(''), delay: netSession.delay,
-    roster: fighters.map(f => f.name + ':' + f.classObj.id).join(' '), arena: currentArena + '_' + arenaTime[currentArena], hudLeft: document.getElementById('hudP1Name').textContent } : null)));
+    roster: fighters.map(f => f.name + ':' + f.classObj.id).join(' '), ffa: isFFA, teams: fighters.map(f => f.team).join(''), arena: currentArena + '_' + arenaTime[currentArena], hudLeft: document.getElementById('hudP1Name').textContent } : null)));
 
   if (MODE === 'flow') { // rematch mid-way, then a guest disconnects
     await host.waitForTimeout(4000);

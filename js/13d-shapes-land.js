@@ -126,7 +126,7 @@
       pveEndlessPrompt(false);
       if (currentArena !== 'SHAPES') pveSavedArena = currentArena;
       gameMode = 'PVE';
-      is2v2 = false;
+      is2v2 = false; isFFA = false;
       seedMatch();
       pveStage = i;
       pveWave = 0;
@@ -502,7 +502,7 @@
       currentArena = 'SHAPES';
       enterMenuScene();
       gameMode = 'PVE';
-      is2v2 = false;
+      is2v2 = false; isFFA = false;
       uiScreen = 'PVE';
       _setShown('pveScreen', true);
       renderPveStages();

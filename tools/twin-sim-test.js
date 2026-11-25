@@ -24,7 +24,7 @@ async function runScenario({ scen, frames, render, gfx, dumpAt, dumpPart }) {
   nextMatchSeed = 1000 + scen;
   const pve = scen % 5 === 4; // every 5th scenario: Shapes Land (stage by scenario)
   for (let k = 0; k < 5; k++) pveCleared[k] = true;
-  if (pve) startPveStage(Math.min(4, Math.floor(scen / 5))); else if (scen % 2 === 0) startRandom2v2(); else startRandomMatch();
+  if (pve) startPveStage(Math.min(4, Math.floor(scen / 5))); else if (scen % 6 === 5) startRandomFFA(); else if (scen % 2 === 0) startRandom2v2(); else startRandomMatch(); // scen 5, 11...: free-for-all
   Math.random = nativeRandom;
   setGfxLevel(gfx, false);
   const roster = fighters.map(f => f.classObj.id).join(',') + ' @' + currentArena + '_' + arenaTime[currentArena];

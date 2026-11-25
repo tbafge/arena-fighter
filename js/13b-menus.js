@@ -61,8 +61,9 @@
       startMatch();
     }
 
-    function setBattleMode(twoVtwo) {
-      is2v2 = !!twoVtwo;
+    function setBattleMode(mode) { // false = 1v1, true = 2v2, 'FFA' = free-for-all (4 fighters, everyone for themselves)
+      isFFA = mode === 'FFA';
+      is2v2 = !!mode;
       sfx.play('ui');
       refreshSetupScreen();
     }
@@ -95,6 +96,7 @@
       gameMode = 'AI';
       opponentSource = 'RANDOM';
       is2v2 = true;
+      if (!startRandom2v2.ffa) isFFA = false;
       rollRandomBot();
       const used = [fighterConfigs[0].name, randomBotConfig.name];
       for (const slot of [2, 3]) {
@@ -113,13 +115,16 @@
     function startRandomMatch() {
       gameMode = 'AI';
       opponentSource = 'RANDOM';
-      is2v2 = false;
+      is2v2 = false; isFFA = false;
       rollRandomBot();
       const arena = _pick(SETUP_ARENAS);
       arenaTime[arena] = Math.random() < 0.5 ? 'DAY' : 'NIGHT';
       setArena(arena);
       startMatch();
     }
+
+    // Quick start (used by tests): free-for-all with 3 random bots
+    function startRandomFFA() { isFFA = true; startRandom2v2.ffa = true; try { startRandom2v2(); } finally { startRandom2v2.ffa = false; } }
 
     // "Random match" = every bot in this match is random and the arena was random too
     function isRandomMatch() {
@@ -215,7 +220,7 @@
     }
 
     function openSetup(mode, source, twoVtwo) {
-      if (mode) { gameMode = mode; is2v2 = !!twoVtwo && mode === 'AI'; }
+      if (mode) { gameMode = mode; is2v2 = !!twoVtwo && mode === 'AI'; isFFA = is2v2 && twoVtwo === 'FFA'; }
       if (source) {
         opponentSource = source;
         if (source === 'RANDOM') rollRandomBot(); // a fresh random opponent every time you pick it from the menu
@@ -242,7 +247,7 @@
         if (t) t.style.display = slot === i ? '' : 'none';
       });
       const p2 = document.getElementById('tabP2');
-      if (p2) p2.textContent = is2v2 ? '🔥 Rival 1 (2v2)' : '🔥 Your Bot (Crimson)';
+      if (p2) p2.textContent = isFFA ? '🔥 Rival 1 (FFA)' : is2v2 ? '🔥 Rival 1 (2v2)' : '🔥 Your Bot (Crimson)';
       selectForgeTab(slot);
       const done = document.getElementById('enterArenaBtn');
       if (done) done.textContent = forgeReturnTo === 'SETUP' ? '✓ DONE — BACK TO SETUP' : '✓ DONE';
@@ -275,16 +280,18 @@
       const isAI = gameMode === 'AI';
       const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setText('setupTitle', isAI ? 'BATTLE' : 'TRAINING');
-      setText('setupModeLabel', isAI ? (is2v2 ? '2v2 · Best of 3' : '1v1 · Best of 3') : 'Infinite-HP dummy, no timer');
-      setText('setupStartBtn', isAI ? (is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL') : '🎯 START TRAINING');
+      setText('setupModeLabel', isAI ? (isFFA ? 'Free-for-all · Best of 3' : is2v2 ? '2v2 · Best of 3' : '1v1 · Best of 3') : 'Infinite-HP dummy, no timer');
+      setText('setupStartBtn', isAI ? (isFFA ? '⚔️ BEGIN FREE-FOR-ALL' : is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL') : '🎯 START TRAINING');
+      setText('setupLabel-2', isFFA ? 'Rival 2 · Bot' : 'Your Ally · Bot');
+      setText('setupLabel-3', isFFA ? 'Rival 3 · Bot' : 'Rival 2 · Bot');
       setText('setupOppLabel', isAI ? (is2v2 ? 'Rival 1 · Bot' : 'Opponent · Bot') : 'Training Dummy · Your Bot');
       const modeRow = document.getElementById('battleModeRow'); if (modeRow) modeRow.style.display = isAI ? 'flex' : 'none';
-      [['battleMode-1v1', !is2v2], ['battleMode-2v2', is2v2]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) b.className = on ? 'on' : ''; });
+      [['battleMode-1v1', !is2v2], ['battleMode-2v2', is2v2 && !isFFA], ['battleMode-FFA', isFFA]].forEach(([id, on]) => { const b = document.getElementById(id); if (b) b.className = on ? 'on' : ''; });
       const rCard = document.getElementById('arenaCard-RANDOM');
       if (rCard) { rCard.style.display = isAI ? '' : 'none'; rCard.classList.toggle('selected', isAI && arenaRandom); }
       setText('arenaHint', isAI ? (arenaRandom ? 'Random stage & time · or pick one' : 'Pick a stage and its time of day') : 'Pick a stage and its time of day');
       [2, 3].forEach(i => { const c = document.getElementById('fighterCard-' + i); if (c) c.style.display = is2v2 ? 'flex' : 'none'; });
-      const ss = document.getElementById('setupScreen'); if (ss) ss.classList.toggle('setup-2v2', is2v2);
+      const ss = document.getElementById('setupScreen'); if (ss) { ss.classList.toggle('setup-2v2', is2v2); ss.classList.toggle('setup-ffa', isFFA); }
       setText('setupOppActionBtn', '✎ Edit');
       const diff = document.getElementById('setupDifficulty');
       if (diff) diff.style.display = isAI ? 'flex' : 'none';

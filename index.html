@@ -296,6 +296,7 @@
           <div id="battleModeRow" class="mode-toggle">
             <button id="battleMode-1v1" onclick="setBattleMode(false)">1v1</button>
             <button id="battleMode-2v2" onclick="setBattleMode(true)">2v2</button>
+            <button id="battleMode-FFA" onclick="setBattleMode('FFA')" title="Free-for-all: 4 fighters, everyone for themselves">FFA</button>
           </div>
         </div>
         <div class="fighter-card border-cyan-400/50">
@@ -314,14 +315,14 @@
         <div id="fighterCard-2" class="fighter-card border-teal-400/50 hidden">
           <canvas class="fighter-portrait" id="setupPortrait-2"></canvas>
           <div class="min-w-0 flex-1">
-            <div class="text-[10px] uppercase tracking-widest text-teal-300">Your Ally · Bot</div>
+            <div id="setupLabel-2" class="text-[10px] uppercase tracking-widest text-teal-300">Your Ally · Bot</div>
             <div id="setupName-2" class="font-cinzel font-black text-base text-white truncate">—</div>
             <div id="setupClass-2" class="text-xs text-slate-300 truncate">—</div>
             <div id="setupPerk-2" class="text-[11px] text-amber-300/90 truncate">—</div>
             <div id="setupBotBtns-2" class="bot-btns"></div>
           </div>
         </div>
-        <div class="text-center font-cinzel font-black text-rose-400 tracking-widest text-sm">VS</div>
+        <div id="setupVsDivider" class="text-center font-cinzel font-black text-rose-400 tracking-widest text-sm">VS</div>
         <div class="fighter-card border-rose-400/50">
           <canvas class="fighter-portrait" id="setupPortrait-1"></canvas>
           <div class="min-w-0 flex-1">
@@ -335,7 +336,7 @@
         <div id="fighterCard-3" class="fighter-card border-rose-400/50 hidden">
           <canvas class="fighter-portrait" id="setupPortrait-3"></canvas>
           <div class="min-w-0 flex-1">
-            <div class="text-[10px] uppercase tracking-widest text-rose-300">Rival 2 · Bot</div>
+            <div id="setupLabel-3" class="text-[10px] uppercase tracking-widest text-rose-300">Rival 2 · Bot</div>
             <div id="setupName-3" class="font-cinzel font-black text-base text-white truncate">—</div>
             <div id="setupClass-3" class="text-xs text-slate-300 truncate">—</div>
             <div id="setupPerk-3" class="text-[11px] text-amber-300/90 truncate">—</div>

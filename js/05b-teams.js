@@ -6,6 +6,11 @@
     //   Attacks only ever hit enemies; landing a hit makes that enemy your target (so Chase/Dunk follow it).
     // ============================================================================
     let is2v2 = false;
+    // Free-for-all: 4 fighters like 2v2 (is2v2 stays true for the 4-seat plumbing), but every fighter is its own team
+    let isFFA = false;
+    function applyTeams() { for (const f of fighterPool) f.team = isFFA ? f.slot : f.slot % 2; }
+    function myTeam() { const me = fighters[localSlot]; return me ? me.team : localSlot % 2; }
+    function teamMode() { return is2v2 && !isFFA; } // real teams of two
 
     function isAliveF(f) { return !!f && f.state !== 'KO'; }
     // Fan shares the Onmyo Mystic's mid-range kit plumbing: ranged Chase (air hold), remote dunk, aim cone
@@ -111,7 +116,7 @@
     // Floor ring colour: you = blue, your ally = teal, opponents = rose
     function fighterRingColor(f) {
       if (f.slot === localSlot) return '#38bdf8';
-      return f.team === localSlot % 2 ? '#2dd4bf' : '#fb7185';
+      return f.team === myTeam() ? '#2dd4bf' : '#fb7185';
     }
 
     // 2v2: little HP bar over every fighter + a marker over the enemy you are targeting
@@ -133,7 +138,7 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#090612';
       ctx.strokeText(f.name, x, y - 5);
-      ctx.fillStyle = f.slot === localSlot ? '#bae6fd' : (f.team === localSlot % 2 ? '#99f6e4' : '#fecdd3');
+      ctx.fillStyle = f.slot === localSlot ? '#bae6fd' : (f.team === myTeam() ? '#99f6e4' : '#fecdd3');
       ctx.fillText(f.name, x, y - 5);
       // Your current target
       if (gameState === 'PLAYING' && fighters[localSlot] && fighters[localSlot].state !== 'KO' && oppOf(fighters[localSlot]) === f) {

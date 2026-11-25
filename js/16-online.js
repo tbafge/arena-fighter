@@ -127,7 +127,7 @@
 
     // host: the room settings everybody sees (mode, arena, bots, difficulty)
     function onlineCollectSettings() {
-      return { is2v2, arena: currentArena, time: arenaTime[currentArena], arenaRandom, difficulty: aiDifficulty,
+      return { is2v2, ffa: isFFA, arena: currentArena, time: arenaTime[currentArena], arenaRandom, difficulty: aiDifficulty,
         bots: { 1: onlineSlots[1] === 'BOT', 2: onlineSlots[2] === 'BOT', 3: onlineSlots[3] === 'BOT' } };
     }
     function onlineSendSettings() {
@@ -140,6 +140,7 @@
     }
     function onlineApplySettings(st) {
       is2v2 = !!st.is2v2;
+      isFFA = is2v2 && !!st.ffa;
       aiDifficulty = st.difficulty || aiDifficulty;
       arenaRandom = !!st.arenaRandom;
       if (!arenaRandom && st.arena) { arenaTime[st.arena] = st.time || 'DAY'; if (currentArena !== st.arena) setArena(st.arena); }
@@ -319,7 +320,7 @@
         cfg.name = name; used.push(name);
         configs[seat] = cfg;
       }
-      const setup = { seed: newMatchSeed() || 1, is2v2, arena, time, difficulty: aiDifficulty, humans, configs, version: GAME_VERSION };
+      const setup = { seed: newMatchSeed() || 1, is2v2, ffa: isFFA, arena, time, difficulty: aiDifficulty, humans, configs, version: GAME_VERSION };
       onlineSend({ t: 'start', setup });
     }
 
@@ -332,6 +333,7 @@
       onlineMatchSetup = setup;
       gameMode = 'AI';
       is2v2 = !!setup.is2v2;
+      isFFA = is2v2 && !!setup.ffa;
       aiDifficulty = setup.difficulty;
       arenaTime[setup.arena] = setup.time;
       setArena(setup.arena);
@@ -407,6 +409,7 @@
       onlineSend({ t: 'move', id, seat });
     }
     const ONLINE_SEAT_NAMES = { 0: 'Blue 1', 2: 'Blue 2', 1: 'Red 1', 3: 'Red 2' };
+    const ONLINE_FFA_SEAT_NAMES = { 0: 'Player 1', 1: 'Player 2', 2: 'Player 3', 3: 'Player 4' };
     function onlineRenderSpectators() {
       const panel = document.getElementById('onlineRoomPanel');
       if (!panel) return;
@@ -419,7 +422,7 @@
       box.innerHTML = `<div class="online-room-label">👁 Spectators (${specs.length})</div>` + specs.map(p => {
         const me = p.id === online.id;
         let btns = '';
-        if (host) btns = seats.map(s => `<button class="bot-btn" onclick="onlineMove(${p.id}, ${s})">${onlineHumanAt(s) ? '⇄' : '→'} ${is2v2 ? ONLINE_SEAT_NAMES[s] : (s === 0 ? 'Player 1' : 'Player 2')}</button>`).join('');
+        if (host) btns = seats.map(s => `<button class="bot-btn" onclick="onlineMove(${p.id}, ${s})">${onlineHumanAt(s) ? '⇄' : '→'} ${isFFA ? ONLINE_FFA_SEAT_NAMES[s] : is2v2 ? ONLINE_SEAT_NAMES[s] : (s === 0 ? 'Player 1' : 'Player 2')}</button>`).join('');
         return `<div class="online-spec-row"><span class="online-spec-name">${_escHtml(p.name)}${p.id === online.host ? ' 👑' : ''}${me ? ' (you)' : ''}</span><span class="online-spec-btns">${btns}</span></div>`;
       }).join('') + (onlineAmSpectator() ? `<div class="online-room-hint">You'll watch the match 1 s behind live. Take a free seat to play.</div>` : '');
     }
@@ -484,17 +487,17 @@
           onlineSendProfile();
           onlineSendSettings();
           const nSpec = onlineSpectators().length;
-          setText('setupModeLabel', `Room ${onlineRoomCode} · ${is2v2 ? '2v2' : '1v1'} · ${onlineSeated().length}/${is2v2 ? 4 : 2} players` +
+          setText('setupModeLabel', `Room ${onlineRoomCode} · ${isFFA ? 'Free-for-all' : is2v2 ? '2v2' : '1v1'} · ${onlineSeated().length}/${is2v2 ? 4 : 2} players` +
             (nSpec ? ` · 👁 ${nSpec}` : '') + (spectating ? ' · You are spectating' : '') + (host ? ' · You are the host' : ''));
         } else {
           setText('setupModeLabel', `Room ${onlineRoomCode} · Connecting…`);
         }
         const kind = d => { const st = onlineSeatState(d ^ mine); return st === 'BOT' ? 'Bot' : 'Player'; };
         const lab = (sel, t) => { const el = document.querySelector(sel); if (el) el.textContent = t; };
-        lab('#fighterCard-2 .uppercase', `Your Ally · ${kind(2)}`);
-        lab('#fighterCard-3 .uppercase', `Rival 2 · ${kind(3)}`);
+        lab('#fighterCard-2 .uppercase', isFFA ? `Rival 2 · ${kind(2)}` : `Your Ally · ${kind(2)}`);
+        lab('#fighterCard-3 .uppercase', `${isFFA ? 'Rival 3' : 'Rival 2'} · ${kind(3)}`);
         setText('setupOppLabel', is2v2 ? `Rival 1 · ${kind(1)}` : 'Opponent · Player');
-        setText('setupYouLabel', spectating ? (is2v2 ? 'Blue 1 · Player' : 'Player 1') : 'You');
+        setText('setupYouLabel', spectating ? (isFFA ? 'Player 1' : is2v2 ? 'Blue 1 · Player' : 'Player 1') : 'You');
         const edit = document.getElementById('setupEditBtn'); if (edit) edit.style.display = spectating ? 'none' : '';
         for (let d = spectating ? 0 : 1; d < (is2v2 ? 4 : 2); d++) {
           const seat = d ^ mine, h = onlineHumanAt(seat), st = onlineSeatState(seat);
@@ -558,7 +561,7 @@
             const seatsFull = onlineActiveSeats().every(s => onlineSeatState(s) !== 'WAIT');
             start.disabled = !ready;
             start.classList.toggle('waiting', !ready);
-            start.textContent = ready ? (is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL')
+            start.textContent = ready ? (isFFA ? '⚔️ BEGIN FREE-FOR-ALL' : is2v2 ? '⚔️ BEGIN 2v2' : '⚔️ BEGIN DUEL')
               : (!seatsFull ? '⏳ WAITING FOR PLAYERS…' : (!onlineEveryoneLinked() ? '🔗 CONNECTING PLAYERS…' : '⏳ WAITING FOR EVERYONE TO BE READY…'));
           }
         }

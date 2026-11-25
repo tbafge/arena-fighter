@@ -17,6 +17,7 @@
       onlineMatchSetup = setup;
       gameMode = 'AI';
       is2v2 = !!setup.is2v2;
+      isFFA = is2v2 && !!setup.ffa;
       aiDifficulty = setup.difficulty;
       arenaTime[setup.arena] = setup.time;
       setArena(setup.arena);

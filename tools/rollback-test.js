@@ -23,7 +23,7 @@ async function run({ scen, frames, inputs, rbChance }) {
   for (let k = 0; k < 5; k++) pveCleared[k] = true;
   nextMatchSeed = 5000 + scen;
   const pve = scen % 5 === 4;
-  if (pve) startPveStage(Math.min(4, Math.floor(scen / 5))); else if (scen % 2 === 0) startRandom2v2(); else startRandomMatch();
+  if (pve) startPveStage(Math.min(4, Math.floor(scen / 5))); else if (scen % 6 === 5) startRandomFFA(); else if (scen % 2 === 0) startRandom2v2(); else startRandomMatch(); // scen 5, 11...: free-for-all
   Math.random = nativeRandom;
   const roster = pve ? 'PVE ' + fighters[0].classObj.id : fighters.map(f => f.classObj.id).join(',') + ' @' + currentArena;
 

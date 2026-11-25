@@ -76,7 +76,7 @@
     // Sim-state roots (globals from later files; read at call time). Visual-only state (particles, shockwaves,
     // callouts, camera, ultCutIn, afterimages...) is deliberately NOT here.
     Object.assign(SIM_STATE, {
-      flow: () => [gameState, gameMode, currentArena, is2v2, aiDifficulty, roundNumber, roundTimer, roundTimerTick,
+      flow: () => [gameState, gameMode, currentArena, is2v2, isFFA, aiDifficulty, roundNumber, roundTimer, roundTimerTick,
         countdownFrames, hitStopFrames, typeof roundOverFrames === 'number' ? roundOverFrames : 0],
       fighters: () => fighters,
       projectiles: () => projectiles.filter(p => p.kind !== 'tracer'),

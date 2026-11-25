@@ -306,6 +306,7 @@
     function startMatch() {
       seedMatch();
       fighters = fighterPool.slice(0, is2v2 ? 4 : 2);
+      applyTeams();
       // online (16): every slot's fighter comes from the host's start message (same on every computer)
       const cfgFor = slot => (onlineMatchSetup && onlineMatchSetup.configs[slot]) ||
         (slot === 0 ? fighterConfigs[0] : slot === 1 ? getOpponentConfig() : getTeamBotConfig(slot));
@@ -498,7 +499,7 @@
 
       // Round Gems
       const pips = won => [0, 1].map(idx => `<span class="hud-pip${won > idx ? ' won' : ''}"></span>`).join('');
-      const r1 = pips(gameMode === 'PVE' ? f1.roundsWon : fighters[localSlot % 2].roundsWon), r2 = pips(gameMode === 'PVE' ? f2.roundsWon : fighters[(localSlot % 2) ^ 1].roundsWon); // round wins live on the team lead (slot 0 / 1)
+      const r1 = pips(gameMode === 'PVE' ? f1.roundsWon : fighters[myTeam()].roundsWon), r2 = pips(gameMode === 'PVE' || isFFA ? f2.roundsWon : fighters[myTeam() ^ 1].roundsWon); // round wins live on the team lead (slot 0 / 1; free-for-all: each fighter)
       const r1El = document.getElementById('hudP1Rounds'), r2El = document.getElementById('hudP2Rounds');
       if (r1El.innerHTML !== r1) r1El.innerHTML = r1;
       if (r2El.innerHTML !== r2) r2El.innerHTML = r2;
@@ -532,9 +533,10 @@
       const diff = aiDifficulty.charAt(0) + aiDifficulty.slice(1).toLowerCase();
       document.getElementById('hudModeText').textContent = gameMode === 'TRAINING'
         ? 'TRAINING · DUMMY RESETS AFTER 2s'
-        : `${is2v2 ? '2v2' : '1v1'} · ${onlineMatchSetup ? 'Online' : diff + ' bots'} · First to 2`;
-      document.getElementById('hudTopP1').textContent = is2v2 ? 'YOUR TEAM' : fighters[localSlot].name;
-      document.getElementById('hudTopP2').textContent = gameMode === 'TRAINING' ? 'DUMMY' : (is2v2 ? 'RIVALS' : fighters[localSlot ^ 1].name);
+        : `${isFFA ? 'Free-for-all' : is2v2 ? '2v2' : '1v1'} · ${onlineMatchSetup ? 'Online' : diff + ' bots'} · First to 2`;
+      document.getElementById('hudTopP1').textContent = teamMode() ? 'YOUR TEAM' : fighters[localSlot].name;
+      document.getElementById('hudTopP2').textContent = gameMode === 'TRAINING' ? 'DUMMY' : (isFFA ? 'EVERYONE ELSE' : is2v2 ? 'RIVALS' : fighters[localSlot ^ 1].name);
+      document.getElementById('combatHud').classList.toggle('ffa', isFFA);
       document.getElementById('combatHud').classList.toggle('training', gameMode === 'TRAINING');
       document.getElementById('combatHud').classList.toggle('pve', gameMode === 'PVE');
       if (gameMode === 'PVE') {
@@ -553,17 +555,18 @@
       if (!box) return;
       const rounds = matchStats.rounds;
       if (!rounds.length) { box.innerHTML = ''; return; }
-      const order = is2v2 ? [0, 2, 1, 3] : [0, 1];
+      const order = isFFA ? [0, 1, 2, 3] : is2v2 ? [0, 2, 1, 3] : [0, 1];
       const pick = _statsView === 'ALL' ? rounds : rounds.filter(r => r.n === _statsView);
       const sum = (slot, key) => pick.reduce((a, r) => key === 'combo' ? Math.max(a, r.lines[slot][key]) : a + r.lines[slot][key], 0);
       const tabs = ['ALL'].concat(rounds.map(r => r.n)).map(v => {
         const r = rounds.find(x => x.n === v);
         const label = v === 'ALL' ? 'Total' : `Round ${v}`;
-        const sub = r ? `<small class="${r.winnerTeam === 0 ? 'win' : 'loss'}">${r.winnerTeam === 0 ? (is2v2 ? 'Your team' : 'You') : (is2v2 ? 'Rivals' : 'Rival')} · ${r.secs}s</small>` : `<small>${rounds.length} rounds</small>`;
+        const mine = r && r.winnerTeam === myTeam();
+        const sub = r ? `<small class="${mine ? 'win' : 'loss'}">${mine ? (teamMode() ? 'Your team' : 'You') : (isFFA ? fighters[r.winnerTeam].name : is2v2 ? 'Rivals' : 'Rival')} · ${r.secs}s</small>` : `<small>${rounds.length} rounds</small>`;
         return `<button class="ms-tab ${v === _statsView ? 'on' : ''}" onclick="renderMatchStats(${v === 'ALL' ? "'ALL'" : v})">${label}${sub}</button>`;
       }).join('');
       const rows = [['Damage dealt', 'dealt'], ['Damage taken', 'taken'], ['Healing done', 'healed'], ['Best combo', 'combo'], ['Ultimates used', 'ults']];
-      const head = order.map(s => { const f = fighters[s]; return `<th class="${f.team === 0 ? 'blue' : 'red'}"><div>${f.name}</div><small>${f.classObj.name}</small></th>`; }).join('');
+      const head = order.map(s => { const f = fighters[s]; return `<th class="${f.team === myTeam() ? 'blue' : 'red'}"><div>${f.name}</div><small>${f.classObj.name}</small></th>`; }).join('');
       const body = rows.map(([label, key]) => {
         const vals = order.map(s => Math.round(sum(s, key)));
         const best = Math.max(...vals);
@@ -601,8 +604,8 @@
       lead.roundsWon++;
       statsEndRound(winnerSlot);
       // In 2v2 the round/victory messages name the team
-      const winner = !is2v2 ? lead : {
-        name: winnerSlot === localSlot % 2 ? 'YOUR TEAM' : 'THE RIVALS',
+      const winner = !teamMode() ? lead : {
+        name: winnerSlot === myTeam() ? 'YOUR TEAM' : 'THE RIVALS',
         roundsWon: lead.roundsWon,
         classObj: { name: `${fighters[winnerSlot].name} & ${fighters[winnerSlot + 2].name}` },
         perkObj: { name: '2v2' }
@@ -612,23 +615,23 @@
       if (winner.roundsWon >= 2) {
         gameState = 'MATCH_OVER';
         // Battle pays coins too: 30 for a win, 15 for a loss (Shapes Land wallet, 13d)
-        const myTeam = localSlot % 2; // offline always team 0
-        const matchCoins = winnerSlot === myTeam ? 30 : 15;
-        if (gameMode === 'AI' && typeof pveCoins === 'number') simOnce('matchPay', () => { if (acctActive()) acctPayBattle(winnerSlot === myTeam); else { pveCoins += matchCoins; pveSave(); } updateCoinBadges(); });
-        showCenterBanner('CELESTIAL VERDICT', `${winner.name} TRIUMPH${is2v2 ? '' : 'S'}!`, 2600);
+        const mine = myTeam(); // offline always team 0
+        const matchCoins = winnerSlot === mine ? 30 : 15;
+        if (gameMode === 'AI' && typeof pveCoins === 'number') simOnce('matchPay', () => { if (acctActive()) acctPayBattle(winnerSlot === mine); else { pveCoins += matchCoins; pveSave(); } updateCoinBadges(); });
+        showCenterBanner('CELESTIAL VERDICT', `${winner.name} TRIUMPH${teamMode() ? '' : 'S'}!`, 2600);
         setTimeout(() => {
           if (uiScreen !== 'MATCH' || gameState !== 'MATCH_OVER') return; // player already left the match
-          document.getElementById('victoryTitle').textContent = `${winner.name} WIN${is2v2 && winnerSlot !== myTeam ? '' : 'S'}!`;
-          document.getElementById('victorySub').textContent = is2v2 ? `${winner.classObj.name} • 2v2 Champions` : `${winner.classObj.name} • ${winner.perkObj.name} Sovereign`;
+          document.getElementById('victoryTitle').textContent = `${winner.name} WIN${teamMode() && winnerSlot !== mine ? '' : 'S'}!`;
+          document.getElementById('victorySub').textContent = isFFA ? `${winner.classObj.name} • Last One Standing` : is2v2 ? `${winner.classObj.name} • 2v2 Champions` : `${winner.classObj.name} • ${winner.perkObj.name} Sovereign`;
           renderMatchStats('ALL');
           const mc = document.getElementById('victoryCoins');
-          if (mc) mc.innerHTML = gameMode !== 'AI' ? '' : acctActive() ? (acct.battleHtml || '…') : `+${matchCoins} 🪙 <small>${winnerSlot === myTeam ? 'victory' : 'good fight'} · wallet ${pveCoins.toLocaleString()}</small>`;
+          if (mc) mc.innerHTML = gameMode !== 'AI' ? '' : acctActive() ? (acct.battleHtml || '…') : `+${matchCoins} 🪙 <small>${winnerSlot === mine ? 'victory' : 'good fight'} · wallet ${pveCoins.toLocaleString()}</small>`;
           const modal = document.getElementById('victoryModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
         }, 1800);
       } else {
-        showCenterBanner(`ROUND ${roundNumber} COMPLETE`, `${winner.name} TAKE${is2v2 ? '' : 'S'} THE ROUND!`, 2000);
+        showCenterBanner(`ROUND ${roundNumber} COMPLETE`, `${winner.name} TAKE${teamMode() ? '' : 'S'} THE ROUND!`, 2000);
         roundOverFrames = ROUND_OVER_FRAMES; // next round starts on an exact frame (counted in updateGamePhysics)
       }
     }
@@ -673,7 +676,7 @@
         const f = fighters[slot ^ localSlot]; // teammate HUD relative to your seat
         const ko = f.state === 'KO';
         const nameEl = document.getElementById('hud' + side + 'MateName');
-        const txt = (ko ? '💀 ' : '') + f.name;
+        const txt = (ko ? '💀 ' : isFFA ? '⚔️ ' : '') + f.name + (isFFA && f.roundsWon ? ' ' + '★'.repeat(f.roundsWon) : ''); // free-for-all: both small bars are rivals
         if (nameEl.textContent !== txt) nameEl.textContent = txt;
         document.getElementById('hud' + side + 'MateHp').textContent = `${Math.max(0, Math.round(f.hp))}${f.shieldHp > 0 ? ' (+' + f.shieldHp + ')' : ''}`;
         document.getElementById('hud' + side + 'MateBar').style.width = `${Math.max(0, f.hp / f.maxHp) * 100}%`;
