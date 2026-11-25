@@ -439,6 +439,13 @@
       'Mirror Echo': 'Eco del Espejo', 'Press Z near the enemy to hop back and leave your mirror image there, then attack: the mirror repeats your hits. Land {} echoes.': 'Apretá Z cerca del enemigo para saltar hacia atrás y dejar tu reflejo ahí, después atacá: el espejo repite tus golpes. Acertá {} ecos.',
       'Z · Mirror Dance': 'Z · Danza del Espejo', 'Mirror echoes ×{}': 'Ecos del espejo ×{}'
     });
+    Object.assign(ES, { // Z skill buffs
+      'Throw your hammer like a boomerang: it hits going out and coming back; gain a shield equal to the damage dealt for {}s': 'Lanzás tu martillo como bumerán: pega a la ida y a la vuelta; ganás un escudo igual al daño hecho por {}s',
+      'A big shot that bounces off walls, cover and enemies up to {} times, homing on the nearest enemy after each wall bounce; +{}% damage per wall bounce, up to {} hits': 'Un disparo grande que rebota en paredes, coberturas y enemigos hasta {} veces y busca al enemigo más cercano tras cada rebote en pared; +{}% de daño por rebote en pared, hasta {} impactos',
+      'Hop back and leave a mirror image for {}s that mirrors everything you do: all your damage hits again for {}%': 'Saltás hacia atrás y dejás un reflejo por {}s que copia todo lo que hacés: todo tu daño vuelve a pegar un {}%',
+      'Press Z to hop back and leave your mirror image, then keep hitting the enemy: the mirror copies every hit for +{}%. Land {} mirrored hits.': 'Apretá Z para saltar hacia atrás y dejar tu reflejo, después seguí golpeando al enemigo: el espejo copia cada golpe con +{}%. Acertá {} golpes reflejados.',
+      'Mirrored hits ×{}': 'Golpes reflejados ×{}'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

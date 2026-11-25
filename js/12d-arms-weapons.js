@@ -77,7 +77,7 @@
       }
       // WEAPON LAYER: drawn FIRST (in front of torso/legs/etc. already on canvas, but BEHIND the upper arm,
       // forearm and hand drawn below). We replay the same shoulder -> elbow -> wrist transform chain to place it.
-      if (!far) {
+      if (!far && !(typeof _zDrawing !== 'undefined' && zWeaponOut(_zDrawing))) { // Hammer Toss (08g): the hammer is in the air
         ctx.save();
         ctx.translate(m ? -9.5 : -6.8, m ? -58.8 : -57.0);
         ctx.rotate(r.armFront_shoulder);

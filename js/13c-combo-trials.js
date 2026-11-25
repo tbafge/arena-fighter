@@ -70,7 +70,7 @@
           steps: [{ u: 1, t: 'R · Harvest Moon' }, { fl: 1, n: 3, t: 'Float ×2 → LMB ×3 finishers' }] }]
       ,FAN: [..._COMMON,
         { name: 'Whirlwind', loose: true, tip: 'Get close and press Q: the fan circles you and blows the enemy away.', steps: [{ h: 'SPECIAL_FANSPIN', t: 'Q · Whirlwind hits' }] },
-        { name: 'Mirror Echo', loose: true, tip: 'Press Z near the enemy to hop back and leave your mirror image there, then attack: the mirror repeats your hits. Land 3 echoes.', steps: [{ z: 1, t: 'Z · Mirror Dance' }, { zh: 1, n: 3, t: 'Mirror echoes ×3' }] },
+        { name: 'Mirror Echo', loose: true, tip: 'Press Z to hop back and leave your mirror image, then keep hitting the enemy: the mirror copies every hit for +33%. Land 3 mirrored hits.', steps: [{ z: 1, t: 'Z · Mirror Dance' }, { zh: 1, n: 3, t: 'Mirrored hits ×3' }] },
         { name: 'Gale Scar', loose: true, tip: 'Press R to throw the fan through the enemy, then press R again within 2s: a whirlwind pulls them back in front of you.',
           steps: [{ h: 'ULT', t: 'R · Gale Scar hits' }, { h: 'ULT', t: 'R again · vortex pulls them in' }] }]
     };

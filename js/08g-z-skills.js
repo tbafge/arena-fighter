@@ -17,13 +17,13 @@
       KENSEI:  { name: 'Iaido Stance',        icon: '🗡️', cd: 8,  desc: 'Sheathe for 0.8s: the first attack that would hit you is countered with a launching slash (Chase ready)' },
       ONMYO:   { name: 'Shikigami Familiar',  icon: '🦊', cd: 15, desc: 'A paper fox fights beside you for 8s, echoing your basic attacks at half damage' },
       TITAN:   { name: 'Earthbreaker Charge', icon: '🐂', cd: 9,  desc: 'Invulnerable shoulder charge that carries the first enemy and hurls them (wall splat near a wall)' },
-      MIKO:    { name: 'Hammer Toss',         icon: '🔨', cd: 10, desc: 'Boomerang hammer that hits going out and coming back; gain a shield equal to the damage dealt for 5s' },
+      MIKO:    { name: 'Hammer Toss',         icon: '🔨', cd: 10, desc: 'Throw your hammer like a boomerang: it hits going out and coming back; gain a shield equal to the damage dealt for 5s' },
       MAGE:    { name: 'Gravity',             icon: '🌌', cd: 16, desc: 'The enemy nearest your cursor is crushed: damage + 50% slow for 0.8s. Recast once within 2s' },
       CLERIC:  { name: 'Smite',               icon: '⚡', cd: 9,  desc: 'A pillar of light falls on your cursor after 0.5s: damage + blind (their attacks miss) for 1s' },
       WHIPPER: { name: 'Thorn Lash Swing',    icon: '🪝', cd: 7,  desc: 'Whip onto a spot and swing there, hitting everyone on the way' },
-      GUNNER:  { name: 'Ricochet Shot',       icon: '🎯', cd: 8,  desc: 'A shot that bounces off walls and cover up to 3 times, +20% damage per bounce' },
+      GUNNER:  { name: 'Ricochet Shot',       icon: '🎯', cd: 8,  desc: 'A big shot that bounces off walls, cover and enemies up to 6 times, homing on the nearest enemy after each wall bounce; +20% damage per wall bounce, up to 3 hits' },
       REAPER:  { name: 'Soul Siphon',         icon: '🩸', cd: 12, desc: 'Tether your target for 2s, draining HP to yourself; breaks if they get too far' },
-      FAN:     { name: 'Mirror Dance',        icon: '🪞', cd: 11, desc: 'Hop back and leave a mirror image for 4s that repeats your basic attacks at half damage' }
+      FAN:     { name: 'Mirror Dance',        icon: '🪞', cd: 11, desc: 'Hop back and leave a mirror image for 4s that mirrors everything you do: all your damage hits again for 33%' }
     };
     const Z_PROJ_KINDS = ['shiki', 'mirror', 'hammer', 'smite', 'gravity', 'siphon', 'ricochet'];
     const Z_ECHO_DMG = [0, 38, 46, 58, 70, 80];          // basic attack step -> damage an echo copies (x0.5)
@@ -31,6 +31,8 @@
 
     // hits landed by Z skills (Training trials read these counters)
     function zHit(f, bounced) { f.zHits = (f.zHits || 0) + 1; if (bounced) f.zBounceHits = (f.zBounceHits || 0) + 1; }
+    let _zDrawing = null; // fighter being drawn right now (Hammer Toss hides the held hammer)
+    function zWeaponOut(f) { return !!f && projectiles.some(p => p.kind === 'hammer' && p.ownerSlot === f.slot); }
     function zInfo(f) { return f && f.classObj && Z_INFO[f.classObj.id]; }
     function isZState(s) { return typeof s === 'string' && s.startsWith('ZSK_'); }
     function moveSpeedOf(f) { return f.moveSpeed * (f.slowTimer > 0 ? 0.5 : 1); }
@@ -189,7 +191,7 @@
       f.zRecast = recast ? 0 : Z_GRAVITY_RECAST;
       projectiles.push({ kind: 'gravity', ownerSlot: f.slot, tgt: best.slot, x: best.x, y: best.y, z: 0, life: 48, maxLife: 48, color: f.config.glowColor });
       if (ultConnect(f, best)) {
-        applyDamage(best, Math.round(45 * f.dmgScale)); zHit(f);
+        applyDamage(best, Math.round(90 * f.dmgScale)); zHit(f);
         best.slowTimer = Math.max(best.slowTimer || 0, 48);
         spawnHitSparks(best.x, best.y, best.z + 30, '#a78bfa', 16, 8);
         spawnCallout(best.x, best.y, best.z + 50, recast ? '🌌 GRAVITY ×2!' : '🌌 GRAVITY!', '#c4b5fd', 1.1);
@@ -229,7 +231,7 @@
       zState(f, 'ZSK_SHOT', 16);
       f.vx = -Math.cos(a) * 3; f.vy = -Math.sin(a) * 3;
       projectiles.push({ kind: 'ricochet', ownerSlot: f.slot, x: f.x + Math.cos(a) * 34, y: f.y + Math.sin(a) * 34, z: f.z + 46,
-        vx: Math.cos(a) * 22, vy: Math.sin(a) * 22, life: 120, bounces: 0, trail: [], color: f.config.glowColor });
+        vx: Math.cos(a) * 22, vy: Math.sin(a) * 22, life: 200, bounces: 0, wallBounces: 0, hits: 0, lock: {}, trail: [], color: f.config.glowColor });
       sfx.play('heavyHit');
       camera.shake = Math.max(camera.shake, 5);
     }
@@ -264,7 +266,7 @@
     // a basic swing started: summons that copy you queue an echo
     function zOnSwing(f, step) {
       for (const p of projectiles) {
-        if ((p.kind !== 'shiki' && p.kind !== 'mirror') || p.ownerSlot !== f.slot) continue;
+        if (p.kind !== 'shiki' || p.ownerSlot !== f.slot) continue;
         p.queue.push({ t: p.kind === 'shiki' ? 10 : 6, dmg: Math.round((Z_ECHO_DMG[step] || 40) * 0.5 * f.dmgScale), face: f.facing });
       }
     }
@@ -358,15 +360,6 @@
             applyDamage(t, q.dmg); zHit(f);
             zFlinch(t, 8, 0, 0);
             spawnHitSparks(t.x, t.y, t.z + 38, '#fde68a', 8, 6);
-          } else {
-            p.flash = 10; p.face = q.face;
-            for (const e of enemiesOf(f)) {
-              if (!isAliveF(e) || Math.hypot(e.x - p.x, e.y - p.y) > 150 || e.z > 120) continue;
-              if (!ultConnect(f, e)) continue;
-              applyDamage(e, q.dmg); zHit(f);
-              zFlinch(e, 10, 0, 0);
-              spawnHitSparks(e.x, e.y, e.z + 38, '#fbcfe8', 8, 6);
-            }
           }
         }
         if (p.life <= 0 || f.state === 'KO') { spawnHitSparks(p.x, p.y, (p.z || 0) + 30, p.kind === 'shiki' ? '#fff7ed' : '#fbcfe8', 14, 7); return true; }
@@ -387,7 +380,7 @@
           list.push(e.slot);
           if (!ultConnect(f, e)) continue;
           const hp0 = e.hp + (e.shieldHp || 0);
-          applyDamage(e, Math.round(55 * f.dmgScale)); zHit(f);
+          applyDamage(e, Math.round(110 * f.dmgScale)); zHit(f);
           const dealt = Math.max(0, hp0 - e.hp - (e.shieldHp || 0));
           const a = Math.atan2(p.vy, p.vx);
           zFlinch(e, 18, Math.cos(a) * 6, Math.sin(a) * 6);
@@ -435,49 +428,60 @@
         return false;
       }
       if (p.kind === 'ricochet') {
+        // 80% bigger bullet: 6 bounces (walls, cover AND enemies), homes on the nearest enemy after a wall bounce,
+        // +20% per wall bounce, can hit the same enemy again after bouncing away (max 3 hits per shot)
+        const SPEED = 22, MAXB = 6, MAXHITS = 3;
         p.life--;
-        p.trail.push([p.x, p.y]); if (p.trail.length > 8) p.trail.shift();
+        for (const k in p.lock) if (p.lock[k] > 0) p.lock[k]--;
+        p.trail.push([p.x, p.y]); if (p.trail.length > 10) p.trail.shift();
         p.x += p.vx; p.y += p.vy;
-        // bounce off the arena wall
         let bounced = false;
         const rect = arenaRectHalf();
         if (rect) {
-          if (Math.abs(p.x) > rect.w - 20) { p.x = Math.sign(p.x) * (rect.w - 20); p.vx = -p.vx; bounced = true; }
-          if (Math.abs(p.y) > rect.h - 20) { p.y = Math.sign(p.y) * (rect.h - 20); p.vy = -p.vy; bounced = true; }
+          if (Math.abs(p.x) > rect.w - 24) { p.x = Math.sign(p.x) * (rect.w - 24); p.vx = -p.vx; bounced = true; }
+          if (Math.abs(p.y) > rect.h - 24) { p.y = Math.sign(p.y) * (rect.h - 24); p.vy = -p.vy; bounced = true; }
         } else {
-          const r = Math.hypot(p.x, p.y), R = getArenaRadiusAtAngle(Math.atan2(p.y, p.x)) - 20;
+          const r = Math.hypot(p.x, p.y), R = getArenaRadiusAtAngle(Math.atan2(p.y, p.x)) - 24;
           if (r > R) { const nx = p.x / r, ny = p.y / r, vn = p.vx * nx + p.vy * ny; p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; p.x = nx * R; p.y = ny * R; bounced = true; }
         }
-        // ...and off cover / pillars (only at bullet height)
         if (!bounced) for (const o of getArenaObstacles()) {
-          if (!pointInObstacle(p.x, p.y, 6, o)) continue;
+          if (!pointInObstacle(p.x, p.y, 10, o)) continue;
           if (o.rect) {
-            const ox = (o.w / 2 + 6) - Math.abs(p.x - o.x), oy = (o.d / 2 + 6) - Math.abs(p.y - o.y);
+            const ox = (o.w / 2 + 10) - Math.abs(p.x - o.x), oy = (o.d / 2 + 10) - Math.abs(p.y - o.y);
             if (ox < oy) { p.vx = -p.vx; p.x += Math.sign(p.x - o.x) * ox; } else { p.vy = -p.vy; p.y += Math.sign(p.y - o.y) * oy; }
           } else {
             const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d, vn = p.vx * nx + p.vy * ny;
-            p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; p.x = o.x + nx * (o.radius + 7); p.y = o.y + ny * (o.radius + 7);
+            p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; p.x = o.x + nx * (o.radius + 11); p.y = o.y + ny * (o.radius + 11);
           }
           bounced = true; break;
         }
         if (bounced) {
-          p.bounces++;
-          if (p.bounces > 3) return true;
-          spawnHitSparks(p.x, p.y, p.z, '#fde68a', 10, 6);
+          p.bounces++; p.wallBounces++;
+          if (p.bounces > MAXB) return true;
+          // home in: aim at the nearest living enemy
+          let best = null, bd = Infinity;
+          for (const e of enemiesOf(f)) { if (!isAliveF(e)) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; best = e; } }
+          if (best && bd > 1) { p.vx = (best.x - p.x) / bd * SPEED; p.vy = (best.y - p.y) / bd * SPEED; }
+          spawnHitSparks(p.x, p.y, p.z, '#fde68a', 12, 7);
           sfx.play('hit');
         }
         for (const e of enemiesOf(f)) {
-          if (!isAliveF(e) || Math.hypot(e.x - p.x, e.y - p.y) > 42 || Math.abs(e.z + 40 - p.z) > 70) continue;
-          if (!ultConnect(f, e)) return true;
-          const dmg = Math.round(60 * Math.pow(1.2, p.bounces) * f.dmgScale);
-          applyDamage(e, dmg); zHit(f, p.bounces > 0);
-          const a = Math.atan2(p.vy, p.vx);
+          if (!isAliveF(e) || p.lock[e.slot] > 0 || Math.hypot(e.x - p.x, e.y - p.y) > 64 || Math.abs(e.z + 40 - p.z) > 80) continue;
+          p.lock[e.slot] = 14;
+          // bounce off them (away from their centre)
+          const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+          p.vx = dx / d * SPEED; p.vy = dy / d * SPEED;
+          p.bounces++;
+          if (!ultConnect(f, e)) { if (p.bounces > MAXB) return true; continue; }
+          const dmg = Math.round(108 * Math.pow(1.2, p.wallBounces) * f.dmgScale);
+          applyDamage(e, dmg); zHit(f, p.wallBounces > 0);
+          const a = Math.atan2(-dy, -dx);
           zFlinch(e, 18, Math.cos(a) * 7, Math.sin(a) * 7);
-          spawnHitSparks(e.x, e.y, e.z + 40, p.color, 18, 10);
-          if (p.bounces) spawnCallout(e.x, e.y, e.z + 50, `🎯 RICOCHET ×${p.bounces}!`, '#fde68a', 1.1);
+          spawnHitSparks(e.x, e.y, e.z + 40, p.color, 20, 11);
+          if (p.wallBounces) spawnCallout(e.x, e.y, e.z + 50, `🎯 RICOCHET ×${p.wallBounces}!`, '#fde68a', 1.1);
           sfx.play('heavyHit');
-          camera.shake = Math.max(camera.shake, 7);
-          return true;
+          camera.shake = Math.max(camera.shake, 8);
+          if (++p.hits >= MAXHITS || p.bounces > MAXB) return true;
         }
         return p.life <= 0;
       }
@@ -531,21 +535,23 @@
         ctx.save(); ctx.translate(c.isoX, c.isoY); ctx.scale(1, 0.5);
         ctx.strokeStyle = `rgba(251,207,232,${0.35 + 0.25 * Math.sin(p.life * 0.15)})`; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, 46, 0, TAU); ctx.stroke();
-        if (p.flash > 0) { ctx.strokeStyle = `rgba(251,207,232,${p.flash / 10})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 150 * (1 - p.flash / 14), 0, TAU); ctx.stroke(); }
         ctx.restore();
+        if (p.flash > 0 && p.hx !== undefined) { // echo: a pink beam from the mirror to whoever you just hit
+          const a = toIso(p.x, p.y, 50), b = toIso(p.hx, p.hy, p.hz + 40);
+          ctx.save(); ctx.globalAlpha = p.flash / 10; ctx.strokeStyle = '#fbcfe8'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(a.isoX, a.isoY); ctx.lineTo(b.isoX, b.isoY); ctx.stroke(); ctx.restore();
+        }
         return;
       }
       if (p.kind === 'hammer') {
         const c = toIso(p.x, p.y, p.z), sh = toIso(p.x, p.y, 0);
         ctx.save();
-        ctx.fillStyle = 'rgba(9,6,18,0.3)'; ctx.beginPath(); ctx.ellipse(sh.isoX, sh.isoY, 16, 7, 0, 0, TAU); ctx.fill();
-        ctx.translate(c.isoX, c.isoY); ctx.rotate(p.spin);
-        ctx.shadowColor = p.color; ctx.shadowBlur = 12;
-        ctx.fillStyle = '#5b3a1e'; ctx.strokeStyle = '#1b1424'; ctx.lineWidth = 1.6;
-        ctx.fillRect(-2.5, -4, 5, 34); ctx.strokeRect(-2.5, -4, 5, 34);
-        ctx.fillStyle = p.trim || '#e2e8f0';
-        ctx.beginPath(); ctx.roundRect(-17, -16, 34, 16, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = p.color; ctx.fillRect(-4, -14, 8, 12);
+        ctx.fillStyle = 'rgba(9,6,18,0.3)'; ctx.beginPath(); ctx.ellipse(sh.isoX, sh.isoY, 22, 9, 0, 0, TAU); ctx.fill();
+        ctx.translate(c.isoX, c.isoY); ctx.rotate(p.spin); ctx.scale(1.35, 1.35);
+        ctx.translate(-15, 0); // spin around the middle of the hammer
+        const cfg = f ? f.config : null;
+        _weaponSkin = cfg ? (cfg.weaponSkin || 0) : 0;
+        try { drawClassWeapon(ctx, 'MIKO', cfg ? cfg.trimColor : '#f5c542', cfg ? cfg.glowColor : '#fb7185', p.life, '#1b1424', null); } finally { _weaponSkin = 0; }
         ctx.restore();
         return;
       }
@@ -601,11 +607,12 @@
         const c = toIso(p.x, p.y, p.z);
         ctx.save(); ctx.lineCap = 'round';
         if (p.trail.length > 1) {
-          ctx.strokeStyle = 'rgba(253,230,138,0.55)'; ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(253,230,138,0.55)'; ctx.lineWidth = 7;
           ctx.beginPath(); p.trail.forEach(([x, y], i) => { const q = toIso(x, y, p.z); if (i) ctx.lineTo(q.isoX, q.isoY); else ctx.moveTo(q.isoX, q.isoY); }); ctx.lineTo(c.isoX, c.isoY); ctx.stroke();
         }
         ctx.shadowColor = '#fde68a'; ctx.shadowBlur = 12; ctx.fillStyle = '#fffbeb';
-        ctx.beginPath(); ctx.arc(c.isoX, c.isoY, 5 + p.bounces, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(c.isoX, c.isoY, 9 + p.wallBounces * 1.5, 0, TAU); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(c.isoX - 2, c.isoY - 2, 3.5, 0, TAU); ctx.fill();
         ctx.restore();
       }
     }
