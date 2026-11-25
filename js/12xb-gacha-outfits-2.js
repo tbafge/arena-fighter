@@ -154,15 +154,17 @@
       upper(ctx, cfg, far, ink) { // dragon-scale pauldron on the shoulder
         const C = _xoCols(cfg);
         const base = far ? shadeHexColor(C.base, -0.12) : C.base;
+        ctx.save(); ctx.translate(0, -3.4); // sits ON the shoulder (it hung below it), a touch wider to cap it
+        ctx.scale(1.08, 1);
         ctx.fillStyle = _xoMetal(ctx, base, -6, 6);
         ctx.beginPath(); ctx.moveTo(-6.2, 1.0); ctx.quadraticCurveTo(0, -4.2, 6.4, 0.6); ctx.lineTo(5.6, 7.4); ctx.quadraticCurveTo(0, 9.4, -5.6, 7.6); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
         ctx.strokeStyle = C.trim; ctx.lineWidth = 0.55;
         for (let k = 0; k < 3; k++) { const y = 1.4 + k * 2.2; ctx.beginPath(); ctx.moveTo(-5.4, y + 1.2); ctx.quadraticCurveTo(0, y + 3.2, 5.6, y + 0.8); ctx.stroke(); }
-        if (!far) { // horn spike + glowing gem
-          ctx.fillStyle = C.trim; ctx.beginPath(); ctx.moveTo(-3.2, -0.8); ctx.quadraticCurveTo(-6.4, -4.6, -8.8, -5.4); ctx.quadraticCurveTo(-5.0, -2.4, -1.4, -1.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.5; ctx.stroke();
+        if (!far) { // glowing gem (the little horn spike read as a stray line: removed)
           ctx.save(); ctx.shadowColor = C.glow; ctx.shadowBlur = 5; ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(0.4, 2.0, 0.9, 0, _GO_TAU); ctx.fill(); ctx.restore();
         }
+        ctx.restore();
       },
       fore(ctx, cfg, far, ink) {
         const C = _xoCols(cfg);
