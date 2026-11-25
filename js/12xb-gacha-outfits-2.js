@@ -304,26 +304,20 @@
         for (const [hy, rx, ry, spd, tilt] of rings) {
           ctx.save(); ctx.translate(0, hy); ctx.rotate(tilt);
           const h0 = front ? 0 : Math.PI, h1 = h0 + Math.PI;                          // this half of the ring
-          ctx.strokeStyle = rgba(glow, 0.38); ctx.lineWidth = 2.4;                    // smooth base ring
-          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.7;
-          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
-          for (let j = 0; j < 2; j++) {                                               // two comets racing round it
-            const head = ((t * spd + j * Math.PI) % TAU + TAU) % TAU;
-            for (let q = 0; q < 10; q++) {
-              const a1 = head - q * 0.09 * Math.sign(spd), a0 = a1 - 0.09 * Math.sign(spd);
-              const am = (((a0 + a1) / 2) % TAU + TAU) % TAU;
-              if ((am < Math.PI) !== front) continue;
-              const k2 = 1 - q / 10;
-              ctx.strokeStyle = q < 2 ? `rgba(255,255,255,${0.95 * k2})` : rgba(glow, 0.9 * k2); ctx.lineWidth = 3.2 * k2 + 0.6;
-              ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
-            }
-            if ((head < Math.PI) === front) {
-              const ex = Math.cos(head) * rx, ey = Math.sin(head) * ry;
-              const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 6);
-              g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.4, rgba(glow, 0.75)); g.addColorStop(1, rgba(glow, 0));
-              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, TAU); ctx.fill();
-            }
+          // a band of coloured fog: wide, soft, layered strokes (no hard lines)
+          const fm = front ? 0.6 : 1;                                                // lighter where it crosses his body
+          for (const [lw, al] of [[12, 0.05], [7, 0.07], [3.5, 0.1]]) {
+            ctx.strokeStyle = rgba(glow, al * fm); ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
+          }
+          // denser fog clouds drifting round it (soft puffs, brighter where they bunch up)
+          for (let j = 0; j < 9; j++) {
+            const a = ((t * spd + j * TAU / 9 + Math.sin(t * 0.02 + j) * 0.25) % TAU + TAU) % TAU;
+            if ((a < Math.PI) !== front) continue;
+            const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry, r = 5 + 2 * Math.sin(t * 0.05 + j * 1.3);
+            const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r);
+            g.addColorStop(0, rgba(glow, 0.24 * fm)); g.addColorStop(1, rgba(glow, 0));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ex, ey, r * 1.6, r, 0, 0, TAU); ctx.fill();
           }
           ctx.restore();
         }
