@@ -522,16 +522,26 @@
       // front halves of the rings
       ring(12.8, 5.2, r1, trimColor, 2.0, true);
       ring(11.2, 4.4, r2, glowColor, 1.3, true);
-      // two ofuda talisman slips orbiting the orb
+      // two ofuda talisman slips orbiting the orb: bigger, glowing, on a wider orbit so they read as paper charms
+      // (not a stray rectangle by the hand), with a faint spirit trail behind each
       for (let k = 0; k < 2; k++) {
         const a = t * 0.05 + k * Math.PI;
-        const x = Math.cos(a) * 16, y = Math.sin(a) * 6 - 2;
+        const x = Math.cos(a) * 21, y = Math.sin(a) * 8 - 3;
+        for (let q = 1; q <= 3; q++) {   // trail
+          const aq = a - q * 0.16;
+          ctx.globalAlpha = 0.18 - q * 0.04; ctx.fillStyle = glowColor;
+          ctx.beginPath(); ctx.arc(Math.cos(aq) * 21, Math.sin(aq) * 8 - 3, 2.2 - q * 0.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
         ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 0.1 + k) * 0.25);
+        ctx.shadowColor = glowColor; ctx.shadowBlur = 4;
         ctx.fillStyle = '#fdf6e3';
-        ctx.fillRect(-1.6, -4, 3.2, 8);
-        ctx.strokeStyle = inkLine; ctx.lineWidth = 0.5; ctx.strokeRect(-1.6, -4, 3.2, 8);
-        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 0.55;
-        ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(0, 2.6); ctx.moveTo(-0.9, -1.4); ctx.lineTo(0.9, -1.4); ctx.moveTo(-0.9, 0.6); ctx.lineTo(0.9, 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-2.4, -5.2); ctx.lineTo(0, -6.6); ctx.lineTo(2.4, -5.2); ctx.lineTo(2.4, 5.6); ctx.lineTo(-2.4, 5.6); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = inkLine; ctx.lineWidth = 0.55; ctx.stroke();
+        ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.arc(0, -3.4, 1.0, 0, Math.PI * 2); ctx.fill();   // red seal
+        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 0.5;                                               // ink script
+        ctx.beginPath(); ctx.moveTo(0, -1.6); ctx.lineTo(0, 4.4); ctx.moveTo(-1.3, 0); ctx.lineTo(1.3, 0); ctx.moveTo(-1.1, 2.2); ctx.lineTo(1.1, 2.0); ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
