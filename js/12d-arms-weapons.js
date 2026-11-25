@@ -215,8 +215,8 @@
         bg.addColorStop(0, fc); bg.addColorStop(0.55, fc); bg.addColorStop(1, fc + '00');
         ctx.fillStyle = bg;
         ctx.beginPath(); ctx.ellipse(0, 1.0, rr * 0.8, rr, 0, 0, Math.PI * 2); ctx.fill();
-      } else {
-        // Subtle elbow crease tick
+      } else if (!_bv) {
+        // Subtle elbow crease tick (classic body only)
         ctx.strokeStyle = ink;
         ctx.lineWidth = 0.8;
         ctx.beginPath();
