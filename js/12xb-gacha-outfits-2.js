@@ -151,21 +151,7 @@
       },
       detail: [],
       arm: { bareU: true, bareF: true, bell: false, bulk: 1.06 },
-      upper(ctx, cfg, far, ink) { // dragon-scale pauldron on the shoulder
-        const C = _xoCols(cfg);
-        const base = far ? shadeHexColor(C.base, -0.12) : C.base;
-        ctx.save(); ctx.translate(0, -3.4); // sits ON the shoulder (it hung below it), a touch wider to cap it
-        ctx.scale(1.08, 1);
-        ctx.fillStyle = _xoMetal(ctx, base, -6, 6);
-        ctx.beginPath(); ctx.moveTo(-6.2, 1.0); ctx.quadraticCurveTo(0, -4.2, 6.4, 0.6); ctx.lineTo(5.6, 7.4); ctx.quadraticCurveTo(0, 9.4, -5.6, 7.6); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
-        ctx.strokeStyle = C.trim; ctx.lineWidth = 0.55;
-        for (let k = 0; k < 3; k++) { const y = 1.4 + k * 2.2; ctx.beginPath(); ctx.moveTo(-5.4, y + 1.2); ctx.quadraticCurveTo(0, y + 3.2, 5.6, y + 0.8); ctx.stroke(); }
-        if (!far) { // glowing gem (the little horn spike read as a stray line: removed)
-          ctx.save(); ctx.shadowColor = C.glow; ctx.shadowBlur = 5; ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(0.4, 2.0, 0.9, 0, _GO_TAU); ctx.fill(); ctx.restore();
-        }
-        ctx.restore();
-      },
+      // (no pauldrons: bare shoulders; the gacha flair is the spinning dragon-glow aura, drawn by the wrapper below)
       fore(ctx, cfg, far, ink) {
         const C = _xoCols(cfg);
         _xoBracer(ctx, C.base, C.trim, ink, far, 4.4, 13.6);
@@ -303,3 +289,59 @@
         ctx.save(); ctx.shadowColor = C.glow; ctx.shadowBlur = 5; _goStar(ctx, 0.4, 1.6, 1.6, '#ffffff'); ctx.restore();
       }
     };
+
+    // ---- Abyssal Dragon Sovereign: spinning abyssal glow around him (two tilted rings of light + orbiting embers).
+    // Drawn around every drawing of the fighter (matches, Customize turntable, portraits): back halves behind the body,
+    // front halves in front of it. Drawing only.
+    (function () {
+      const TAU = Math.PI * 2;
+      function rgba(hex, a) { const n = parseInt((hex || '#a855f7').replace('#', '').slice(0, 6), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; }
+      function aura(ctx, f, x, y, k, front) {
+        const t = (f.animTime || 0);
+        ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        const glow = '#c084fc';                                                       // the dragon's violet
+        const rings = [[-50, 30, 9, 0.05, -0.16], [-32, 25, 7.5, -0.065, 0.2]];      // height, rx, ry, spin, tilt
+        for (const [hy, rx, ry, spd, tilt] of rings) {
+          ctx.save(); ctx.translate(0, hy); ctx.rotate(tilt);
+          const h0 = front ? 0 : Math.PI, h1 = h0 + Math.PI;                          // this half of the ring
+          ctx.strokeStyle = rgba(glow, 0.38); ctx.lineWidth = 2.4;                    // smooth base ring
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, h0, h1); ctx.stroke();
+          for (let j = 0; j < 2; j++) {                                               // two comets racing round it
+            const head = ((t * spd + j * Math.PI) % TAU + TAU) % TAU;
+            for (let q = 0; q < 10; q++) {
+              const a1 = head - q * 0.09 * Math.sign(spd), a0 = a1 - 0.09 * Math.sign(spd);
+              const am = (((a0 + a1) / 2) % TAU + TAU) % TAU;
+              if ((am < Math.PI) !== front) continue;
+              const k2 = 1 - q / 10;
+              ctx.strokeStyle = q < 2 ? `rgba(255,255,255,${0.95 * k2})` : rgba(glow, 0.9 * k2); ctx.lineWidth = 3.2 * k2 + 0.6;
+              ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+            }
+            if ((head < Math.PI) === front) {
+              const ex = Math.cos(head) * rx, ey = Math.sin(head) * ry;
+              const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, 6);
+              g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.4, rgba(glow, 0.75)); g.addColorStop(1, rgba(glow, 0));
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, TAU); ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+        if (!front) {                                                                  // soft abyssal glow behind him
+          const g = ctx.createRadialGradient(0, -48, 6, 0, -48, 62);
+          g.addColorStop(0, rgba('#a855f7', 0.16 + 0.06 * Math.sin(t * 0.07))); g.addColorStop(1, rgba('#a855f7', 0));
+          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -48, 50, 70, 0, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+      const isSov = f => f && f.config && f.config.gender !== 'FEMALE' && f.config.outfitId === 13;
+      const _draw = drawDonghuaFighter;
+      drawDonghuaFighter = function (ctx, f, x, y, scale, isGhost) {
+        if (isGhost || !isSov(f)) return _draw.apply(this, arguments);
+        const k = scale || 1;
+        aura(ctx, f, x, y, k, false);
+        const r = _draw.apply(this, arguments);
+        aura(ctx, f, x, y, k, true);
+        return r;
+      };
+    })();
