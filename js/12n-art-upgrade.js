@@ -10,8 +10,8 @@
       femaleHair: true, // same hair shading pass for all female hairstyles
       femaleBody: true, // same creases / rim light / collar & waist shading for female outfits
       outfitsV2: true,  // upgrade layers for the original 16 outfits (js/12p-outfit-upgrades.js)
-      bodyV2Male: false, // BODY V2 (taller proportions + detailed anatomy) for men — preview only until approved
-      bodyV2Female: false // BODY V2 for women (same idea, slimmer, longer legs) — preview only until approved
+      bodyV2Male: true, // BODY V2 (taller proportions + detailed anatomy) for men
+      bodyV2Female: true // BODY V2 for women (same idea, slimmer, longer legs)
     };
     // BODY V2 proportions (owner-approved mock "A"): legs x1.32, torso x1.12 tall / x0.92 wide, head x0.8, arms x1.05.
     // Gameplay (hitboxes, reach, movement) never changes: this is drawing only.

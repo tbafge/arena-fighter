@@ -122,17 +122,17 @@ export const CATALOG = {
    },
    {
     "id": "gacha:pose:4",
-    "name": "Graceful Rest (F)",
+    "name": "Heel Pop (F)",
     "kind": "pose"
    },
    {
     "id": "gacha:pose:5",
-    "name": "Hip Sway (F)",
+    "name": "Weapon Cradle (F)",
     "kind": "pose"
    },
    {
     "id": "gacha:pose:6",
-    "name": "Poised (F)",
+    "name": "Toe Point (F)",
     "kind": "pose"
    }
   ]

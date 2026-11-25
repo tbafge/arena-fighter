@@ -8,7 +8,7 @@
     //   - big hair masses drawn as plain shapes (crowns, caps): a fine strand texture (12n hair fill pass).
     //   Then individual hairstyles get reshaped one by one (more locks / bangs) on top of this.
     // ============================================================================
-    Object.assign(ART_UPGRADE, { hairV2: false, hairV2Female: false });
+    Object.assign(ART_UPGRADE, { hairV2: true, hairV2Female: true });
     function _hairV2On() { return typeof ART_UPGRADE !== 'undefined' && ((ART_UPGRADE.hairV2 && _artMaleDraw) || (ART_UPGRADE.hairV2Female && _artFemaleDraw)); }
     // tiny deterministic jitter per strand (no randomness: the same every frame)
     const _hv2j = k => (Math.sin(k * 12.9898 + 4.1) * 43758.5453) % 1;
