@@ -27,7 +27,7 @@
     }
     function _applyForgeSection() {
       document.querySelectorAll('#forgeOverlay .fg-sec').forEach(el => el.classList.toggle('on', el.dataset.sec === forgeSection));
-      ['BUILD', 'LOOK', 'COLORS', 'FX'].forEach(k => { const b = document.getElementById('fgSec-' + k); if (b) b.classList.toggle('on', k === forgeSection); });
+      ['BUILD', 'LOOK', 'COLORS', 'FX', 'PRESETS'].forEach(k => { const b = document.getElementById('fgSec-' + k); if (b) b.classList.toggle('on', k === forgeSection); });
     }
     function selectColorChannel(key) {
       forgeColorChannel = key;

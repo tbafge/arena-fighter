@@ -58,7 +58,7 @@
     }
     // this browser's progress (loaded from localStorage at startup), sent once when creating an account
     function acctLocalImport() {
-      const fighters = { v: 1, fighters: fighterConfigs };
+      const fighters = profileBlob();
       if (_lsGet(ACCT_IMPORTED_KEY)) return { fighters };
       return { coins: pveCoins, owned: [...shopOwned], gacha: gachaState, pve: { cleared: pveCleared }, trials: trials.done, fighters };
     }
@@ -100,8 +100,8 @@
       const localProfile = saveProfile;
       saveProfile = function (now) {
         if (!acct.active) return localProfile(now);
-        if (now) { clearTimeout(acct.saveTimer); acct.saveTimer = null; acctCall('/api/account/save', { fighters: { v: 1, fighters: fighterConfigs } }, true); return; }
-        if (!acct.saveTimer) acct.saveTimer = setTimeout(() => { acct.saveTimer = null; acctCall('/api/account/save', { fighters: { v: 1, fighters: fighterConfigs } }); }, 1500);
+        if (now) { clearTimeout(acct.saveTimer); acct.saveTimer = null; acctCall('/api/account/save', { fighters: profileBlob() }, true); return; }
+        if (!acct.saveTimer) acct.saveTimer = setTimeout(() => { acct.saveTimer = null; acctCall('/api/account/save', { fighters: profileBlob() }); }, 1500);
       };
       window.addEventListener('pagehide', () => { if (acct.active && acct.saveTimer) saveProfile(true); });
       const localTrials = trialsSaveDone;

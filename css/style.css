@@ -742,3 +742,18 @@ html[lang="es"] .title-menu-row .menu-btn-title { font-size: 0.8rem; letter-spac
 .online-spec-name { font-size: 12px; font-weight: 700; color: #e0e7ff; }
 .online-spec-btns { display: flex; gap: 4px; flex-wrap: wrap; }
 .online-spec-btns .bot-btn { padding: 2px 7px; font-size: 10px; }
+/* Customize: 5 section tabs (Build / Style / Colors / Effects / Presets) */
+.fg-sec-tabs { grid-template-columns: repeat(5, 1fr); }
+.fg-sec-tabs button { font-size: 11.5px; letter-spacing: 0.02em; padding: 8px 2px; }
+/* character presets (13l) */
+.preset-list { display: flex; flex-direction: column; gap: 6px; }
+.preset-card { display: flex; gap: 8px; align-items: center; padding: 6px; border-radius: 10px; background: var(--fg-bg); border: 1px solid var(--fg-line); }
+.preset-pic { width: 64px; height: 84px; flex: none; border-radius: 8px; background: radial-gradient(circle at 50% 40%, rgba(245, 197, 66, 0.14), rgba(0, 0, 0, 0.25)); }
+.preset-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.preset-name { font-weight: 800; color: #fde68a; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset-pen { opacity: 0.5; font-size: 11px; }
+.preset-name-in { padding: 3px 6px; font-size: 13px; }
+.preset-sub { font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.preset-new { padding: 10px; border-radius: 10px; border: 1px dashed rgba(245, 197, 66, 0.5); color: #fde68a; font-weight: 800; font-size: 12.5px; background: rgba(245, 197, 66, 0.06); }
+.preset-new:hover { background: rgba(245, 197, 66, 0.14); }

@@ -5,6 +5,20 @@
     //   can never break the game. Saved after every change in Customize and when the page closes.
     // ============================================================================
     const PROFILE_KEY = 'afge_fighters';
+    // character presets (13l): saved looks / builds, stored with the fighters (same save, same account sync)
+    const PRESET_MAX = 8;
+    let fighterPresets = [];
+    function profileBlob() { return { v: 1, fighters: fighterConfigs, presets: fighterPresets }; }
+    // a preset's design, checked like a saved fighter (never its name: that is the player's / account's)
+    function presetCleanCfg(src, slot) {
+      const out = {};
+      if (!src || typeof src !== 'object') return out;
+      for (const key of Object.keys(_profileDefaults[slot || 0])) {
+        if (key === 'name' || !(key in src)) continue;
+        if (_validProfileValue(fighterConfigs[slot || 0], key, src[key])) out[key] = src[key];
+      }
+      return out;
+    }
     const _profileDefaults = fighterConfigs.map(c => Object.assign({}, c));
 
     function _validProfileValue(cfg, key, v) {
@@ -31,6 +45,9 @@
       let saved = fromAccount === undefined ? null : fromAccount;
       if (fromAccount === undefined) try { saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch (e) { saved = null; }
       if (!saved || !Array.isArray(saved.fighters)) return false;
+      if (Array.isArray(saved.presets)) fighterPresets = saved.presets.slice(0, PRESET_MAX)
+        .filter(p => p && typeof p === 'object' && typeof p.name === 'string')
+        .map(p => ({ name: p.name.slice(0, 20), cfg: presetCleanCfg(p.cfg, 0) }));
       saved.fighters.slice(0, fighterConfigs.length).forEach((s, i) => {
         if (!s || typeof s !== 'object') return;
         const cfg = fighterConfigs[i];
@@ -47,7 +64,7 @@
     function saveProfile(now) {
       const write = () => {
         _profileSaveTimer = null;
-        try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ v: 1, fighters: fighterConfigs })); } catch (e) { /* storage blocked */ }
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profileBlob())); } catch (e) { /* storage blocked */ }
       };
       if (now) { if (_profileSaveTimer) clearTimeout(_profileSaveTimer); write(); return; }
       if (!_profileSaveTimer) _profileSaveTimer = setTimeout(write, 300); // colour pickers fire many times a second

@@ -378,6 +378,7 @@
           <button id="fgSec-LOOK" onclick="selectForgeSection('LOOK')">👘 Style</button>
           <button id="fgSec-COLORS" onclick="selectForgeSection('COLORS')">🎨 Colors</button>
           <button id="fgSec-FX" onclick="selectForgeSection('FX')">✨ Effects</button>
+          <button id="fgSec-PRESETS" onclick="selectForgeSection('PRESETS')">⭐ Presets</button>
         </div>
 
         <div class="fg-scroll">
@@ -411,6 +412,11 @@
             <div class="fg-grid2" id="outfitButtonsContainer"></div>
             <div class="fg-row"><span class="fg-label">Hairstyle</span><span id="hairNameTag" class="fg-tag amber">Shaggy Wolf-Cut</span></div>
             <div class="fg-grid2" id="hairButtonsContainer"></div>
+          </div>
+
+          <!-- PRESETS: saved characters (13l) -->
+          <div class="fg-sec" data-sec="PRESETS">
+            <div id="presetSection" class="preset-sec"></div>
           </div>
 
           <!-- EFFECTS: gacha items (your fighter only) -->
@@ -752,6 +758,7 @@
   <script src="js/13i-gacha-items.js"></script>
   <script src="js/13j-gacha-wheel.js"></script>
   <script src="js/13k-online-setup.js"></script>
+  <script src="js/13l-presets.js"></script>
   <script src="js/14-main-loop.js"></script>
   <script src="js/13f-device-gate.js"></script>
   <script src="js/14y-sim-snapshot.js"></script>
