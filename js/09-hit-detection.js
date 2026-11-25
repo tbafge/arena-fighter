@@ -325,7 +325,7 @@
 
         if (!isLightPokeNoStagger) {
           // 0.25-second (15-frame) hit-stop freeze, hitstun & stagger on standard hits (and Mage/Cleric 3rd LMB)
-          hitStopOn(15, [attacker, defender]);
+          hitStopOn(atkHitStop(attacker, 15), [attacker, defender]);
           camera.shake = 7;
 
           defender.state = 'HITSTUN';
@@ -342,7 +342,7 @@
         spawnHitSparks(hitX, hitY, defender.z + 40, attacker.config.glowColor, 16, 8);
       } else if (attacker.state === 'ATTACK4') {
         // 4th LMB Basic Attack Finisher: Throws enemy 20% further away across the floor, ending the combo (no Chase window)
-        hitStopOn(16, [attacker, defender]);
+        hitStopOn(atkHitStop(attacker, 16), [attacker, defender]);
         camera.shake = 14;
         sfx.play('heavyHit');
 
@@ -679,6 +679,8 @@
       }
     }
 
+    // Basic-hit freeze scales with the attacker's attack speed (fast classes snap through their chain, heavy ones linger)
+    function atkHitStop(attacker, n) { return Math.max(6, Math.round(n / (attacker.atkSpeed || 1))); }
     function applyDamage(victim, amount) {
       let remaining = amount;
       // Combo damage tally for the HUD (shown next to the hit counter); shield-absorbed damage counts too
