@@ -17,7 +17,7 @@ const OUT = process.argv[2] || 'tools/out/m13.png';
       const f = new Fighter(0, cfg); f.facing = facing; f.blinkTimer = 100; f.animTime = t; f.hairSway = 0.15;
       for (let k = 0; k < 80; k++) updateSmoothRigKinematics(f, 'IDLE'); return f;
     };
-    [[180, 0], [480, 70], [780, 140]].forEach(([x, t]) => drawDonghuaFighter(c, mk(Math.PI * 1.12, t), x, 520, 2.6, false));
+    [[180, 0, 1.12], [480, 70, 0.12], [780, 140, 0.5]].forEach(([x, t, fa]) => drawDonghuaFighter(c, mk(Math.PI * fa, t), x, 520, 2.6, false));
     c.save(); c.translate(1000, -1000); drawDonghuaFighter(c, mk(Math.PI * 1.12, 30), 260, 1980, 6.5, false); c.restore();
   });
   await p.screenshot({ path: OUT });

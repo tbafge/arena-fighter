@@ -205,6 +205,15 @@
       ctx.beginPath();
       ctx.arc(0, 0.2, (m ? 3.5 : 3.0) * ((XO && XO.arm && XO.arm.bulk) || 1), 0, Math.PI * 2);
       ctx.fill();
+      if (_bv) { // BODY V2: a bent elbow folds the forearm's round top over the upper arm; outline it so it reads as the
+        // forearm, not a loose skin disc (the forearm drawn next covers the lower half). Fades out as the arm straightens,
+        // so a straight arm gets no crease line.
+        const bend = Math.min(1, Math.max(0, (Math.abs(far ? r.armBack_elbow : r.armFront_elbow) - 0.45) / 0.4));
+        if (bend > 0) {
+          ctx.save(); ctx.globalAlpha *= bend; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(0, 0.2, (m ? 3.5 : 3.0) * ((XO && XO.arm && XO.arm.bulk) || 1), Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+      }
 
       const fbulk = (XO && XO.arm && XO.arm.bulk) || 1;
       if (XO && XO.arm && XO.arm.smoothElbow) _limbFadeTop = 6;
