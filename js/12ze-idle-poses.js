@@ -56,12 +56,12 @@
       // the weapon is held behind the back or level across the waist, never up past the face or down into the floor ----
       4: { gender: 'FEMALE', name: 'Heel Pop', desc: 'On one leg, the other heel kicked up behind, weapon held behind her back',
         pose: (t, w, w2) => {
-          const sh = 0.85 + w2 * 0.03, el = -0.35, lean = 0.12 + w * 0.01;
+          const sh = 0.7 + w2 * 0.03, el = -0.4, lean = 0.06 + w * 0.01;
           return { bobY: 0.4 + w * 1.0, spineLean: lean, chestBreath: 0.02 + w * 0.02, chestTwist: -0.08, headPitch: -0.04, headTilt: 0.2 + w2 * 0.02,
             hipSwayX: 2.0, pelvisTilt: 0.1,
             legL_hip: -0.04, legL_knee: 0.04, legL_ankle: 0.0,
-            legR_hip: 0.42, legR_knee: 1.65 + w * 0.05, legR_ankle: 0.35,
-            armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(2.62, sh, el, lean),
+            legR_hip: 0.24, legR_knee: 1.05 + w * 0.04, legR_ankle: 0.3,
+            armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(2.76, sh, el, lean),
             armBack_shoulder: 0.9, armBack_elbow: -0.4, coatFlare: 0.08 };
         } },
       5: { gender: 'FEMALE', name: 'Weapon Cradle', desc: 'Knees together, weapon hugged upright against her shoulder, head tilted toward it',
