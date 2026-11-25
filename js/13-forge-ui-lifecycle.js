@@ -77,6 +77,7 @@
           ${_forgeStat('Atk Spd', ((c.atkSpeed || 1) - 0.8) / 0.36, '#c084fc', pct(c.atkSpeed || 1))}
           ${_forgeStat('Speed', (c.speedMult * perk.spdBonus - 0.86) / 0.36, '#34d399', pct(c.speedMult * perk.spdBonus))}
           ${_forgeStat('Reach', Math.sqrt(Math.max(0, c.range - 90) / 220), '#38bdf8', c.range)}
+          ${_forgeStat('Ultimate', ((c.ultCharge || 1) - 0.55) / 0.55, '#facc15', pct(c.ultCharge || 1))}
         </div>
         <div class="fg-move"><kbd>Q</kbd><div><b>${q[0]}</b> <span class="fg-cd">${q[2]}s</span><p>${q[1]}</p></div></div>
         <div class="fg-move ult"><kbd>R</kbd><div><b>${ult.icon || ''} ${ult.name}</b><p>${ult.desc}</p></div></div>

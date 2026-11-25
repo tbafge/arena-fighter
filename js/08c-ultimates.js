@@ -9,8 +9,9 @@
     const ULT_GAIN_RATE = (1 / 3) * 0.85; // −15% overall gain
     const ULT_PASSIVE_FRAMES = 120;  // passive ultimate meter gain every 2 s
     const ULT_PASSIVE_AMOUNT = 0.85;  // +0.85% per tick (−15%)
+    function ultChargeOf(f) { return (f.classObj && f.classObj.ultCharge) || 1; } // per-class meter speed (03 CLASSES)
     function gainSpirit(f, amount) {
-      f.spirit = Math.min(100, f.spirit + amount * ULT_GAIN_RATE);
+      f.spirit = Math.min(100, f.spirit + amount * ULT_GAIN_RATE * ultChargeOf(f));
     }
     var ultWaves = [];        // expanding ground waves (Onmyo stun wave, Cleric repel wave)
     var ultCutIn = null;      // screen cut-in banner { name, color, slot, start }
@@ -895,7 +896,7 @@
       // Passive meter gain: +0.85% every 2 seconds while the fight is on (on top of hits taken / dealt / parries)
       if (gameState === 'PLAYING' && f.state !== 'KO' && !isUltState(f.state)) {
         f.ultPassiveTick = (f.ultPassiveTick || 0) + 1;
-        if (f.ultPassiveTick >= ULT_PASSIVE_FRAMES) { f.ultPassiveTick = 0; f.spirit = Math.min(100, f.spirit + ULT_PASSIVE_AMOUNT); }
+        if (f.ultPassiveTick >= ULT_PASSIVE_FRAMES) { f.ultPassiveTick = 0; f.spirit = Math.min(100, f.spirit + ULT_PASSIVE_AMOUNT * ultChargeOf(f)); }
       }
       // Training: your meter is always full (infinite ultimates for practice)
       if (gameMode === 'TRAINING' && f.slot === 0) f.spirit = 100;
