@@ -380,6 +380,7 @@
         'Apretá R para lanzar el abanico a través del enemigo y volvé a apretar R en {}s: un torbellino lo trae de vuelta frente a vos.',
       'R again · vortex pulls them in': 'R de nuevo · el torbellino lo atrae', '🌀 GALE VORTEX!': '🌀 ¡VÓRTICE DE VENDAVAL!'
     });
+    Object.assign(ES, { 'Atk Spd': 'Vel. atq', 'ATK SPD': 'VEL. ATQ' }); // class stats card
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

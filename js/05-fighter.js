@@ -18,7 +18,8 @@
         this.gender = config.gender;
         this.classObj = CLASSES.find(c => c.id === config.classId) || CLASSES[0];
         this.perkObj = PERKS.find(p => p.id === config.perkId) || PERKS[0];
-        this.maxHp = BASE_HP + this.perkObj.hpBonus;
+        this.maxHp = Math.round(BASE_HP * (this.classObj.hpMult || 1)) + this.perkObj.hpBonus;
+        this.atkSpeed = this.classObj.atkSpeed || 1;
         this.moveSpeed = 5.4 * this.classObj.speedMult * this.perkObj.spdBonus;
         this.dmgScale = this.classObj.dmgMult * this.perkObj.dmgBonus;
       }

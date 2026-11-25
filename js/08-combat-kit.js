@@ -166,11 +166,11 @@
       if (action === 'ATTACK') {
         if (['IDLE', 'MOVE', 'DASH'].includes(f.state)) {
           startAttackSwing(f, 1);
-        } else if (f.state === 'ATTACK1' && f.stateTimer >= 6) {
+        } else if (f.state === 'ATTACK1' && f.stateTimer >= atkFrames(f, 6, 5)) {
           startAttackSwing(f, 2);
-        } else if (f.state === 'ATTACK2' && f.stateTimer >= 6) {
+        } else if (f.state === 'ATTACK2' && f.stateTimer >= atkFrames(f, 6, 5)) {
           startAttackSwing(f, 3);
-        } else if (f.state === 'ATTACK3' && f.stateTimer >= 7) {
+        } else if (f.state === 'ATTACK3' && f.stateTimer >= atkFrames(f, 7, 6)) {
           startAttackSwing(f, 4); // 4th LMB executes 4th Basic Throw Finisher (ends combo, no Chase)
         } else if (['ATTACK1', 'ATTACK2', 'ATTACK3'].includes(f.state)) {
           f.bufferedAction = 'ATTACK';
@@ -445,6 +445,9 @@
       }
     }
 
+    // Class attack speed (03 CLASSES.atkSpeed): scales a basic attack's recovery / chain frames, never below `min`
+    // (each hit's active frames stay the same, so faster classes just recover and chain sooner).
+    function atkFrames(f, n, min) { return Math.max(min, Math.round(n / (f.atkSpeed || 1))); }
     function startAttackSwing(f, step) {
       const opp = oppOf(f);
       // Aim toward mouse cursor for P1 (or toward opponent if close)
@@ -520,21 +523,21 @@
 
       if (step === 1) {
         f.state = 'ATTACK1';
-        f.stateDuration = 20;
+        f.stateDuration = atkFrames(f, 20, 14);
         f.vx = Math.cos(f.facing) * 6.5 * lungeMult;
         f.vy = Math.sin(f.facing) * 6.5 * lungeMult;
         sfx.play('swing1');
         f.activeSlash = { classId: f.classObj.id, step: 1, arc: 1.7, dir: 1, radius: f.classObj.range * 0.92, life: 11, maxLife: 11, heavy: false };
       } else if (step === 2) {
         f.state = 'ATTACK2';
-        f.stateDuration = 21;
+        f.stateDuration = atkFrames(f, 21, 15);
         f.vx = Math.cos(f.facing) * 8.0 * lungeMult;
         f.vy = Math.sin(f.facing) * 8.0 * lungeMult;
         sfx.play('swing2');
         f.activeSlash = { classId: f.classObj.id, step: 2, arc: 2.1, dir: -1, radius: f.classObj.range * 0.98, life: 12, maxLife: 12, heavy: false };
       } else if (step === 3) {
         f.state = 'ATTACK3';
-        f.stateDuration = 23;
+        f.stateDuration = atkFrames(f, 23, 16);
         f.vx = Math.cos(f.facing) * 9.5 * lungeMult;
         f.vy = Math.sin(f.facing) * 9.5 * lungeMult;
         sfx.play('swing3');
@@ -542,7 +545,7 @@
       } else if (step === 4) {
         // 4th LMB Basic Attack: Throws enemy away horizontally and ends the combo (no Chase)
         f.state = 'ATTACK4';
-        f.stateDuration = 34;
+        f.stateDuration = atkFrames(f, 34, 22);
         f.vx = Math.cos(f.facing) * 9.5 * lungeMult;
         f.vy = Math.sin(f.facing) * 9.5 * lungeMult;
         sfx.play('swing3');
@@ -553,7 +556,7 @@
         // For CLERIC, this has a 0.25s (15-frame) cast time before erupting from the ground!
         // For WHIPPER, this is an Upwards Rising Whip Crack that launches the enemy skyward!
         f.state = 'HEAVY_LAUNCH';
-        f.stateDuration = isCleric ? 36 : 30;
+        f.stateDuration = isCleric ? atkFrames(f, 36, 28) : atkFrames(f, 30, 22);
         f.vx = Math.cos(f.facing) * 12.5 * lungeMult;
         f.vy = Math.sin(f.facing) * 12.5 * lungeMult;
         sfx.play('swing3');

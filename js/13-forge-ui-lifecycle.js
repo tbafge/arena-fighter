@@ -52,9 +52,9 @@
       REAPER: ["Reaper's Step", 'Teleport behind the enemy, strike + Chase', 10],
       FAN: ['Whirlwind', 'Spinning fan circle that knocks enemies back', 5]
     };
-    function _forgeStat(label, v, col) {
+    function _forgeStat(label, v, col, val) {
       const pct = Math.round(Math.max(0.08, Math.min(1, v)) * 100);
-      return `<div class="fg-stat"><span>${label}</span><div class="fg-stat-bar"><div style="width:${pct}%;background:${col}"></div></div></div>`;
+      return `<div class="fg-stat"><span>${label}</span><div class="fg-stat-bar"><div style="width:${pct}%;background:${col}"></div></div><b>${val || ''}</b></div>`;
     }
     function renderForgeClassCard(cfg) {
       const card = document.getElementById('forgeClassCard');
@@ -64,15 +64,19 @@
       const q = CLASS_Q[c.id] || ['Special', '', 0];
       const perk = PERKS.find(p => p.id === cfg.perkId) || PERKS[0];
       const wsNames = (typeof WEAPON_SKIN_NAMES !== 'undefined' && WEAPON_SKIN_NAMES[c.id]) || [c.weapon];
+      const hp = Math.round(2000 * (c.hpMult || 1)) + perk.hpBonus;
+      const pct = m => (m >= 1 ? '+' : '−') + Math.round(Math.abs(m - 1) * 100) + '%';
       card.innerHTML = `
         <div class="fg-card-head">
           <div class="fg-card-icon">${CLASS_ICONS[c.id] || '⚔️'}</div>
           <div class="min-w-0"><div class="fg-card-name">${c.name}</div><div class="fg-card-role">${CLASS_ROLE[c.id] || ''} · ${wsNames[Math.min(cfg.weaponSkin || 0, wsNames.length - 1)]}</div></div>
         </div>
         <div class="fg-stats">
-          ${_forgeStat('Reach', Math.sqrt(Math.max(0, c.range - 90) / 220), '#38bdf8')}
-          ${_forgeStat('Speed', (c.speedMult * perk.spdBonus - 0.86) / 0.36, '#34d399')}
-          ${_forgeStat('Power', (c.dmgMult * perk.dmgBonus - 0.9) / 0.38, '#fb7185')}
+          ${_forgeStat('HP', (hp - 1700) / 900, '#f59e0b', hp)}
+          ${_forgeStat('Power', (c.dmgMult * perk.dmgBonus - 0.9) / 0.38, '#fb7185', pct(c.dmgMult * perk.dmgBonus))}
+          ${_forgeStat('Atk Spd', ((c.atkSpeed || 1) - 0.8) / 0.36, '#c084fc', pct(c.atkSpeed || 1))}
+          ${_forgeStat('Speed', (c.speedMult * perk.spdBonus - 0.86) / 0.36, '#34d399', pct(c.speedMult * perk.spdBonus))}
+          ${_forgeStat('Reach', Math.sqrt(Math.max(0, c.range - 90) / 220), '#38bdf8', c.range)}
         </div>
         <div class="fg-move"><kbd>Q</kbd><div><b>${q[0]}</b> <span class="fg-cd">${q[2]}s</span><p>${q[1]}</p></div></div>
         <div class="fg-move ult"><kbd>R</kbd><div><b>${ult.icon || ''} ${ult.name}</b><p>${ult.desc}</p></div></div>

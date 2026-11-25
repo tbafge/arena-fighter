@@ -371,9 +371,10 @@ body, html {
 .fg-card-name { font-family: 'Cinzel Decorative', serif; font-weight: 900; font-size: 16px; color: #fff; line-height: 1.15; }
 .fg-card-role { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
 .fg-stats { display: flex; flex-direction: column; gap: 6px; }
-.fg-stat { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; }
+.fg-stat { display: grid; grid-template-columns: 56px 1fr 40px; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; }
 .fg-stat-bar { height: 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); overflow: hidden; border: 1px solid var(--fg-line); }
 .fg-stat-bar > div { height: 100%; border-radius: 999px; }
+.fg-stat > b { text-align: right; color: #e2e8f0; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .fg-move { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 9px 10px; border-radius: 10px; background: var(--fg-bg); border: 1px solid var(--fg-line); border-left: 3px solid #38bdf8; }
 .fg-move.ult { border-left-color: #f5c542; }
 .fg-move b { font-size: 13px; color: #fff; }

@@ -1,17 +1,21 @@
     // ============================================================================
     // 3. FIGHTER FORGE DATA: CLASSES, OUTFITS, HAIRSTYLES, PERKS & SWATCHES
     // ============================================================================
+    // Per-class stats (one place to balance):
+    //   hpMult   max HP = 2000 x hpMult (+ perk)            speedMult  move speed (x 5.4)
+    //   dmgMult  damage dealt                              atkSpeed   basic-attack speed: shorter recovery + earlier chaining
+    //   range    basic-attack reach
     const CLASSES = [
-      { id: 'KENSEI', name: 'Kensei Ronin', weapon: 'Katana Blade', range: 118, speedMult: 1.06, dmgMult: 1.0 },
-      { id: 'ONMYO', name: 'Onmyo Mystic', weapon: 'Floating Spirit Orb', range: 124, speedMult: 1.02, dmgMult: 0.96 },
-      { id: 'TITAN', name: 'Titan Berserker', weapon: 'Zanbato Greatsword', range: 132, speedMult: 0.92, dmgMult: 1.14 },
-      { id: 'MIKO', name: 'Celestial Miko', weapon: 'Colossal War-Hammer', range: 128, speedMult: 0.96, dmgMult: 1.10 },
-      { id: 'MAGE', name: 'Astral Archmage', weapon: 'Astral Staff', range: 235, speedMult: 1.00, dmgMult: 1.02 },
-      { id: 'CLERIC', name: 'Divine Cleric', weapon: 'Sacred Wand', range: 220, speedMult: 1.00, dmgMult: 0.98 },
-      { id: 'WHIPPER', name: 'Serpent Lasher', weapon: 'Segmented Thorn Whip', range: 151, speedMult: 1.04, dmgMult: 1.00 },
-      { id: 'GUNNER', name: 'Spirit Gunslinger', weapon: 'Rune Pistol', range: 300, speedMult: 1.00, dmgMult: 0.98 },
-      { id: 'REAPER', name: 'Soul Reaper', weapon: 'Soul Scythe', range: 140, speedMult: 1.00, dmgMult: 1.04 },
-      { id: 'FAN', name: 'Tessen Dancer', weapon: 'War Fan', range: 150, speedMult: 1.04, dmgMult: 0.97 }
+      { id: 'KENSEI', name: 'Kensei Ronin', weapon: 'Katana Blade', range: 118, hpMult: 1.00, speedMult: 1.06, dmgMult: 1.0, atkSpeed: 1.08 },
+      { id: 'ONMYO', name: 'Onmyo Mystic', weapon: 'Floating Spirit Orb', range: 124, hpMult: 0.95, speedMult: 1.02, dmgMult: 0.96, atkSpeed: 1.00 },
+      { id: 'TITAN', name: 'Titan Berserker', weapon: 'Zanbato Greatsword', range: 132, hpMult: 1.15, speedMult: 0.92, dmgMult: 1.14, atkSpeed: 0.88 },
+      { id: 'MIKO', name: 'Celestial Miko', weapon: 'Colossal War-Hammer', range: 128, hpMult: 1.10, speedMult: 0.96, dmgMult: 1.10, atkSpeed: 0.92 },
+      { id: 'MAGE', name: 'Astral Archmage', weapon: 'Astral Staff', range: 235, hpMult: 0.90, speedMult: 1.00, dmgMult: 1.02, atkSpeed: 0.95 },
+      { id: 'CLERIC', name: 'Divine Cleric', weapon: 'Sacred Wand', range: 220, hpMult: 0.95, speedMult: 1.00, dmgMult: 0.98, atkSpeed: 1.00 },
+      { id: 'WHIPPER', name: 'Serpent Lasher', weapon: 'Segmented Thorn Whip', range: 151, hpMult: 0.95, speedMult: 1.04, dmgMult: 1.00, atkSpeed: 1.04 },
+      { id: 'GUNNER', name: 'Spirit Gunslinger', weapon: 'Rune Pistol', range: 300, hpMult: 0.90, speedMult: 1.00, dmgMult: 0.98, atkSpeed: 1.06 },
+      { id: 'REAPER', name: 'Soul Reaper', weapon: 'Soul Scythe', range: 140, hpMult: 1.05, speedMult: 1.00, dmgMult: 1.04, atkSpeed: 0.96 },
+      { id: 'FAN', name: 'Tessen Dancer', weapon: 'War Fan', range: 150, hpMult: 0.92, speedMult: 1.04, dmgMult: 0.97, atkSpeed: 1.10 }
     ];
 
     const OUTFITS = {
