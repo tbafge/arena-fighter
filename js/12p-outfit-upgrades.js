@@ -45,9 +45,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(6.4, 1.8, 1.3, 0.45, 0.3, 0, Math.PI * 2); ctx.fill();
     }
     function _upHeel(ctx, cfg, ink) {
-      ctx.fillStyle = shadeHexColor(cfg.footwearColor || '#181422', -0.25);
-      ctx.beginPath(); ctx.moveTo(-3.2, 4.3); ctx.lineTo(-1.3, 4.5); ctx.lineTo(-1.8, 7.0); ctx.lineTo(-2.7, 7.0); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = ink; ctx.lineWidth = 0.6; ctx.stroke();
+      // (no heel spike under the shoe: it read as a stray shape behind the feet)
       ctx.strokeStyle = cfg.trimColor; ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(-3.6, -1.0); ctx.quadraticCurveTo(-0.4, 0.2, 2.6, -1.0); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(6.0, 1.8, 1.3, 0.45, 0.3, 0, Math.PI * 2); ctx.fill();
