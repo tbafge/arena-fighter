@@ -310,7 +310,7 @@
           const N = 14, pts = [];
           for (let i = 0; i <= N; i++) {
             const u = i / N;
-            const x = -7.5 - u * len * (0.34 + lift / 75);                                      // hang lower, stream less
+            const x = -7.5 - u * len * (0.68 + lift / 37.5);                                    // twice the sideways reach (thickness / drop unchanged)
             const y = -62 + dy + u * len * (1.05 - lift / 60) + Math.sin(t * 0.12 + ph - u * 5) * (1.0 + u * 3.6);
             pts.push([x, y]);
           }
