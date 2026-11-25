@@ -257,16 +257,20 @@
           ctx.moveTo(-3.4, 5.4); ctx.quadraticCurveTo(0, 6.4, 3.4, 5.4);
           ctx.stroke();
         } else if (id === 2 && !far) {
-          // Academy Unbuttoned: Curved wristwatch band & gold bezel
-          ctx.fillStyle = '#14121f';
+          // Academy Unbuttoned: wristwatch right at the wrist: thin leather strap that wraps the wrist (curved,
+          // stitched) + a round watch face (gold bezel, white dial, hands) facing out, so it never reads as a block
+          ctx.fillStyle = '#3b2418';
           ctx.beginPath();
-          ctx.moveTo(-3.1, 10.2);
-          ctx.quadraticCurveTo(0, 11.0, 3.1, 10.2);
-          ctx.lineTo(3.0, 12.4);
-          ctx.quadraticCurveTo(0, 13.2, -3.0, 12.4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = cfg.trimColor; ctx.beginPath(); ctx.arc(0.3, 11.3, 1.45, 0, 6.283); ctx.fill();
+          ctx.moveTo(-2.9, 11.6); ctx.quadraticCurveTo(0, 12.5, 2.9, 11.6);
+          ctx.lineTo(2.85, 12.9); ctx.quadraticCurveTo(0, 13.8, -2.85, 12.9);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 230, 200, 0.35)'; ctx.lineWidth = 0.25; ctx.setLineDash([0.4, 0.4]);
+          ctx.beginPath(); ctx.moveTo(-2.6, 12.25); ctx.quadraticCurveTo(0, 13.1, 2.6, 12.25); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = cfg.trimColor; ctx.strokeStyle = ink; ctx.lineWidth = 0.45;
+          ctx.beginPath(); ctx.ellipse(1.1, 12.35, 1.35, 1.2, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(1.1, 12.35, 0.9, 0.8, 0, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 0.22;
+          ctx.beginPath(); ctx.moveTo(1.1, 12.35); ctx.lineTo(1.1, 11.75); ctx.moveTo(1.1, 12.35); ctx.lineTo(1.55, 12.5); ctx.stroke();
         } else if (id === 3) {
           // Immortal Hanfu Robe: wide hanging sleeve (paoxiu) with contrasting cuff band and pale inner lining
           const band = far ? shadeHexColor(sec, -.14) : sec;
