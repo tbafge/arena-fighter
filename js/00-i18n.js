@@ -415,7 +415,7 @@
       'SKILL [Z]: READY': 'HABILIDAD [Z]: LISTA', 'SKILL [Z]: {}s': 'HABILIDAD [Z]: {}s', 'RECAST [Z]: {}s': 'RELANZAR [Z]: {}s', 'Skills': 'Habilidades',
       '🗡️ IAIDO': '🗡️ IAIDO', '🗡️ IAIDO COUNTER! [SPACE: CHASE]': '🗡️ ¡CONTRA IAIDO! [ESPACIO: PERSEGUIR]', '🦊 SHIKIGAMI!': '🦊 ¡SHIKIGAMI!', '🐂 EARTHBREAKER!': '🐂 ¡ROMPETIERRA!', '🐂 CAUGHT!': '🐂 ¡ATRAPADO!',
       '🌌 GRAVITY!': '🌌 ¡GRAVEDAD!', '🌌 GRAVITY ×{}!': '🌌 ¡GRAVEDAD ×{}!', '🌌 NO TARGET IN RANGE': '🌌 SIN OBJETIVO EN RANGO', '⚡ SMITE · BLINDED!': '⚡ ¡CASTIGO · CEGADO!', '🌫️ MISS (BLINDED)': '🌫️ FALLO (CEGADO)',
-      '🩸 SOUL SIPHON!': '🩸 ¡SIFÓN DE ALMAS!', '🩸 TOO FAR': '🩸 DEMASIADO LEJOS', '🩸 TETHER BROKEN': '🩸 LAZO ROTO', '🪞 MIRROR DANCE!': '🪞 ¡DANZA DEL ESPEJO!', '🎯 RICOCHET ×{}!': '🎯 ¡REBOTE ×{}!', '▼ SLOWED': '▼ RALENTIZADO'
+      '🩸 SOUL SIPHON!': '🩸 ¡SIFÓN DE ALMAS!', '🩸 TOO FAR': '🩸 DEMASIADO LEJOS', '🩸 TETHER BROKEN': '🩸 LAZO ROTO', '🪞 MIRROR DANCE!': '🪞 ¡DANZA DEL ESPEJO!', '🎯 RICOCHET ×{}!': '🎯 ¡REBOTE ×{}!', '▼ SLOWED': '▼ RALENTIZADO', '▼ CRUSHED': '▼ APLASTADO'
     });
     Object.assign(ES, { // Z trials (13c)
       'Iaido Counter': 'Contra Iaido', 'The dummy swings at you now. Press Z just before it hits: your stance counters and launches it. Then Space to Chase and LMB to Dunk.': 'Ahora el muñeco te ataca. Apretá Z justo antes de que te pegue: tu postura contraataca y lo lanza. Después Espacio para Perseguir y LMB para Clavar.',

@@ -189,7 +189,10 @@
       zState(f, 'ZSK_CAST', 12);
       f.vx *= 0.3; f.vy *= 0.3;
       f.zRecast = recast ? 0 : Z_GRAVITY_RECAST;
-      projectiles.push({ kind: 'gravity', ownerSlot: f.slot, tgt: best.slot, x: best.x, y: best.y, z: 0, life: 48, maxLife: 48, color: f.config.glowColor });
+      projectiles.push({ kind: 'gravity', ownerSlot: f.slot, tgt: best.slot, x: best.x, y: best.y, z: 0, life: 66, maxLife: 66, color: f.config.glowColor });
+      spawnShockwave(best.x, best.y, 0, '#7c3aed', 150, false);
+      spawnShockwave(best.x, best.y, best.z + 40, '#c4b5fd', 95, true);
+      spawnHitSparks(best.x, best.y, best.z + 60, '#8b5cf6', 26, 12);
       if (ultConnect(f, best)) {
         applyDamage(best, Math.round(90 * f.dmgScale)); zHit(f);
         best.slowTimer = Math.max(best.slowTimer || 0, 48);
@@ -399,6 +402,13 @@
       if (p.kind === 'gravity') {
         const t = fighters[p.tgt];
         if (t) { p.x = t.x; p.y = t.y; }
+        // debris and dark motes getting sucked into the well
+        if (p.life % 2 === 0) {
+          const a = p.life * 1.7, r = 120;
+          particles.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, z: 6 + (p.life % 5) * 14,
+            vx: -Math.cos(a) * r / 14 + Math.cos(a + 1.57) * 3, vy: -Math.sin(a) * r / 14 + Math.sin(a + 1.57) * 3, vz: -0.6,
+            color: p.life % 4 ? '#7c3aed' : '#e9d5ff', size: 3.5, life: 14, maxLife: 14 });
+        }
         return --p.life <= 0;
       }
       if (p.kind === 'smite') {
@@ -556,18 +566,53 @@
         return;
       }
       if (p.kind === 'gravity') {
-        const t = fighters[p.tgt], z = t ? t.z : 0, c = toIso(p.x, p.y, 0), k = p.life / p.maxLife;
-        ctx.save(); ctx.translate(c.isoX, c.isoY); ctx.scale(1, 0.5);
-        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 70); g.addColorStop(0, `rgba(76,29,149,${0.55 * k})`); g.addColorStop(1, 'rgba(76,29,149,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 70, 0, TAU); ctx.fill();
-        ctx.lineWidth = 3;
-        for (let j = 0; j < 3; j++) {
-          const r = 62 * (1 - ((1 - k) * 1.6 + j / 3) % 1), rot = (1 - k) * 8 + j * 2;
-          ctx.strokeStyle = `rgba(196,181,253,${0.8 * k})`;
-          ctx.beginPath(); ctx.arc(0, 0, Math.max(4, r), rot, rot + Math.PI * 1.3); ctx.stroke();
+        const t = fighters[p.tgt], z = t ? t.z : 0, c = toIso(p.x, p.y, 0);
+        const age = p.maxLife - p.life, k = p.life / p.maxLife;
+        const grow = Math.min(1, age / 6), fade = Math.min(1, p.life / 14), R = 118 * grow;
+        ctx.save(); ctx.translate(c.isoX, c.isoY);
+        // the well: a dark crushing disc on the floor with a bright rim
+        ctx.save(); ctx.scale(1, 0.5);
+        const g = ctx.createRadialGradient(0, 0, 6, 0, 0, R);
+        g.addColorStop(0, `rgba(10,4,24,${0.85 * fade})`); g.addColorStop(0.55, `rgba(59,7,100,${0.6 * fade})`); g.addColorStop(1, `rgba(124,58,237,${0.05 * fade})`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        ctx.shadowColor = '#a78bfa'; ctx.shadowBlur = 18;
+        ctx.strokeStyle = `rgba(196,181,253,${0.95 * fade})`; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+        ctx.shadowBlur = 0;
+        // spiral arcs closing in
+        ctx.lineCap = 'round';
+        for (let j = 0; j < 5; j++) {
+          const u = ((age * 0.045 + j / 5) % 1), r = R * (1 - u) + 6, rot = age * 0.22 + j * 1.3 + u * 3;
+          ctx.strokeStyle = `rgba(${j % 2 ? '233,213,255' : '167,139,250'},${(0.9 - u * 0.5) * fade})`; ctx.lineWidth = 5 - u * 3;
+          ctx.beginPath(); ctx.arc(0, 0, r, rot, rot + Math.PI * 0.9); ctx.stroke();
+        }
+        // cracks in the ground
+        ctx.strokeStyle = `rgba(233,213,255,${0.55 * fade})`; ctx.lineWidth = 2;
+        for (let j = 0; j < 7; j++) {
+          const a = j * TAU / 7 + 0.4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+          ctx.lineTo(Math.cos(a + 0.15) * R * 0.55, Math.sin(a + 0.15) * R * 0.55); ctx.lineTo(Math.cos(a - 0.1) * R * 0.85, Math.sin(a - 0.1) * R * 0.85); ctx.stroke();
         }
         ctx.restore();
-        if (t) { const top = toIso(t.x, t.y, z + 90); ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = '#c4b5fd'; ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▼ SLOWED', top.isoX, top.isoY); ctx.restore(); }
+        // pressure rings pressing down from above onto the target
+        const top = toIso(p.x, p.y, z + 230), mid = toIso(p.x, p.y, z + 40);
+        for (let j = 0; j < 3; j++) {
+          const u = ((age * 0.05 + j / 3) % 1), y = (top.isoY - c.isoY) * (1 - u) + (mid.isoY - c.isoY) * u, w = 70 - 30 * u;
+          ctx.save(); ctx.translate(0, y); ctx.scale(1, 0.35);
+          ctx.strokeStyle = `rgba(196,181,253,${(0.25 + 0.6 * u) * fade})`; ctx.lineWidth = 6 - 3 * u;
+          ctx.beginPath(); ctx.arc(0, 0, w, 0, TAU); ctx.stroke(); ctx.restore();
+        }
+        // a soft violet column
+        const cg = ctx.createLinearGradient(0, top.isoY - c.isoY, 0, 0);
+        cg.addColorStop(0, 'rgba(124,58,237,0)'); cg.addColorStop(1, `rgba(124,58,237,${0.28 * fade})`);
+        ctx.fillStyle = cg; ctx.fillRect(-46, top.isoY - c.isoY, 92, c.isoY - top.isoY);
+        ctx.restore();
+        // label over the target
+        if (t) {
+          const lb = toIso(t.x, t.y, z + 120);
+          ctx.save(); ctx.globalAlpha = fade; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+          ctx.lineWidth = 4; ctx.strokeStyle = '#1b0b33'; ctx.strokeText('▼ CRUSHED', lb.isoX, lb.isoY);
+          ctx.fillStyle = '#e9d5ff'; ctx.fillText('▼ CRUSHED', lb.isoX, lb.isoY); ctx.restore();
+        }
         return;
       }
       if (p.kind === 'smite') {
