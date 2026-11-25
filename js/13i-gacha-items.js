@@ -16,10 +16,12 @@
       title: [
         { id: 1, name: 'Cube Slayer', desc: 'Shown under your name in matches', cls: 't-cube' },
         { id: 2, name: 'Heavenly Prodigy', desc: 'Shown under your name in matches', cls: 't-prodigy' }
-      ]
+      ],
+      // idle poses (12ze): gender-specific, Customize lists only your gender's
+      pose: Object.keys(IDLE_POSES).map(Number).map(id => ({ id, name: IDLE_POSES[id].name, desc: IDLE_POSES[id].desc, gender: IDLE_POSES[id].gender }))
     };
-    const GACHA_FX_KEYS = { trail: 'trailId', spark: 'sparkId', title: 'titleId' };
-    const GACHA_FX_LABELS = { trail: ['Dash Trail', 'None'], spark: ['Hit Sparks', 'Default'], title: ['Title', 'None'] };
+    const GACHA_FX_KEYS = { trail: 'trailId', spark: 'sparkId', title: 'titleId', pose: 'poseId' };
+    const GACHA_FX_LABELS = { trail: ['Dash Trail', 'None'], spark: ['Hit Sparks', 'Default'], title: ['Title', 'None'], pose: ['Idle Pose', 'Default'] };
     // a small toast at the top of the screen (Customize messages)
     function _gachaToast(text) {
       let el = document.getElementById('gachaToast');
@@ -42,7 +44,7 @@
         if (isGachaWeapon(cfg.classId, cfg.weaponSkin) && (slot !== 0 || !shopOwns(`gacha:weapon:${cfg.classId}:${cfg.weaponSkin}`))) cfg.weaponSkin = 0;
         for (const kind in GACHA_FX_KEYS) {
           const key = GACHA_FX_KEYS[kind], v = cfg[key] || 0;
-          const ok = slot === 0 && GACHA_FX[kind].some(i => i.id === v) && gachaOwns(kind, v);
+          const ok = slot === 0 && GACHA_FX[kind].some(i => i.id === v && (!i.gender || i.gender === cfg.gender)) && gachaOwns(kind, v);
           if (v && !ok) cfg[key] = 0;
         }
       });
@@ -260,7 +262,7 @@
       box.innerHTML = '<div class="fg-row"><span class="fg-label">Gacha Effects</span><span id="gachaFxNote" class="gacha-fx-note"></span></div>' +
         Object.keys(GACHA_FX).map(kind => {
           const key = GACHA_FX_KEYS[kind], [label, none] = GACHA_FX_LABELS[kind], cur = cfg[key] || 0;
-          const tiles = [{ id: 0, name: none }].concat(GACHA_FX[kind]).map(it => {
+          const tiles = [{ id: 0, name: none }].concat(GACHA_FX[kind].filter(it => !it.gender || it.gender === (cfg.gender || 'MALE'))).map(it => {
             const owned = gachaOwns(kind, it.id);
             const pv = forgeGachaPreview && forgeGachaPreview.kind === kind && forgeGachaPreview.id === it.id && !owned;
             return `<button class="fg-tile ${it.id === cur ? 'on fuchsia' : ''} ${owned ? '' : 'gacha-locked'} ${pv ? 'gacha-previewing' : ''}" title="${it.desc || ''}" onclick="gachaPick('${kind}', ${it.id})"><span class="truncate">${it.name}</span>${owned ? '' : '<span class="shop-lock">🎰</span>'}</button>`;
@@ -300,7 +302,8 @@
         }
         if (currentForgeTab === 0) forgeOutfitPreview = null;
         const r = _update.apply(this, arguments);
-        if (key === 'trailId' || key === 'sparkId' || key === 'titleId') { gachaSanitize(); renderForgeUI(); }
+        if (key === 'trailId' || key === 'sparkId' || key === 'titleId' || key === 'poseId') { gachaSanitize(); renderForgeUI(); }
+        if (key === 'gender') gachaSanitize(); // a pose of the other gender is dropped
         return r;
       };
       const _phys = updateGamePhysics;

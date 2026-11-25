@@ -104,6 +104,36 @@ export const CATALOG = {
     "id": "gacha:title:2",
     "name": "Heavenly Prodigy",
     "kind": "title"
+   },
+   {
+    "id": "gacha:pose:1",
+    "name": "Shoulder Rest (M)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:2",
+    "name": "Battle Ready (M)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:3",
+    "name": "Stoic Guardian (M)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:4",
+    "name": "Hand on Hip (F)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:5",
+    "name": "Graceful Poise (F)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:6",
+    "name": "Carefree (F)",
+    "kind": "pose"
    }
   ]
  },

@@ -1,6 +1,6 @@
     // ============================================================================
     // 13J. GACHA WHEELS ("Celestial Wheel"): an OUTFIT wheel and a WEAPON wheel, 15 coins per draw (x10 = 150).
-    //   Odds (both): 0.8% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 6 effects / titles
+    //   Odds (both): 0.8% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 12 effects / titles / idle poses
     //   (uniform), 69.2% nothing. Pity per wheel: the 60th draw without the big prize gives it; the counter resets
     //   whenever it drops. Winning the big prize gives a "pick": you choose which unowned outfit / weapon you get,
     //   with a preview (picks are saved until used). If you already own every one, it refunds like a duplicate.
@@ -28,10 +28,10 @@
 
     function gachaFxPool() {
       const out = [];
-      for (const kind of ['trail', 'spark', 'title']) GACHA_FX[kind].forEach(it => out.push({ id: `gacha:${kind}:${it.id}`, name: it.name, kind }));
+      for (const kind of ['trail', 'spark', 'title', 'pose']) GACHA_FX[kind].forEach(it => out.push({ id: `gacha:${kind}:${it.id}`, name: it.gender ? `${it.name} (${it.gender === 'MALE' ? 'M' : 'F'})` : it.name, kind }));
       return out;
     }
-    const GACHA_KIND_LABEL = { trail: 'Dash Trail', spark: 'Hit Sparks', title: 'Title' };
+    const GACHA_KIND_LABEL = { trail: 'Dash Trail', spark: 'Hit Sparks', title: 'Title', pose: 'Idle Pose' };
     // name + subtitle of a big prize id
     function gachaItemInfo(id) {
       const p = id.split(':');

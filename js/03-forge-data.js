@@ -100,7 +100,7 @@
         weaponSkin: 0,
         hairId: 0,
         perkId: 'VANGUARD',
-        trailId: 0, sparkId: 0, titleId: 0, // gacha effects (your fighter only, 13i)
+        trailId: 0, sparkId: 0, titleId: 0, poseId: 0, // gacha effects (your fighter only, 13i)
         skinColor: '#f7dac8',
         eyeColor: '#38bdf8',
         hairColor: '#181524',
@@ -120,7 +120,7 @@
         weaponSkin: 0,
         hairId: 2,
         perkId: 'ASURA',
-        trailId: 0, sparkId: 0, titleId: 0, // gacha effects (your fighter only, 13i)
+        trailId: 0, sparkId: 0, titleId: 0, poseId: 0, // gacha effects (your fighter only, 13i)
         skinColor: '#ffefe8',
         eyeColor: '#e11d48',
         hairColor: '#f472b6',
@@ -140,7 +140,7 @@
         weaponSkin: 0,
         hairId: 1,
         perkId: 'VANGUARD',
-        trailId: 0, sparkId: 0, titleId: 0, // gacha effects (your fighter only, 13i)
+        trailId: 0, sparkId: 0, titleId: 0, poseId: 0, // gacha effects (your fighter only, 13i)
         skinColor: '#f7dac8',
         eyeColor: '#34d399',
         hairColor: '#2a1f1a',
@@ -160,7 +160,7 @@
         weaponSkin: 0,
         hairId: 3,
         perkId: 'ASURA',
-        trailId: 0, sparkId: 0, titleId: 0, // gacha effects (your fighter only, 13i)
+        trailId: 0, sparkId: 0, titleId: 0, poseId: 0, // gacha effects (your fighter only, 13i)
         skinColor: '#e8c4a8',
         eyeColor: '#fb923c',
         hairColor: '#111018',
