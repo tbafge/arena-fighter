@@ -119,6 +119,21 @@ export const CATALOG = {
     "id": "gacha:pose:3",
     "name": "At Ease (M)",
     "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:4",
+    "name": "Graceful Rest (F)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:5",
+    "name": "Hip Sway (F)",
+    "kind": "pose"
+   },
+   {
+    "id": "gacha:pose:6",
+    "name": "Poised (F)",
+    "kind": "pose"
    }
   ]
  },

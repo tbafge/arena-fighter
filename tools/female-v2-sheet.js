@@ -9,7 +9,7 @@ const OUT = process.argv[2], IDS = (process.argv[3] || '0,1,2,3').split(',').map
     window.requestAnimationFrame = () => 0;
     document.body.innerHTML = '<canvas id="fc" width="1800" height="1000"></canvas>';
     const c = document.getElementById('fc').getContext('2d'); c.fillStyle = '#211b33'; c.fillRect(0, 0, 1800, 1000);
-    ART_UPGRADE.hairV2 = HV2;
+    ART_UPGRADE.hairV2 = HV2; ART_UPGRADE.hairV2Female = HV2;
     const cw = 1800 / IDS.length;
     IDS.forEach((id, i) => {
       const cfg = Object.assign({}, fighterConfigs[1], { classId: CLS, gender: 'FEMALE', outfitId: id, hairId: 1, weaponSkin: 0 });

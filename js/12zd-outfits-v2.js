@@ -194,6 +194,13 @@
       const hi = (pts, lw = 0.5, a = 0.28) => { _ov2Fold(ctx, lite, pts, lw, a); };
       const style = (seg === 'upper' || seg === 'fore') ? (st.sleeve || 'plain') : (st.pants || 'plain');
       if (style === 'armor' || style === 'none') return;
+      if (style === 'stocking') {   // sheer stockings: a soft sheen down the front and a fine back seam, no folds
+        if (seg === 'thigh' || seg === 'calf') {
+          _ov2Fold(ctx, lite, [[w0 * 0.25, 1], [wm * 0.3, len * 0.5, w1 * 0.25, len - 1]], 0.7, 0.22);
+          _ov2Dash(ctx, deep, 0.25, [], [[-w0 * 0.75, 0], [-wm * 0.8, len * 0.5, -w1 * 0.75, len]], 0.35);
+        }
+        return;
+      }
       _ov2LegExtra(ctx, seg, len, w0, w1, wm, fill, st.leg);
       const baggy = style === 'baggy' || style === 'loose', tailored = style === 'tailored' || style === 'shirt';
       if (seg === 'upper') {
@@ -367,18 +374,95 @@
       }
     };
 
+
+    // ---- FEMALE (BODY V2 female): fabric styles per outfit and light torso detail (narrower frame: shoulders ~-58,
+    // waist ±8.6 at -36.5, bust around x 2..12, y -52..-44 — details stay clear of the bust curve)
+    const OUTFIT_V2_LIMB_STYLE_F = {
+      0: { sleeve: 'tailored', pants: 'stocking' }, 1: { sleeve: 'tailored', pants: 'stocking' }, 2: { pants: 'stocking' },
+      3: { sleeve: 'armor', pants: 'armor' }, 4: { sleeve: 'plain', pants: 'stocking', leg: 'ties' }, 5: { sleeve: 'loose', pants: 'baggy', leg: 'pleats' },
+      6: { sleeve: 'shirt', pants: 'stocking' }, 7: { sleeve: 'tailored', pants: 'stocking' }, 8: { sleeve: 'armor', pants: 'armor' },
+      9: { sleeve: 'loose', pants: 'baggy' }, 10: { sleeve: 'tailored', pants: 'tailored', leg: 'stripe' }, 11: { sleeve: 'loose', pants: 'baggy', leg: 'ankle' },
+      12: { sleeve: 'none', pants: 'none' }, 13: { sleeve: 'none', pants: 'none' }
+    };
+    const OUTFIT_V2_TORSO_F = {
+      // 0 · Street Crop Jacket: jacket edge stitching, zip teeth, rib hem on the bustier
+      0(ctx, cfg) {
+        const b = cfg.outfitColor;
+        _ov2Dash(ctx, 'rgba(255,255,255,0.28)', 0.28, [0.5, 0.45], [[-8.2, -58], [-9.4, -50, -8.0, -43]]);
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-9.2, -52], [-7.4, -49, -6.6, -45]], 0.5, 0.5);
+      },
+      // 1 · Academy: blazer pick-stitching, two buttons, pleat lines at the waist
+      1(ctx, cfg, ink) {
+        const b = cfg.outfitColor, t = cfg.trimColor;
+        _ov2Dash(ctx, 'rgba(255,255,255,0.28)', 0.28, [0.45, 0.45], [[-7.6, -58], [-8.4, -50, -7.4, -40]]);
+        _ov2Btn(ctx, -2.6, -41.4, 0.6, shadeHexColor(t, -0.1), ink); _ov2Btn(ctx, -2.8, -38.6, 0.6, shadeHexColor(t, -0.1), ink);
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-8.4, -46], [-6.4, -43, -5.6, -38]], 0.5, 0.5);
+      },
+      // 2 · Qipao: faint floral brocade dots, side frog-button stitches
+      2(ctx, cfg) {
+        const b = cfg.outfitColor;
+        ctx.save(); ctx.globalAlpha = 0.16; ctx.fillStyle = shadeHexColor(b, 0.5);
+        _ov2Pattern(ctx, -9, 0, -56, -38, 2.8, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 0.45, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-8.6, -44], [-5, -41, -2, -40]], 0.5, 0.45);
+      },
+      // 4 · Kunoichi: wrap folds, sash stitching
+      4(ctx, cfg) {
+        const b = cfg.outfitColor;
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-8.8, -50], [-6, -46, -3.6, -42]], 0.55, 0.5);
+        _ov2Dash(ctx, 'rgba(255,255,255,0.2)', 0.28, [0.5, 0.45], [[-8.2, -38.6], [0, -37.4, 8.2, -38.6]]);
+      },
+      // 5 · Shrine maiden: kosode fold lines, collar stitching
+      5(ctx, cfg) {
+        _ov2Fold(ctx, '#94a3b8', [[-8.4, -50], [-6, -46, -4, -41]], 0.5, 0.45);
+        _ov2Dash(ctx, 'rgba(30,25,40,0.3)', 0.28, [0.45, 0.45], [[-5.4, -58], [-2.6, -52, 1.8, -46]]);
+      },
+      // 6 · Maid: fine pintucks on the bib, waist seam
+      6(ctx, cfg) {
+        ctx.save(); ctx.strokeStyle = 'rgba(100,110,130,0.28)'; ctx.lineWidth = 0.25; ctx.beginPath();
+        for (const x of [-1.6, -0.6, 0.4]) { ctx.moveTo(x, -54); ctx.lineTo(x - 0.3, -42); } ctx.stroke(); ctx.restore();
+      },
+      // 7 · Gothic corset: boning seams on the corset
+      7(ctx, cfg) {
+        const b = cfg.outfitColor;
+        for (const x of [-7.2, -4.6]) _ov2Dash(ctx, shadeHexColor(b, -0.5), 0.3, [0.5, 0.4], [[x, -48], [x - 0.6, -37]], 0.7);
+      },
+      // 9 · Ruqun: sleeve-side drape folds, faint cloud dots
+      9(ctx, cfg) {
+        const b = cfg.outfitColor;
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-9, -52], [-6.6, -46, -5.2, -40]], 0.55, 0.45);
+        _ov2Fold(ctx, shadeHexColor(b, 0.3), [[-8.4, -51], [-6.2, -46, -4.8, -41]], 0.4, 0.3);
+      },
+      // 10 · Officer greatcoat: front piping + flap pocket
+      10(ctx, cfg, ink) {
+        const b = cfg.outfitColor, t = cfg.trimColor;
+        ctx.fillStyle = shadeHexColor(b, -0.12); ctx.strokeStyle = 'rgba(20,14,30,0.6)'; ctx.lineWidth = 0.3;
+        ctx.beginPath(); ctx.moveTo(-8.6, -40); ctx.lineTo(-5.4, -40.2); ctx.lineTo(-5.5, -38.6); ctx.quadraticCurveTo(-7, -38.2, -8.4, -38.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        _ov2Btn(ctx, -7.0, -39.0, 0.35, t, ink);
+        _ov2Fold(ctx, shadeHexColor(b, -0.45), [[-9, -50], [-7, -46, -6, -42]], 0.5, 0.45);
+      },
+      // 11 · Tang top: coin brocade (faint), sash folds
+      11(ctx, cfg) {
+        const b = cfg.outfitColor, t = cfg.trimColor;
+        ctx.save(); ctx.globalAlpha = 0.15; ctx.strokeStyle = shadeHexColor(b, 0.55); ctx.lineWidth = 0.28;
+        _ov2Pattern(ctx, -9, -1, -56, -42, 3.2, (x, y) => { ctx.beginPath(); ctx.arc(x, y, 0.8, 0, Math.PI * 2); ctx.stroke(); });
+        ctx.restore();
+        _ov2Fold(ctx, shadeHexColor(t, -0.4), [[-8, -37], [0, -35.8, 8, -37]], 0.45, 0.5);
+      }
+    };
+
     function outfitV2Torso(ctx, cfg, isFemale, ink) {
-      if (!_bv || isFemale || !_artMaleDraw) return;
-      const o = OUTFIT_V2_MALE[cfg.outfitId], tf = OUTFIT_V2_TORSO[cfg.outfitId];
+      if (!_bv || (isFemale ? !_artFemaleDraw : !_artMaleDraw)) return;
+      const o = isFemale ? null : OUTFIT_V2_MALE[cfg.outfitId], tf = (isFemale ? OUTFIT_V2_TORSO_F : OUTFIT_V2_TORSO)[cfg.outfitId];
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (o && o.torso) o.torso(ctx, cfg, ink); else if (tf) tf(ctx, cfg, ink);
       ctx.restore();
     }
     function outfitV2Limb(ctx, len, w0, w1, wm, fill, isSkin) {
-      if (!_bv || !_artMaleDraw || !_ov2Cfg || !_ov2Seg) return;
-      const id = _ov2Cfg.outfitId, o = OUTFIT_V2_MALE[id];
+      if (!_bv || !(_artMaleDraw || _artFemaleDraw) || !_ov2Cfg || !_ov2Seg) return;
+      const fem = _ov2Cfg.gender === 'FEMALE', id = _ov2Cfg.outfitId, o = fem ? null : OUTFIT_V2_MALE[id];
       ctx.save(); ctx.lineCap = 'round';
       if (o && o.limb) o.limb(ctx, _ov2Seg, len, w0, w1, wm, fill, isSkin, '#1b1424');
-      else _ov2GenericLimb(ctx, _ov2Seg, len, w0, w1, wm, fill, isSkin, OUTFIT_V2_LIMB_STYLE[id] || {});
+      else _ov2GenericLimb(ctx, _ov2Seg, len, w0, w1, wm, fill, isSkin, (fem ? OUTFIT_V2_LIMB_STYLE_F : OUTFIT_V2_LIMB_STYLE)[id] || {});
       ctx.restore();
     }
