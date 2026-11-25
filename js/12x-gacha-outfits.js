@@ -355,12 +355,13 @@
         });
         // scarf wrapped round the neck (the head covers its top; the long tails are in the back layer)
         ctx.fillStyle = C.sec;
-        ctx.beginPath(); ctx.moveTo(-8.8, -67.2); ctx.quadraticCurveTo(0.4, -63.4, 9.2, -66.8); ctx.lineTo(9.6, -61.0); ctx.quadraticCurveTo(0.6, -56.6, -9.2, -61.2); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = ink; ctx.lineWidth = 1.0; ctx.stroke();
-        ctx.strokeStyle = shadeHexColor(C.sec, -0.35); ctx.lineWidth = 0.7;
-        ctx.beginPath(); ctx.moveTo(-7.4, -63.8); ctx.quadraticCurveTo(0.6, -60.4, 8.6, -63.4); ctx.stroke();
+        // (sits low on the neck base, slimmer: a snug wrap rather than a big collar under the chin)
+        ctx.beginPath(); ctx.moveTo(-7.2, -65.4); ctx.quadraticCurveTo(0.4, -62.4, 7.6, -65.2); ctx.lineTo(8.0, -61.8); ctx.quadraticCurveTo(0.6, -58.6, -7.6, -62.0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = ink; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.strokeStyle = shadeHexColor(C.sec, -0.35); ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(-6.2, -63.6); ctx.quadraticCurveTo(0.6, -60.8, 7.2, -63.4); ctx.stroke();
         ctx.fillStyle = shadeHexColor(C.sec, -0.12); // knot at the back of the neck where the tails start
-        ctx.beginPath(); ctx.ellipse(-8.8, -64.0, 3.2, 2.8, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-7.4, -63.6, 2.4, 2.1, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 0.7; ctx.stroke();
         // thick bandage wrap (sarashi): overlapping bands from under the pecs down to the hips
         const edgeL = y => -6.0 + (y + 35) * 0.38, edgeR = y => 6.2 - (y + 35) * 0.36; // follow the V-taper
         const bands = [[-48.6, -45.2, 0.5], [-45.8, -42.4, -0.4], [-43.0, -39.6, 0.6], [-40.2, -36.8, -0.3], [-37.4, -33.8, 0.4]];
@@ -374,7 +375,11 @@
         // pant waist folding over just below the wrap
         const yoke = ctx.createLinearGradient(-10, 0, 10, 0);
         yoke.addColorStop(0, shadeHexColor(C.leg, -0.2)); yoke.addColorStop(0.6, C.leg); yoke.addColorStop(1, shadeHexColor(C.leg, 0.12));
-        ctx.fillStyle = yoke; // pants rise from the narrow waist and widen over the hips into the wide legs
+        // the hip piece fades out over its last few units, so it melts into the trouser legs (no separate panel)
+        const lh = C.leg.replace('#', ''), lrgb = [0, 2, 4].map(i => parseInt(lh.slice(i, i + 2), 16)).join(', ');
+        const yfade = ctx.createLinearGradient(0, -34, 0, -20.4);
+        yfade.addColorStop(0, `rgba(${lrgb}, 1)`); yfade.addColorStop(0.45, `rgba(${lrgb}, 1)`); yfade.addColorStop(1, `rgba(${lrgb}, 0)`);
+        ctx.fillStyle = yfade; // pants rise from the narrow waist and widen over the hips into the wide legs
         // (no hem across the legs: the bottom splits at the crotch and runs straight into the two trouser legs)
         ctx.beginPath(); ctx.moveTo(-6.6, -34.2); ctx.quadraticCurveTo(0.1, -32.8, 6.8, -34.2);
         ctx.bezierCurveTo(8.6, -31.0, 10.2, -28.0, 10.8, -21.0);
