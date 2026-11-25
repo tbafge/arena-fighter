@@ -978,9 +978,9 @@
         } else if (typeof _poseWeapon !== 'undefined' && _poseWeapon && _poseWeapon.whipDrape) {
           // Idle pose: the lash goes up from the hand, over the shoulder, and hangs down the back
           const sw = Math.sin(animTime * 0.06) * 1.2;
-          cp1x = 12; cp1y = -3;
-          cp2x = 15; cp2y = -17;
-          tipX = -24 + sw; tipY = -15;
+          cp1x = 16; cp1y = -16;   // heads up and back over the shoulder (clear of the face)...
+          cp2x = 20; cp2y = -36;   // ...arcs back, away from the body...
+          tipX = -18 + sw; tipY = -38;  // ...and hangs down behind it
           segCount = 7;
         } else {
           // Idle / Moving: Compact coiled serpentine lash undulating naturally near the hand

@@ -49,7 +49,7 @@
           const A = POSE_EASE[cls] !== undefined ? POSE_EASE[cls] : 0.5;
           return { bobY: 0.4 + w * 1.1, spineLean: lean, chestBreath: 0.02 + w * 0.025, chestTwist: 0.05, headPitch: -0.09, headTilt: 0.03,
             hipSwayX: 0.6, pelvisTilt: 0.02,
-            legL_hip: 0.38, legL_knee: 0.08, legL_ankle: -0.46, legR_hip: -0.38, legR_knee: 0.1, legR_ankle: 0.28,
+            legL_hip: -0.2, legL_knee: 0.06, legL_ankle: 0.12, legR_hip: 0.2, legR_knee: 0.08, legR_ankle: -0.12,
             armFront_shoulder: sh, armFront_elbow: el, wristAngle: _poseWrist(A, sh, el, lean),
             armBack_shoulder: 0.7, armBack_elbow: -1.3, coatFlare: 0.03 };
         } },
