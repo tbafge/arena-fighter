@@ -46,7 +46,9 @@
       ctx.fill();
       ctx.restore();
 
-      [{ hx: 5, hy: -28, h: r.legR_hip, k: r.legR_knee, a: r.legR_ankle, b: 1 },
+      // BODY V2: the back leg sits a bit further forward so its (longer-legged) foot hides behind the front shoe
+      // instead of its heel poking out behind it
+      [{ hx: _bv ? 7.5 : 5, hy: -28, h: r.legR_hip, k: r.legR_knee, a: r.legR_ankle, b: 1 },
        { hx: -4.2, hy: -27, h: r.legL_hip, k: r.legL_knee, a: r.legL_ankle, b: 0 }].forEach(L => {
         _artFarLimb = !!L.b; // back leg stays in shadow (art-upgrade rim light skipped)
         const sh = L.b ? -0.15 : 0;
