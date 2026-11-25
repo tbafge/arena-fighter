@@ -260,7 +260,7 @@
       if (currentForgeTab !== 0) { box.innerHTML = '<div class="fg-row"><span class="fg-label">Gacha Effects</span></div><div class="gacha-note-static">Gacha items are for your fighter only.</div>'; return; }
       const cfg = fighterConfigs[0];
       box.innerHTML = '<div class="fg-row"><span class="fg-label">Gacha Effects</span><span id="gachaFxNote" class="gacha-fx-note"></span></div>' +
-        Object.keys(GACHA_FX).map(kind => {
+        Object.keys(GACHA_FX).filter(kind => GACHA_FX[kind].some(it => !it.gender || it.gender === (cfg.gender || 'MALE'))).map(kind => { // (no female idle poses yet)
           const key = GACHA_FX_KEYS[kind], [label, none] = GACHA_FX_LABELS[kind], cur = cfg[key] || 0;
           const tiles = [{ id: 0, name: none }].concat(GACHA_FX[kind].filter(it => !it.gender || it.gender === (cfg.gender || 'MALE'))).map(it => {
             const owned = gachaOwns(kind, it.id);

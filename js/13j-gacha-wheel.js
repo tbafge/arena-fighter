@@ -1,6 +1,6 @@
     // ============================================================================
     // 13J. GACHA WHEELS ("Celestial Wheel"): an OUTFIT wheel and a WEAPON wheel, 15 coins per draw (x10 = 150).
-    //   Odds (both): 0.8% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 12 effects / titles / idle poses
+    //   Odds (both): 0.8% the big prize (an outfit / a weapon OF YOUR CHOICE), 30% one of the 9 effects / titles / male idle poses
     //   (uniform), 69.2% nothing. Pity per wheel: the 60th draw without the big prize gives it; the counter resets
     //   whenever it drops. Winning the big prize gives a "pick": you choose which unowned outfit / weapon you get,
     //   with a preview (picks are saved until used). If you already own every one, it refunds like a duplicate.
