@@ -106,6 +106,11 @@
       _ov2Seg = 'upper'; _ov2Far = !!far;
       _limb(ctx, 14.2, (m ? 4.6 : 3.6) * bulk, bell ? 7.6 : (m ? 3.8 : 3.1) * bulk, (m ? 1.4 : .8) * bulk, uc, ink, bareU, true);
       _ov2Seg = null;
+      if (_bv) { // BODY V2: the shoulder sits above the torso's edge, so the cap of the arm needs its own outline
+        const w0 = (m ? 4.6 : 3.6) * bulk;
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0.6, w0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+      }
 
       if (m) {
         if (id === 0 && !far) {
