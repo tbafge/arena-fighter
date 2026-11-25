@@ -195,16 +195,16 @@
         const cy = Math.sin(t * 0.09) * 0.8, rot = Math.sin(t * 0.04) * 0.18;
         ctx.save(); ctx.translate(0, cy); ctx.rotate(rot);
         const shard = new Path2D(); shard.moveTo(10.5, 0); shard.lineTo(3, -3.2); shard.lineTo(1.2, -6.8); shard.lineTo(-2.6, -2.6); shard.lineTo(-6, -1.2); shard.lineTo(-4.2, 1.6); shard.lineTo(-1.6, 6.0); shard.lineTo(2.4, 3.0); shard.closePath();
-        const cg = ctx.createLinearGradient(-6, -6, 10, 6); cg.addColorStop(0, '#0e7490'); cg.addColorStop(0.45, '#67e8f9'); cg.addColorStop(0.6, '#ecfeff'); cg.addColorStop(1, '#155e75');
+        const cg = ctx.createLinearGradient(-6, -6, 10, 6); cg.addColorStop(0, shadeHexColor(aura, -0.45)); cg.addColorStop(0.45, shadeHexColor(aura, 0.25)); cg.addColorStop(0.6, shadeHexColor(aura, 0.8)); cg.addColorStop(1, shadeHexColor(aura, -0.55));
         _gwGlow(ctx, aura, t, slash, () => { ctx.fillStyle = cg; ctx.fill(shard); });
         ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.stroke(shard);
-        ctx.strokeStyle = 'rgba(236,254,255,0.8)'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(-2.6, -2.6); ctx.lineTo(2.4, 3.0); ctx.moveTo(3, -3.2); ctx.lineTo(2.4, 3.0); ctx.stroke();
+        ctx.strokeStyle = shadeHexColor(aura, 0.85); ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(-2.6, -2.6); ctx.lineTo(2.4, 3.0); ctx.moveTo(3, -3.2); ctx.lineTo(2.4, 3.0); ctx.stroke();
         ctx.restore();
         // lightning arcing between the talon tips through the crystal (re-rolls every few frames)
         const seed = Math.floor(t / 4);
         const jit = k => (Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1;
         _gwGlow(ctx, aura, t, slash, () => {
-          ctx.strokeStyle = '#ecfeff'; ctx.lineWidth = 0.7; ctx.globalAlpha = 0.55 + 0.45 * fl;
+          ctx.strokeStyle = shadeHexColor(aura, 0.8); ctx.lineWidth = 0.7; ctx.globalAlpha = 0.55 + 0.45 * fl;
           ctx.beginPath(); ctx.moveTo(5.5, -9.5);
           for (let k = 1; k < 6; k++) ctx.lineTo(5.5 + jit(k) * 4 - 1.5, -9.5 + k * 3.8);
           ctx.lineTo(5.5, 9.5); ctx.stroke(); ctx.globalAlpha = 1;
@@ -350,7 +350,8 @@
       WEAPON_SKINS[cls][GACHA_WEAPON_STYLE - 1] = cls === 'FAN'
         ? (ctx, trim, glow, t, ink, slash) => _gwFan(ctx, trim, glow, t, ink, slash)
         : (ctx, trim, glow, t, ink, slash) => {
-          const [, aura, len] = GACHA_WEAPONS[cls];
+          const [, fixed, len] = GACHA_WEAPONS[cls];
+          const aura = cls === 'MAGE' && glow && glow[0] === '#' ? glow : fixed;   // the Mage staff follows the chosen glow colour
           draw(ctx, t, ink, slash, aura);
           if (len) { ctx.save(); _gwSparkles(ctx, t, len, aura); ctx.restore(); }
         };
