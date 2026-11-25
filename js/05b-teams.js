@@ -95,7 +95,13 @@
       }
       let best = alive[0], bd = Infinity;
       for (const e of alive) {
-        const d = Math.hypot(e.x - bot.x, e.y - bot.y) * (e === cur ? 0.75 : 1); // a little sticky
+        let d = Math.hypot(e.x - bot.x, e.y - bot.y) * (e === cur ? 0.75 : 1); // a little sticky
+        if (isFFA) {
+          // free-for-all: spread out. Someone already fought by others looks "further away" (+45% per attacker),
+          // and each re-pick adds a random lean so bots don't all agree on the same victim.
+          const crowd = fighters.filter(o => o !== bot && o !== e && isAliveF(o) && o.target === e).length;
+          d *= (1 + 0.45 * crowd) * (0.8 + simRand() * 0.4);
+        }
         if (d < bd) { bd = d; best = e; }
       }
       bot.target = best;
