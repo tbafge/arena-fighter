@@ -327,6 +327,7 @@
         ctx.restore();
       }
 
+      if (typeof drawMageUltFloor === 'function') drawMageUltFloor(ctx); // Mage ultimate sigils + shockwave (12zf)
       // 1B. Draw Ground Range Delimiting AoE Telegraphs & Mage/Cleric AoEs
       for (const aoe of groundAoEs) {
         const aIso = toIso(aoe.x, aoe.y, 0);
@@ -732,6 +733,7 @@
           const fIso = toIso(f.x, f.y, f.z);
           drawDonghuaFighter(ctx, f, fIso.isoX, fIso.isoY, 1.35, false);
           drawUltimateFighterFx(ctx, f, fIso);
+          if (typeof drawMageUltFighter === 'function') drawMageUltFighter(ctx, f, fIso);
           drawAirThrowFx(ctx, f, fIso);
           if (is2v2) drawTeamMarker(ctx, f, fIso);
 

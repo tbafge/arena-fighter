@@ -511,6 +511,7 @@
           applyDamage(opp, Math.round(30 * f.dmgScale));
           const ang = d > 4 ? Math.atan2(opp.y - f.y, opp.x - f.x) : f.facing;
           ultKnockback(f, opp, ang, 24, 7.5, 40);
+          opp.mageBlastFrame = simFrame; opp.mageBlastCol = f.config.glowColor; // visuals only (12zf)
           if (opp.state !== 'KO') { opp.state = 'HITSTUN'; opp.stateDuration = 34; } // firm push, not a full launch
           hitStopOn(8, [f, opp], true);
           camera.shake = Math.max(camera.shake, 12);
@@ -1173,26 +1174,7 @@
       const opp = oppOf(f);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      if (f.ultMageTimer > 0) {
-        const a = Math.min(1, f.ultMageTimer / 40) * (0.55 + 0.2 * Math.sin(f.animTime * 0.3));
-        const g = ctx.createRadialGradient(fIso.isoX, fIso.isoY - 60, 6, fIso.isoX, fIso.isoY - 60, 85);
-        g.addColorStop(0, f.config.glowColor + '55');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = a;
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.ellipse(fIso.isoX, fIso.isoY - 60, 60, 90, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // orbiting star motes
-        for (let k = 0; k < 3; k++) {
-          const ang = f.animTime * 0.09 + k * 2.09;
-          const sx = fIso.isoX + Math.cos(ang) * 38, sy = fIso.isoY - 60 + Math.sin(ang) * 14 + Math.sin(ang) * 30;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      // Mage: Astral Ascension visuals live in 12zf (drawMageUltFighter, drawn right after this)
       if (f.state === 'ULT_TITAN' || (f.shieldHp > 0 && f.maxShieldHp > f.maxHp * 0.5 && f.shieldTimer > 0)) {
         // golden rebirth dome while the 60% Rebirth shield holds
         const hold = f.state === 'ULT_TITAN' ? Math.min(1, f.stateTimer / 6) : Math.min(1, f.shieldTimer / 30);
