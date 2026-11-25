@@ -29,6 +29,8 @@
     const Z_ECHO_DMG = [0, 38, 46, 58, 70, 80];          // basic attack step -> damage an echo copies (x0.5)
     const Z_GRAVITY_RECAST = 120;
 
+    // hits landed by Z skills (Training trials read these counters)
+    function zHit(f, bounced) { f.zHits = (f.zHits || 0) + 1; if (bounced) f.zBounceHits = (f.zBounceHits || 0) + 1; }
     function zInfo(f) { return f && f.classObj && Z_INFO[f.classObj.id]; }
     function isZState(s) { return typeof s === 'string' && s.startsWith('ZSK_'); }
     function moveSpeedOf(f) { return f.moveSpeed * (f.slowTimer > 0 ? 0.5 : 1); }
@@ -101,7 +103,7 @@
       k.iframeTimer = 14;
       k.target = attacker;
       k.activeSlash = { classId: 'KENSEI', step: 4, arc: 3.0, dir: -1, radius: k.classObj.range * 1.3, life: 14, maxLife: 14, heavy: true };
-      applyDamage(attacker, Math.round(95 * k.dmgScale));
+      applyDamage(attacker, Math.round(95 * k.dmgScale)); zHit(k);
       if (attacker.state !== 'KO' && !attacker.ultArmor) {
         ultClearHolds(attacker);
         attacker.stunTimer = 0; attacker.isStunned = false;
@@ -147,7 +149,7 @@
       f.zCarry = -1;
       if (!e || e.state === 'KO') return;
       const a = f.facing;
-      applyDamage(e, Math.round(90 * f.dmgScale));
+      applyDamage(e, Math.round(90 * f.dmgScale)); zHit(f);
       if (e.state !== 'KO') {
         e.state = 'LAUNCHED'; e.stateTimer = 0; e.stateDuration = 40; e.skyLaunched = false;
         e.vx = Math.cos(a) * 19; e.vy = Math.sin(a) * 19; e.vz = 5; e.z = Math.max(e.z, 10);
@@ -187,7 +189,7 @@
       f.zRecast = recast ? 0 : Z_GRAVITY_RECAST;
       projectiles.push({ kind: 'gravity', ownerSlot: f.slot, tgt: best.slot, x: best.x, y: best.y, z: 0, life: 48, maxLife: 48, color: f.config.glowColor });
       if (ultConnect(f, best)) {
-        applyDamage(best, Math.round(45 * f.dmgScale));
+        applyDamage(best, Math.round(45 * f.dmgScale)); zHit(f);
         best.slowTimer = Math.max(best.slowTimer || 0, 48);
         spawnHitSparks(best.x, best.y, best.z + 30, '#a78bfa', 16, 8);
         spawnCallout(best.x, best.y, best.z + 50, recast ? '🌌 GRAVITY ×2!' : '🌌 GRAVITY!', '#c4b5fd', 1.1);
@@ -319,7 +321,7 @@
           if (!isAliveF(e) || f.zHit.includes(e.slot) || Math.hypot(e.x - f.x, e.y - f.y) > 62 || e.z > 120) continue;
           f.zHit.push(e.slot);
           if (!ultConnect(f, e)) continue;
-          applyDamage(e, Math.round(50 * f.dmgScale));
+          applyDamage(e, Math.round(50 * f.dmgScale)); zHit(f);
           const side = Math.atan2(e.y - f.y, e.x - f.x);
           zFlinch(e, 20, Math.cos(side) * 8, Math.sin(side) * 8);
           spawnHitSparks(e.x, e.y, e.z + 35, f.config.glowColor, 14, 8);
@@ -353,7 +355,7 @@
             if (!t || !isAliveF(t) || Math.hypot(t.x - p.x, t.y - p.y) > 460) continue;
             p.dart = 8; p.dx = t.x; p.dy = t.y; p.dz = t.z + 38;
             if (!ultConnect(f, t)) continue;
-            applyDamage(t, q.dmg);
+            applyDamage(t, q.dmg); zHit(f);
             zFlinch(t, 8, 0, 0);
             spawnHitSparks(t.x, t.y, t.z + 38, '#fde68a', 8, 6);
           } else {
@@ -361,7 +363,7 @@
             for (const e of enemiesOf(f)) {
               if (!isAliveF(e) || Math.hypot(e.x - p.x, e.y - p.y) > 150 || e.z > 120) continue;
               if (!ultConnect(f, e)) continue;
-              applyDamage(e, q.dmg);
+              applyDamage(e, q.dmg); zHit(f);
               zFlinch(e, 10, 0, 0);
               spawnHitSparks(e.x, e.y, e.z + 38, '#fbcfe8', 8, 6);
             }
@@ -385,7 +387,7 @@
           list.push(e.slot);
           if (!ultConnect(f, e)) continue;
           const hp0 = e.hp + (e.shieldHp || 0);
-          applyDamage(e, Math.round(55 * f.dmgScale));
+          applyDamage(e, Math.round(55 * f.dmgScale)); zHit(f);
           const dealt = Math.max(0, hp0 - e.hp - (e.shieldHp || 0));
           const a = Math.atan2(p.vy, p.vx);
           zFlinch(e, 18, Math.cos(a) * 6, Math.sin(a) * 6);
@@ -422,7 +424,7 @@
           const d = Math.round(13 * f.dmgScale);
           if (t.iframeTimer <= 0) {
             const before = t.hp;
-            applyDamage(t, d);
+            applyDamage(t, d); zHit(f);
             const got = Math.max(0, before - t.hp);
             f.hp = Math.min(f.maxHp, f.hp + got);
             p.drained += got;
@@ -468,7 +470,7 @@
           if (!isAliveF(e) || Math.hypot(e.x - p.x, e.y - p.y) > 42 || Math.abs(e.z + 40 - p.z) > 70) continue;
           if (!ultConnect(f, e)) return true;
           const dmg = Math.round(60 * Math.pow(1.2, p.bounces) * f.dmgScale);
-          applyDamage(e, dmg);
+          applyDamage(e, dmg); zHit(f, p.bounces > 0);
           const a = Math.atan2(p.vy, p.vx);
           zFlinch(e, 18, Math.cos(a) * 7, Math.sin(a) * 7);
           spawnHitSparks(e.x, e.y, e.z + 40, p.color, 18, 10);
@@ -489,7 +491,7 @@
       for (const e of enemiesOf(f)) {
         if (!isAliveF(e) || Math.hypot(e.x - p.x, e.y - p.y) > p.r || e.z > 160) continue;
         if (!ultConnect(f, e)) continue;
-        applyDamage(e, Math.round(80 * f.dmgScale));
+        applyDamage(e, Math.round(80 * f.dmgScale)); zHit(f);
         e.blindTimer = Math.max(e.blindTimer || 0, 60);
         zFlinch(e, 16, 0, 0);
         spawnCallout(e.x, e.y, e.z + 50, '⚡ SMITE · BLINDED!', '#fef08a', 1.15);

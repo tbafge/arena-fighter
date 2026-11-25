@@ -417,6 +417,28 @@
       '🌌 GRAVITY!': '🌌 ¡GRAVEDAD!', '🌌 GRAVITY ×{}!': '🌌 ¡GRAVEDAD ×{}!', '🌌 NO TARGET IN RANGE': '🌌 SIN OBJETIVO EN RANGO', '⚡ SMITE · BLINDED!': '⚡ ¡CASTIGO · CEGADO!', '🌫️ MISS (BLINDED)': '🌫️ FALLO (CEGADO)',
       '🩸 SOUL SIPHON!': '🩸 ¡SIFÓN DE ALMAS!', '🩸 TOO FAR': '🩸 DEMASIADO LEJOS', '🩸 TETHER BROKEN': '🩸 LAZO ROTO', '🪞 MIRROR DANCE!': '🪞 ¡DANZA DEL ESPEJO!', '🎯 RICOCHET ×{}!': '🎯 ¡REBOTE ×{}!', '▼ SLOWED': '▼ RALENTIZADO'
     });
+    Object.assign(ES, { // Z trials (13c)
+      'Iaido Counter': 'Contra Iaido', 'The dummy swings at you now. Press Z just before it hits: your stance counters and launches it. Then Space to Chase and LMB to Dunk.': 'Ahora el muñeco te ataca. Apretá Z justo antes de que te pegue: tu postura contraataca y lo lanza. Después Espacio para Perseguir y LMB para Clavar.',
+      'Z · Iaido Stance': 'Z · Postura Iaido', 'Counter its attack': 'Contraatacá su golpe',
+      'Into the Wall': 'Contra la Pared', 'Line up the dummy between you and the arena wall, then charge with Z: carry it into the wall for a Wall Splat.': 'Poné al muñeco entre vos y la pared de la arena y embestí con Z: llevalo contra la pared para un Golpe de Pared.',
+      'Z · Charge catches it': 'Z · La embestida lo atrapa', 'Wall Splat!': '¡Golpe de Pared!',
+      'Fox Pack': 'Manada de Zorros', 'Summon the fox with Z, then keep attacking: your fox fires a spirit dart with every swing. Land {} darts.': 'Invocá al zorro con Z y seguí atacando: tu zorro dispara un dardo espiritual con cada golpe. Acertá {} dardos.',
+      'Z · Shikigami': 'Z · Shikigami', 'Fox darts ×{}': 'Dardos del zorro ×{}',
+      'Hammer Shield': 'Escudo de Martillo', 'Throw the hammer with Z so it hits on the way out AND on the way back. Every hit turns into shield.': 'Lanzá el martillo con Z para que pegue a la ida Y a la vuelta. Cada golpe se convierte en escudo.',
+      'Z · Hammer hits out & back': 'Z · El martillo pega ida y vuelta',
+      'Double Gravity': 'Doble Gravedad', 'Press Z to crush the enemy nearest your cursor, then press Z again within {}s for the free recast.': 'Apretá Z para aplastar al enemigo más cercano a tu cursor y volvé a apretar Z en {}s para relanzarla gratis.',
+      'Z · Gravity': 'Z · Gravedad', 'Z again · Recast': 'Z de nuevo · Relanzar',
+      'Smite & Punish': 'Castigo y Remate', 'Drop Smite (Z) on the enemy, then punish while they are blinded: LMB ×{} → RMB.': 'Tirale el Castigo (Z) al enemigo y rematalo mientras está ciego: LMB ×{} → RMB.',
+      'Z · Smite hits': 'Z · El Castigo pega',
+      'Swing In': 'Entrada Balanceada', 'Aim past the enemy and press Z to swing through them, then LMB ×{} → RMB.': 'Apuntá más allá del enemigo y apretá Z para pasar balanceándote a través de él, después LMB ×{} → RMB.',
+      'Z · Swing through': 'Z · Pasá balanceándote',
+      'Bank Shot': 'Tiro de Banda', 'Aim Ricochet Shot (Z) at a wall or cover so it bounces into the enemy.': 'Apuntá el Disparo de Rebote (Z) a una pared o cobertura para que rebote hacia el enemigo.',
+      'Z · Hit after a bounce': 'Z · Acertá después de un rebote',
+      'You start at {}% HP. Tether the enemy with Z and stay close for the whole {}s drain.': 'Empezás con {}% de vida. Atá al enemigo con Z y quedate cerca durante los {}s de drenaje.',
+      'Z · Tether': 'Z · Atar', 'Drain ×{}': 'Drenaje ×{}',
+      'Mirror Echo': 'Eco del Espejo', 'Press Z near the enemy to hop back and leave your mirror image there, then attack: the mirror repeats your hits. Land {} echoes.': 'Apretá Z cerca del enemigo para saltar hacia atrás y dejar tu reflejo ahí, después atacá: el espejo repite tus golpes. Acertá {} ecos.',
+      'Z · Mirror Dance': 'Z · Danza del Espejo', 'Mirror echoes ×{}': 'Ecos del espejo ×{}'
+    });
     const ES_PATTERNS = [
       [/^(.+) TRIUMPHS?!$/, (m, n) => `¡${tr(n)} ${n === 'THE RIVALS' ? 'TRIUNFAN' : 'TRIUNFA'}!`],
       [/^(.+) WINS?!$/, (m, n) => `¡${n === 'THE RIVALS' ? 'GANAN LOS RIVALES' : 'GANA ' + tr(n)}!`],

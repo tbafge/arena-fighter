@@ -1,6 +1,6 @@
     // ============================================================================
     // 13C. COMBO TRIALS (Training mode only)
-    //   Each class has 5 trials: a list of steps to land in order within one combo. Progress is read from the
+    //   Each class has 6 trials (4th = Q, 5th = Z, 6th = R): a list of steps to land in order within one combo. Progress is read from the
     //   player's own fighter every game step (hits = the combo counter going up, plus the state it happened in;
     //   moves = entering a state; Q = the special going on cooldown), so no combat code needs to know about it.
     //   A dropped combo (combo counter back to 0) or 5 seconds without progress resets the current trial
@@ -8,8 +8,10 @@
     // ============================================================================
     // Step kinds:  h: hit landed while in that state ('DUNK' = any dunk hit, 'ULT' = any ultimate hit), n = how many
     //              e: entered that state      q: used the class special (Q)      u: used the ultimate (R)
+    //              z: used the Z skill    zh: a Z skill hit landed (zb: after a ricochet bounce)    ws: the dummy got wall-splatted
     //              full: your HP is full      shield: you have a shield      stay: stay inside your healing field until it fades
-    // Trial options: loose = no reset on a dropped combo (5s idle limit only); startHp = your HP when the trial starts
+    // Trial options: loose = no reset on a dropped combo (5s idle limit only); startHp = your HP when the trial starts;
+    //                dummyAttacks = the dummy swings at you when you're close (Kensei's Iaido)
     const _LMB3 = [{ h: 'ATTACK1', t: 'LMB' }, { h: 'ATTACK2', t: 'LMB' }, { h: 'ATTACK3', t: 'LMB' }];
     const _LAUNCH = { h: 'HEAVY_LAUNCH', t: 'RMB · Launch' };
     const _CHASE = { e: 'CHASE_LEAP', t: 'Space · Chase' };
@@ -28,43 +30,63 @@
     const COMBO_TRIALS = {
       KENSEI: [..._COMMON,
         { name: 'Flash Step Dunk', tip: 'Q slashes through and launches. Space to Chase, then LMB to Dunk.', steps: [{ h: 'SPECIAL_DASH', t: 'Q · Flash Step' }, _CHASE, _DUNK] },
+        { name: 'Iaido Counter', loose: true, dummyAttacks: true, tip: 'The dummy swings at you now. Press Z just before it hits: your stance counters and launches it. Then Space to Chase and LMB to Dunk.', steps: [{ z: 1, t: 'Z · Iaido Stance' }, { zh: 1, t: 'Counter its attack' }, _CHASE, _DUNK] },
         { name: 'Ultimate Combo', tip: 'Your Ultimate ends in a launch: Space to Chase it, LMB to Dunk.', steps: [{ h: 'ULT', t: 'R · Ultimate' }, _CHASE, _DUNK] }],
       TITAN: [..._COMMON,
         { name: 'Iron Body', loose: true, tip: 'Press Q to raise your 30% HP Shield.', steps: [{ q: 1, t: 'Q · Shield' }, { shield: 1, t: 'Shield up' }] },
+        { name: 'Into the Wall', loose: true, tip: 'Line up the dummy between you and the arena wall, then charge with Z: carry it into the wall for a Wall Splat.', steps: [{ zh: 1, t: 'Z · Charge catches it' }, { ws: 1, t: 'Wall Splat!' }] },
         { name: 'Second Wind', loose: true, startHp: 0.6, tip: 'You start at 60% HP. Press R: heal 35% at once with a 60% HP shield (4s), then regenerate back to full.',
           steps: [{ u: 1, t: 'R · Ultimate' }, { shield: 1, t: 'Shield up' }, { full: 1, t: 'Regenerate to full HP' }] }],
       ONMYO: [..._COMMON,
         { name: 'Stun & Launch', tip: 'Stun with the Q orb, walk in, then LMB ×3 → RMB.', steps: [{ h: 'SPECIAL_ORB', t: 'Q · Stun Orb' }, ..._LMB3, _LAUNCH] },
+        { name: 'Fox Pack', loose: true, tip: 'Summon the fox with Z, then keep attacking: your fox fires a spirit dart with every swing. Land 3 darts.', steps: [{ z: 1, t: 'Z · Shikigami' }, { zh: 1, n: 3, t: 'Fox darts ×3' }] },
         _ULT_FOLLOW],
       MIKO: [..._COMMON,
         { name: 'Lift Slam Dunk', tip: 'Q slam lifts the enemy. Space to Chase, then LMB to Dunk.', steps: [{ h: 'SPECIAL_SLAM', t: 'Q · Lift Slam' }, _CHASE, _DUNK] },
+        { name: 'Hammer Shield', loose: true, tip: 'Throw the hammer with Z so it hits on the way out AND on the way back. Every hit turns into shield.', steps: [{ zh: 1, n: 2, t: 'Z · Hammer hits out & back' }, { shield: 1, t: 'Shield up' }] },
         { name: 'Ultimate Combo', tip: 'All three Ultimate slams, then Space to Chase the lift and LMB to Dunk.', steps: [{ h: 'ULT', n: 3, t: 'R · 3 slams' }, _CHASE, _DUNK] }],
       MAGE: [..._COMMON,
         { name: 'Blink Strike', tip: 'Teleport next to the enemy with Q, then LMB ×3 → RMB.', steps: [{ q: 1, t: 'Q · Teleport' }, ..._LMB3, _LAUNCH] },
+        { name: 'Double Gravity', loose: true, tip: 'Press Z to crush the enemy nearest your cursor, then press Z again within 2s for the free recast.', steps: [{ zh: 1, t: 'Z · Gravity' }, { zh: 1, t: 'Z again · Recast' }] },
         _ULT_FOLLOW],
       CLERIC: [..._COMMON,
         { name: 'Prayer Circle', loose: true, startHp: 0.7, tip: 'Hold Q: a spinning ring heals you every 0.5s. Keep holding for 3 seconds, then let go.',
           steps: [{ chan: 180, t: 'Hold Q for 3s' }, { q: 1, t: 'Release Q' }] },
+        { name: 'Smite & Punish', loose: true, tip: 'Drop Smite (Z) on the enemy, then punish while they are blinded: LMB ×3 → RMB.', steps: [{ zh: 1, t: 'Z · Smite hits' }, ..._LMB3, _LAUNCH] },
         { name: 'Divine Repel', loose: true, startHp: 0.7, tip: 'You start at 70% HP. Press R near the enemy so the wave hits them, then stay in your sanctuary until you are back to full.',
           steps: [{ h: 'ULT', t: 'R · Shockwave hits' }, { full: 1, t: 'Healed to full HP' }] }],
       WHIPPER: [..._COMMON,
         { name: 'Reel In', tip: 'Pull the enemy in with Q, then LMB ×3 → RMB, Space to Chase and LMB to Dunk.', steps: [{ h: 'SPECIAL_WHIP_PULL', t: 'Q · Whip Pull' }, ..._LMB3, _LAUNCH, _CHASE, _DUNK] },
+        { name: 'Swing In', loose: true, tip: 'Aim past the enemy and press Z to swing through them, then LMB ×3 → RMB.', steps: [{ zh: 1, t: 'Z · Swing through' }, ..._LMB3, _LAUNCH] },
         { name: 'Ultimate Flurry', tip: 'Ultimate (R) hooks the enemy, then mash LMB for the flurry.', steps: [{ h: 'ULT_WHIP_THROW', t: 'R · Hook' }, { h: 'ULT_WHIP_FLURRY', n: 6, t: 'LMB · Flurry ×6' }] }],
       GUNNER: [..._COMMON,
         { name: 'Push Back', loose: true, tip: 'Aim at the enemy and press Q: the Repulsor wave must hit and push them back.', steps: [{ h: 'SPECIAL_REPULSE', t: 'Q · Repulsor hits' }] },
+        { name: 'Bank Shot', loose: true, tip: 'Aim Ricochet Shot (Z) at a wall or cover so it bounces into the enemy.', steps: [{ zb: 1, t: 'Z · Hit after a bounce' }] },
         _ULT_FOLLOW]
       ,REAPER: [..._COMMON,
         { name: "Reaper's Step", tip: 'Q teleports behind the enemy and strikes. Space to Chase, then LMB to Dunk.', steps: [{ h: 'SPECIAL_REAP', t: "Q · Reaper's Step" }, _CHASE, _DUNK] },
+        { name: 'Soul Siphon', loose: true, startHp: 0.7, tip: 'You start at 70% HP. Tether the enemy with Z and stay close for the whole 2s drain.', steps: [{ z: 1, t: 'Z · Tether' }, { zh: 1, n: 10, t: 'Drain ×10' }] },
         { name: 'Harvest Moon', loose: true, tip: 'Press R, then LMB ×3 → RMB (ranged) to float the enemy. Repeat once more, then LMB ×3 while they float: three crashing finishers.',
           steps: [{ u: 1, t: 'R · Harvest Moon' }, { fl: 1, n: 3, t: 'Float ×2 → LMB ×3 finishers' }] }]
       ,FAN: [..._COMMON,
         { name: 'Whirlwind', loose: true, tip: 'Get close and press Q: the fan circles you and blows the enemy away.', steps: [{ h: 'SPECIAL_FANSPIN', t: 'Q · Whirlwind hits' }] },
+        { name: 'Mirror Echo', loose: true, tip: 'Press Z near the enemy to hop back and leave your mirror image there, then attack: the mirror repeats your hits. Land 3 echoes.', steps: [{ z: 1, t: 'Z · Mirror Dance' }, { zh: 1, n: 3, t: 'Mirror echoes ×3' }] },
         { name: 'Gale Scar', loose: true, tip: 'Press R to throw the fan through the enemy, then press R again within 2s: a whirlwind pulls them back in front of you.',
           steps: [{ h: 'ULT', t: 'R · Gale Scar hits' }, { h: 'ULT', t: 'R again · vortex pulls them in' }] }]
     };
 
     const trials = { idx: 0, step: 0, count: 0, idle: 0, cls: null, last: null, done: {}, flash: 0, clearedAt: 0 };
     try { trials.done = JSON.parse(localStorage.getItem('afge_trials') || '{}') || {}; } catch (e) { trials.done = {}; }
+    // v2: a Z trial was inserted as #5, so an old #5 (R) clear now belongs to #6
+    try {
+      if (localStorage.getItem('afge_trials_v') !== '2') {
+        const moved = {};
+        for (const k of Object.keys(trials.done)) { const [c, i] = k.split(':'); moved[+i === 4 ? c + ':5' : k] = trials.done[k]; }
+        trials.done = moved;
+        localStorage.setItem('afge_trials', JSON.stringify(moved));
+        localStorage.setItem('afge_trials_v', '2');
+      }
+    } catch (e) { /* storage blocked */ }
 
     function trialsSaveDone() { try { localStorage.setItem('afge_trials', JSON.stringify(trials.done)); } catch (e) { /* storage blocked */ } }
     function trialList() { return COMBO_TRIALS[fighters[0].classObj.id] || COMBO_TRIALS.KENSEI; }
@@ -77,6 +99,10 @@
       if (st.u) return ev.type === 'enter' && ev.state.startsWith('ULT_');
       if (st.full || st.shield || st.stay || st.chan) return ev.type === 'cond';
       if (st.fl) return ev.type === 'float';
+      if (st.z) return ev.type === 'zskill';
+      if (st.zh) return ev.type === 'zhit';
+      if (st.zb) return ev.type === 'zbounce';
+      if (st.ws) return ev.type === 'wallsplat';
       return false;
     }
 
@@ -122,6 +148,7 @@
     function selectTrial(delta) {
       const n = trialList().length;
       trials.idx = (trials.idx + delta + n) % n;
+      trials.clearedAt = 0;
       resetTrialProgress(true);
       trials.flash = 0;
       if (typeof sfx !== 'undefined') sfx.play('ui');
@@ -159,7 +186,7 @@
       if (panel) panel.classList.toggle('hidden', !show);
       if (!show) { trials.last = null; return; }
       const f = fighters[0];
-      if (trials.cls !== f.classObj.id) { trials.cls = f.classObj.id; trials.idx = 0; resetTrialProgress(true); renderTrialPanel(); }
+      if (trials.cls !== f.classObj.id) { trials.cls = f.classObj.id; trials.idx = 0; trials.clearedAt = 0; resetTrialProgress(true); renderTrialPanel(); }
       const L = trials.last;
       if (!L) { resetTrialProgress(true); renderTrialPanel(); } // entering Training: apply the trial's start HP
       if (L) {
@@ -173,6 +200,12 @@
           if (f.state !== L.state) _trialEvent({ type: 'enter', state: f.state });
           if (f.specialCooldown > L.specialCooldown) _trialEvent({ type: 'special' });
           if ((f.reaperFloatsGiven || 0) > L.floats) _trialEvent({ type: 'float' });
+          if ((f.zCooldown || 0) > L.zCooldown) _trialEvent({ type: 'zskill' });
+          for (let k = L.zHits; k < (f.zHits || 0); k++) _trialEvent({ type: 'zhit' });
+          for (let k = L.zBounce; k < (f.zBounceHits || 0); k++) _trialEvent({ type: 'zbounce' });
+          const dm = fighters[1];
+          if (dm && dm.state === 'WALL_SPLAT' && L.dummyState !== 'WALL_SPLAT') _trialEvent({ type: 'wallsplat' });
+          if (tr.dummyAttacks) trialDummyAttack(f, dm);
           if (f.comboCounter > L.combo) for (let k = L.combo; k < f.comboCounter; k++) _trialEvent({ type: 'hit', state: f.state });
           if (trials.step > 0 && trials.step < tr.steps.length) {
             if (L.combo > 0 && f.comboCounter === 0 && !tr.loose) resetTrialProgress(false); // combo dropped
@@ -181,7 +214,17 @@
         }
       }
       if (trials.flash < 0 && ++trials.flash === 0) renderTrialPanel();
-      trials.last = { state: f.state, combo: f.comboCounter, specialCooldown: f.specialCooldown || 0, floats: f.reaperFloatsGiven || 0 };
+      trials.last = { state: f.state, combo: f.comboCounter, specialCooldown: f.specialCooldown || 0, floats: f.reaperFloatsGiven || 0,
+        zCooldown: f.zCooldown || 0, zHits: f.zHits || 0, zBounce: f.zBounceHits || 0, dummyState: fighters[1] ? fighters[1].state : null };
+    }
+
+    // Iaido trial: the dummy takes a swing at you every ~1.3 s when you're in reach
+    function trialDummyAttack(me, dm) {
+      if (!dm || !['IDLE', 'MOVE'].includes(dm.state) || dm.state === 'KO') return;
+      if (Math.hypot(me.x - dm.x, me.y - dm.y) > 150 || simFrame % 80 !== 0) return;
+      dm.facing = Math.atan2(me.y - dm.y, me.x - dm.x);
+      dm.target = me;
+      triggerPlayerAction(dm.slot, 'ATTACK');
     }
 
     function renderTrialPanel() {
