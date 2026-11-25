@@ -212,12 +212,14 @@
         _limb(ctx, 17.5, W[1] * 0.96, W[3], isFemale ? 1.55 : 1.2, cc, ink, calfBare, false);
         _ov2Seg = null;
 
-        // Delicate hand-drawn anime knee dimple line instead of a closed circle
+        // Delicate hand-drawn anime knee dimple line instead of a closed circle (classic body only)
+        if (!_bv) {
         ctx.strokeStyle = ink;
         ctx.lineWidth = 0.85;
         ctx.beginPath();
         ctx.arc(0.8, 0.6, 1.8, -0.6, 1.1);
         ctx.stroke();
+        }
 
         if (isFemale) {
           if (!L.b) {

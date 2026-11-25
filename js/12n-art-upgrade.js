@@ -10,16 +10,19 @@
       femaleHair: true, // same hair shading pass for all female hairstyles
       femaleBody: true, // same creases / rim light / collar & waist shading for female outfits
       outfitsV2: true,  // upgrade layers for the original 16 outfits (js/12p-outfit-upgrades.js)
-      bodyV2Male: false // BODY V2 (taller proportions + detailed anatomy) for men — preview only until approved
+      bodyV2Male: false, // BODY V2 (taller proportions + detailed anatomy) for men — preview only until approved
+      bodyV2Female: false // BODY V2 for women (same idea, slimmer, longer legs) — preview only until approved
     };
     // BODY V2 proportions (owner-approved mock "A"): legs x1.32, torso x1.12 tall / x0.92 wide, head x0.8, arms x1.05.
     // Gameplay (hitboxes, reach, movement) never changes: this is drawing only.
     const BODY_V2 = {
-      MALE: { L: 1.32, T: 1.12, Wt: 0.92, H: 0.8, A: 1.05, Wl: 0.9 }
+      MALE: { L: 1.32, T: 1.12, Wt: 0.92, H: 0.8, A: 1.05, Wl: 0.9 },
+      FEMALE: { L: 1.3, T: 1.08, Wt: 0.94, H: 0.82, A: 1.03, Wl: 0.9 }
     };
     let _bv = null; // proportions of the fighter being drawn (null = classic body)
     function bodyV2For(cfg, isGhost) {
       if (cfg.gender !== 'FEMALE' && ART_UPGRADE.bodyV2Male) return BODY_V2.MALE;
+      if (cfg.gender === 'FEMALE' && ART_UPGRADE.bodyV2Female) return BODY_V2.FEMALE;
       return null;
     }
     // vertical offsets derived from the proportions: leg lift, torso growth, head drop (smaller head sits lower)

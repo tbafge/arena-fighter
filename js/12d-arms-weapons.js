@@ -461,8 +461,9 @@
       }
 
       if (XO && XO.hand) XO.hand(ctx, cfg, ink);
-      if (_bv && m && typeof bodyV2Hand === 'function') { // BODY V2: detailed hand (12zb)
-        bodyV2Hand(ctx, classId === 'ONMYO' && !far, far, skin, ink, id === 0 || id === 1 || id === 4 || !!(XO && XO.hand));
+      if (_bv && typeof bodyV2Hand === 'function') { // BODY V2: detailed hand (12zb); women: a slimmer hand
+        if (!m) ctx.scale(0.86, 0.94);
+        bodyV2Hand(ctx, classId === 'ONMYO' && !far, far, skin, ink, m && (id === 0 || id === 1 || id === 4 || !!(XO && XO.hand)));
         ctx.restore();
         return;
       }
