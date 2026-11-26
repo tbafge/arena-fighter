@@ -90,8 +90,8 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 4. **Rojo 7.7.1**, installed and pinned with **Rokit** (`rokit.toml`); Studio plugin via `rojo plugin install`;
    `rojo serve` on port 34872.
    **GitHub CLI** (`gh`, signed in as the owner) for cloning `arena-fighter` and pushing `arena-fighter-roblox`.
-   (Original item:) **Rojo** (Studio plugin + command line). The source lives as files in the GitHub repo and live-syncs into
-   Studio, so everything is versioned and nothing is lost if Studio crashes.
+   With Rojo the source lives as files in the GitHub repo and live-syncs into Studio, so everything is versioned
+   and nothing is lost if Studio crashes.
 5. Optional later: **computer use** in the Claude desktop app, so Claude can look at the Studio viewport itself
    instead of you sending screenshots.
 
