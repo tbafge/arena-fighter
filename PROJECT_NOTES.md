@@ -2,6 +2,108 @@
 
 Handoff notes so any new session (or person) can pick up the work. Read this first.
 
+> **START HERE.** The section "Current state (v1.14)" below is up to date (Nov 2026). Everything after it is the
+> history of how the game got here; where an older section disagrees, the current-state section wins.
+
+## Current state (v1.14) — read this first
+
+### Two projects
+1. **Web game (this repo, `tbafge/arena-fighter`)** — the browser game, live. Built and maintained from cloud
+   Claude Code sessions.
+2. **Roblox version (`tbafge/arena-fighter-roblox`, private)** — the long-term MAIN game (owner's decision). Plan:
+   **PORTING_PLAN.md** (all decisions, architecture, week-by-week milestones). Worked on from the owner's Windows PC:
+   Claude desktop app (Code tab) + Roblox Studio's built-in MCP server (`.mcp.json` in that repo) + Rojo 7.7.1 via
+   Rokit. Status: Week 0 setup done (connector verified, Rojo layout per plan §3, generated data copied, one local
+   commit `e44286f`, not pushed yet); next: Rojo Connect in Studio, Roblox group + "Tester" role, publish under the
+   group, then Week 1 (deterministic combat core).
+   - Shared numbers: `node tools/gen-roblox-data.js [outDir]` (after `python3 build.py`) writes `ClassData.luau` +
+     `FrameData.luau` from this game's data into `roblox/generated/` (or the Roblox repo's `src/shared`).
+     `CHECK=1` = verify only. A few frame numbers are copied by hand inside the tool (see its comments).
+
+### Release / push workflow (owner rules)
+- Work on branch **`body-v2`**; `main` = live (Cloudflare Workers Builds deploys `main` automatically).
+- **Push to main only when the owner says "push".** Steps:
+  1. bump `GAME_VERSION` in `js/00v-version.js` (only when game code changed)
+  2. `python3 build.py`
+  3. `CHECK=1 node tools/gen-catalog.js` (if gacha/shop items changed: `node tools/gen-catalog.js`)
+  4. commit on `body-v2` as `tbafge <tbafge@users.noreply.github.com>`, push `body-v2`
+  5. `git checkout main && git pull --ff-only && git merge --ff-only body-v2 && git push origin main && git checkout body-v2`
+  6. publish `dist/artifact.html` to the live Artifact (URL below) with the Artifact tool (pass its `url`)
+- Cloudflare also builds non-main branches as *previews* (`wrangler preview`); those fail because of the Durable
+  Objects and can be ignored (owner may switch off non-production branch builds in the Cloudflare dashboard).
+- The in-game version check (`js/16b-version-check.js`) shows "New version" and reloads to the newest page.
+- Owner speaks Spanish (Argentina); the UI has EN/ES. Every new UI string needs an ES entry in `js/00-i18n.js`
+  (rioplatense "vos"). Explain changes plainly; show images for visual work.
+
+### Game overview (v1.14)
+- **10 classes**, each with **Q** (signature skill), **Z** (second skill, v1.13) and **R** (ultimate):
+  | Class | HP | Power | Atk Spd | Speed | Reach | Ult charge | Q | Z | R |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Kensei | 2000 | — | +16% | +6% | 118 | — | Flash Step 5s | Iaido Stance 8s | Phantom Crossing |
+  | Onmyo | 1900 | −4% | — | +2% | 150 | −5% | Stun Orb 12s | Shikigami Familiar 15s | Spirit Vortex |
+  | Titan | 2300 | +14% | −24% | −8% | 132 | −35% | Iron Will 16s | Earthbreaker Charge 9s | Titan's Rebirth |
+  | Miko | 2200 | +10% | −16% | −4% | 128 | −5% | Lift Slam 10s | Hammer Toss 10s | Triple Quake |
+  | Mage | 1800 | +2% | +4% | — | 235 | — | Blink (map-wide) 6s | Gravity + recast 16s | Astral Ascension |
+  | Cleric | 1900 | −2% | −4% | — | 220 | −35% | Prayer Circle | Smite 9s | Divine Judgment |
+  | Whipper | 1900 | — | +8% | +4% | 150 | −10% | Serpent Pull 8s | Thorn Lash Swing 7s | Serpent's Embrace |
+  | Gunner | 1800 | −2% | +12% | — | 300 | +3% | Repulsor 3s | Ricochet Shot 8s | Cataclysm Round |
+  | Reaper | 2100 | +4% | −8% | — | 140 | −10% | Reaper's Step 10s | Soul Siphon 12s | Harvest Moon |
+  | Fan | 1840 | −3% | +20% | +4% | 150 | +5% | Whirlwind 5s | Mirror Dance 11s | Gale Scar (+ Gale Vortex recast) |
+  Source of truth: `CLASSES` in `js/03-forge-data.js` (hpMult, speedMult, dmgMult, atkSpeed, ultCharge, range),
+  `CLASS_Q` (js/13), `Z_INFO` (js/08g-z-skills.js), `ULT_INFO` (js/08c). Class card in Customize shows all stats with
+  a "?" help button. Perks: Vanguard +200 HP, Asura Fury +15% dmg, Gale Step +14% speed.
+- **Attack speed** (v1.11): basic swings run on a scaled clock (`ATK_CLOCK_STATES`, `f.atkAcc` in js/11); early
+  LMB presses are buffered and fire at `ATK_CHAIN_AT` (8/8/9 frames).
+- **Ult charge** per class: `ultChargeOf(f)` multiplies all meter gain.
+- **Modes:** Training (dummy + Combo Trials, 6 per class: 1-3 common, 4 = Q, 5 = Z, 6 = R; saved clears migrated
+  v2), Battle vs bots (1v1 / 2v2 / **FFA**), Battle Multiplayer (online rooms 1v1 / 2v2 / FFA with bots,
+  spectators with 1 s delay, host moves people between seats and spectators), Shapes Land PvE (5 stages +
+  **Endless** with **boons**: pick 1 of 3 stacking boons after every round, js/13m), Customize, Shop, Gacha wheels.
+- **Rounds:** 99 s, first to 2. **Time-out = most damage dealt this round wins** (damage the other team took,
+  shields included); exact tie → higher % HP left. FFA: last one standing; time-out among fighters still standing.
+- **FFA** (v1.12): `isFFA` (is2v2 stays true for the 4-seat plumbing), team = slot (`applyTeams`, `myTeam()`,
+  `teamMode()`); FFA bots spread targets; four-panel HUD with per-seat colours (js/13n).
+- **Art:** taller "BODY V2" proportions are BUILT and live (js/12n `BODY_V2`, 12zb, hair V2 js/12fb, outfit detail
+  js/12zd, faces V2/V3), idle-pose gacha effects (js/12ze), Mage ult visuals (12zf). The old "Art direction decided
+  (not built yet)" section at the end is history.
+- **Presets** (v1.05): up to 8 saved character presets (js/13l), synced with accounts.
+- **Online:** rollback netcode (js/15), WebRTC mesh + Cloudflare Worker rooms / matchmaker (server/worker.js),
+  accounts (server/accounts.js, D1), spectating (js/16c). Deterministic sim (js/00m det-math, 00s sim core, 14y
+  snapshots); tests must keep passing (below).
+
+### Versions since the older sections (v0.98 → v1.14)
+- v0.98–1.05: hair V2 (male + female), outfit V2 detail pass, idle-pose gacha category (male + female poses),
+  female BODY V2, head size tuning, Mage gacha weapon "Stormrend Staff", Low graphics `fineDetail:false`, spectator
+  mode + host seat moves, Abyssal Dragon Sovereign rework (no pauldrons, violet aura), Mage ult visuals, presets.
+- v1.06 Spanish for presets / spectating. v1.07 Abyssal Dragon Sovereign tattoo + 5% thicker arms + line aura with
+  sparkles; body-V2 elbow outline. v1.08 version-check fixes. v1.09 Fan ult recast = Gale Vortex.
+- v1.10 per-class stats (HP, attack speed, ult charge) + "?" stats help. v1.11 attack-speed rework.
+- v1.12 Endless boons, damage-dealt time-out, Free-for-all (bots + online) + FFA HUD.
+- v1.13 Z skills for all 10 classes (key Z, `SKILL2` press bit) + Z training trials.
+- v1.14 Z buffs (Ricochet bigger/homing/6 bounces/3 hits max, Mirror Dance +33% on all damage, Gravity ×2 dmg,
+  Hammer Toss throws the real hammer ×2 dmg) + bigger Gravity effect.
+
+### New code map entries (files added since the table below)
+| File | What it is |
+|---|---|
+| 00m-det-math / 00s-sim-core / 00v-version | deterministic maths for the sim, sim state registry + checksum, `GAME_VERSION` |
+| 08f-fan | Tessen Dancer kit (Q Whirlwind, R Gale Scar + Gale Vortex) |
+| 08g-cleric-prayer | Cleric Q Prayer Circle |
+| 08g-z-skills / 09b-z-hooks / 12zg-z-skill-draw | Z skills: logic + visuals (`Z_INFO`, `startZSkill`, `updateZSkill`, Z projectiles); hooks that need applyDamage (Mirror Dance) or the drawing code (Hammer Toss hides the held hammer) |
+| 12fb / 12zb / 12zc / 12zd / 12ze / 12zf | hair V2, body V2 detail, face V3, outfits V2 detail, idle poses, Mage ult FX |
+| 12q / 12qb, 12x / 12xb | weapon skins / gacha weapons, gacha outfits (wave 1 / 2) |
+| 12t / 12u / 12v / 12w / 12y | City arena, Shrine landmarks, prop volumes, Shapes Land art, Wastelands |
+| 13c / 13d / 13e / 13f | Combo Trials, Shapes Land + Endless, title screen, desktop-only gate |
+| 13g / 13h / 13i / 13j / 13k / 13l / 13m / 13n | profile save, shop, gacha items, gacha wheel, online room setup, presets, Endless boons, FFA HUD |
+| 14y / 14z / 15 / 16 / 16b / 16c / 17 | snapshots, sim wrapper, rollback netplay, online rooms, version check, spectating, accounts |
+
+### Tests to run before pushing gameplay changes
+`node tools/twin-sim-test.js 1800 12` (determinism, includes FFA scen 5), `node tools/rollback-test.js 1800 6`,
+`node tools/ult-test.js`, `node tools/z-skill-test.js`, `node tools/z-trials-test.js`; online changes: start
+`npx wrangler dev --port 8787` then `node tools/online-e2e-test.js 1v1|2v2|2v2bots|ffa`, `online-solo-test.js`,
+`online-spectate-test.js`. Balance sanity (bots only, not authoritative): `node tools/class-tournament.js [n] [ARENA]`.
+
+
 ## Where things live
 
 - **Live game page (private Artifact):** https://claude.ai/artifact/8TXtUKioQAGxQ2YomHG5fY
@@ -31,7 +133,7 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
 | File | What it is |
 |---|---|
 | 01-audio | Procedural Web Audio SFX (`sfx.play(type)`), incl. `gunshot`, `gunHeavy` |
-| 03-forge-data | CLASSES (8 incl. GUNNER), OUTFITS, HAIRSTYLES, PERKS, SWATCHES, default fighterConfigs |
+| 03-forge-data | CLASSES (10, with per-class stats), OUTFITS, HAIRSTYLES, PERKS, SWATCHES, default fighterConfigs |
 | 04-arena-data | Obstacles per arena (`SHRINE_PILLARS` incl. TORO lanterns + CENSER, `FOREST_OBSTACLES`, `BEACH_OBSTACLES`), `getArenaRadiusAtAngle` |
 | 05-fighter | Fighter class & per-fighter state flags |
 | 05b-teams | 1v1/2v2 teams & targets: `fighters[i].slot===i`, team = slot%2 (0 you, 1 rival, 2 ally, 3 rival 2). `oppOf(f)` = current target (never 'the other fighter'), `enemiesOf/alliesOf`, `hitOrder`, `holderOf`, `updateTargets` (you: enemy nearest cursor; bots: nearest or peel for ally), `teamEliminated`, 2v2 overhead HP bars + target arrow |
@@ -465,7 +567,7 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
 - Adding new text: add the English -> Spanish pair to ES in 00-i18n.js; tools/i18n-coverage.js visits every screen in ES and lists anything still English (currently 0). tools/i18n-toggle-test.js (EN restore + persistence), tools/i18n-shots.js (es-*.png).
 - LIVE v80 = preview v121 (everything: Battle coins, gacha effects + outfits + Effects tab, Gacha Wheel, hair layering fix, Storm Fist ki fx, EN/ES toggle).
 
-## NEXT: online work (see ONLINE_PLAN.md; roadmap in its section 9)
+## Online work (DONE; see ONLINE_PLAN.md and Current state)
 - Step 1 = determinism audit (seeded PRNG for gameplay randomness, visual RNG separate, deterministic trig, per-frame input records instead of direct keys/mouse reads in slot-0 combat code, state checksums, twin-sim test). No server needed.
 - Also recommended before going online: put the project in a GitHub repo (it currently only lives in this cloud container), add a version number shown on the title + lobby version check.
 - Workflow reminders: tests in tools/*.js (Playwright, rAF disabled, step updateGamePhysics); build: python3 build.py -> dist/artifact.html, cp to dist/preview-outfits.html; art -> preview first, gameplay -> live; every new UI string needs its Spanish pair in js/00-i18n.js (tools/i18n-coverage.js must stay at 0 misses).
@@ -592,7 +694,7 @@ saved fighter presets, offline Tailwind (bundle compiled CSS), touch controls, b
   Whip / pistol go through wrapped drawWhipSkin / drawPistolSkin. Never sold, bots never use them.
 - After changing any gacha / shop item: python3 build.py && node tools/gen-catalog.js (server prices + prize lists).
 
-## Art direction decided (not built yet): taller anime proportions
+## Art direction decided: taller anime proportions (HISTORY — built and live since, see Current state)
 - Owner picked from mock-ups (existing art re-proportioned at runtime in a throwaway page, no code changed):
   MEN ~5 heads tall ("option A": legs ~1.32x, torso ~1.12x, head ~0.8x, a bit slimmer),
   WOMEN ~4.75 heads (legs ~1.25x, torso ~1.1x, head ~0.82x) — very slightly shorter than men.

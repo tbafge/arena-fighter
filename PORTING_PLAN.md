@@ -1,5 +1,10 @@
 # Roblox Porting Plan — The Best Arena Fighter Game Ever
 
+> **Status (Nov 2026):** Week 0 nearly done on the owner's PC — Studio connector verified (test part created +
+> Output read), Rojo 7.7.1 via Rokit, layout per §3, generated data in `src/shared`, local commit `e44286f` in
+> `arena-fighter-roblox` (not pushed). Left: Rojo **Connect** in Studio + bootstrap prints check, create the Roblox
+> **group** + "Tester" role, publish under the group (friends-only). Then Week 1.
+
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
 
@@ -23,8 +28,8 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 - **First ~5 weeks:** lobby + 1v1 / 2v2 / FFA (with bots) + Training on **one arena (Shrine)** with **6 classes**
   (Kensei, Titan, Mage, Gunner, Fan, Miko) and their full Q / Z / R.
 - **How we work:** a new GitHub repo (`tbafge/arena-fighter-roblox`), code synced into Studio with **Rojo**, and
-  Claude running **on your computer** connected to **Roblox Studio through Roblox's official Studio MCP
-  connector** (build, run, playtest, read errors). Screenshots (or computer use later) for visual checks.
+  Claude running **on your computer** (Claude desktop app, Code tab) connected to **Roblox Studio's built-in
+  MCP server** (build, run, playtest, read errors). Screenshots (or computer use later) for visual checks.
 
 ---
 
@@ -77,11 +82,15 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 
 **On your computer (one-time setup, ~20 minutes, guided):**
 1. Roblox Studio.
-2. Claude running locally (Claude desktop app or Claude Code).
-3. **Roblox's official Studio MCP connector** added to Claude. It lets Claude run Luau in your open place,
-   create / edit instances and scripts, insert models, start / stop playtests (depending on version) and read
-   the Output window.
-4. **Rojo** (Studio plugin + command line). The source lives as files in the GitHub repo and live-syncs into
+2. Claude running locally: the **Claude desktop app, Code tab**, on the project folder (owner's choice).
+3. **Roblox Studio's built-in MCP server** (the old `Roblox/studio-rust-mcp-server` is discontinued): Studio →
+   Assistant → ⋯ → Manage MCP Servers → "Enable Studio as MCP server". Connected through a project-level
+   **`.mcp.json`** (Studio's "JSON Configuration": `cmd.exe /c "cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat"`).
+   It lets Claude run Luau in the open place, create / edit instances and scripts and read the Output.
+4. **Rojo 7.7.1**, installed and pinned with **Rokit** (`rokit.toml`); Studio plugin via `rojo plugin install`;
+   `rojo serve` on port 34872.
+   **GitHub CLI** (`gh`, signed in as the owner) for cloning `arena-fighter` and pushing `arena-fighter-roblox`.
+   (Original item:) **Rojo** (Studio plugin + command line). The source lives as files in the GitHub repo and live-syncs into
    Studio, so everything is versioned and nothing is lost if Studio crashes.
 5. Optional later: **computer use** in the Claude desktop app, so Claude can look at the Studio viewport itself
    instead of you sending screenshots.
