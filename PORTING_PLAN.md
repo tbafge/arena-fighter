@@ -39,10 +39,10 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 | Netcode | Rollback relayed through the Roblox server, server runs the sim as referee (§5) |
 | Structure | Lobby place + match servers (teleports) |
 | First classes | Kensei, Titan, Mage, Gunner, Fan, Miko |
-| Owner | A Roblox **group** (recommended; your account is fine for development, decide before first release) |
+| Owner | A Roblox **group** (decided) |
 | Access | **Friends-only** (private, testers by invite / group role) until you decide it's ready to release |
 | Mage Blink | **Stays map-wide** — Mage is meant to be powerful |
-| Match intro | Personal intro close-up (only you) → **versus card** (~1.5 s, everyone's avatar side by side) → 3-2-1 |
+| Match intro | Personal intro close-up (only you) → **versus card** (everyone's avatar side by side) → 3-2-1; skipping is visual only, the fight starts at the same moment for everyone |
 | Main game | **Roblox** long-term; the web game becomes the secondary / legacy version |
 | Robux | **Yes, later:** direct sales **and** gacha (following Roblox's paid-random-item rules, §13) |
 | Repo | New GitHub repo, separate from the web game |
@@ -192,8 +192,12 @@ server is matters much less, because the delay is hidden instead of felt.
 - **Isometric 3D:** high fixed diagonal angle like the web game, gentle follow, **zoom to fit** all living
   fighters (1v1 close, FFA wider). Props between camera and fighters fade out.
 - **Personal intro (match start):** during the 3-2-1, your camera does a 2–3 s close-up of **your** avatar doing
-  its intro, then swoops up to the isometric view. Only you see yours; nobody waits. Followed by a ~1.5 s versus
-  card with everyone's avatar (optional, decide in playtests). Skippable after 1 s.
+  its intro, then swoops up to the isometric view. Only you see yours; nobody waits. Followed by a ~1.5 s
+  **versus card** with everyone's avatar side by side (four-way in FFA).
+- **No head start from skipping:** the intro and versus card are pure presentation on each client. The fight
+  starts on a **fixed simulation frame** set by the server for everyone (the sim ignores all inputs before it).
+  Skipping (allowed after 1 s) only cuts your camera to the arena early and shows the remaining countdown; you
+  can't move, attack or charge anything until the shared "FIGHT!" frame.
 - **Later close-ups (cosmetic slots):** victory pose, ultimate cut-in, slow-motion kill-cam.
 
 **Controls**
@@ -367,6 +371,7 @@ Roblox-specific notes:
 ## 16. Milestones
 
 **Week 0 — setup (1–2 days)**
+- Create the Roblox **group** (owner of the experience) with a "Tester" role for friends.
 - New repo, Rojo project, Studio MCP connector working, a published empty experience (lobby place + match place).
 - Done when: Claude can create a part in your Studio and read its Output.
 
@@ -425,13 +430,13 @@ gacha shrine + shop · weapon skins · victory poses + more intros · spectating
 
 ## 18. Decisions log (former open questions)
 
-1. **Owner:** a Roblox **group** recommended (shared ownership of the game, its assets and income; testers via
-   group roles). Creating a group costs a small Robux fee. Developing under your account first is fine; decide
-   before the first release, since moving a game between owners later can be awkward. *(pending your choice)*
+1. **Owner:** a Roblox **group** (decided). The game, its assets and its income belong to the group; friends get
+   access through a "Tester" role. The group is created in week 0, before the experience is published.
 2. **Access:** **friends-only** until you decide it's good enough to release.
 3. **Mage Blink:** **keep map-wide.**
-4. **Versus card:** **yes** (recommended) — after your personal intro, ~1.5 s screen with everyone's avatar side by
-   side ("LONG CHEN vs BOSSU_99"; four-way in FFA), skippable after 1 s. *(confirm when we build it)*
+4. **Versus card:** **yes** — after your personal intro, ~1.5 s screen with everyone's avatar side by side
+   ("LONG CHEN vs BOSSU_99"; four-way in FFA). Skipping is **visual only**: the fight starts on the same
+   server-set frame for everyone, so nobody gets a head start (§6).
 5. **Main game:** **Roblox.** New classes and big features are designed for Roblox first; the web game gets
    balance updates when convenient (§19).
 6. **Robux:** **yes, for direct sales and gacha**, after the friends-only phase, following §13.
