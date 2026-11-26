@@ -241,7 +241,7 @@ Roblox-specific notes:
 ## 10. Art and effects
 
 - **Arenas:** built by **builder scripts** from parts (blocks, cylinders, wedges, Neon), like the camera mock-up
-  (`tools/out/cam-tilt.png` / `cam-iso.png`). Month 1: Celestial Shrine (day + night lighting). Then Grove, Beach,
+  (`docs/porting/cam-tilt.png` / `cam-iso.png`). Month 1: Celestial Shrine (day + night lighting). Then Grove, Beach,
   City (cover blocks line of sight, like the web game), Wastelands, Shapes Land.
 - **Weapons:** part-built models per class (katana, zanbato, war hammer, staff, rune pistol, war fan, …).
   Weapon skins and gacha weapons later; only the most ornate ones are worth proper meshes (Blender / commission /
