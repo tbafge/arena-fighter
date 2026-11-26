@@ -1,9 +1,9 @@
 # Roblox Porting Plan — The Best Arena Fighter Game Ever
 
-> **Status (Nov 2026):** Week 0 nearly done on the owner's PC — Studio connector verified (test part created +
-> Output read), Rojo 7.7.1 via Rokit, layout per §3, generated data in `src/shared`, local commit `e44286f` in
-> `arena-fighter-roblox` (not pushed). Left: Rojo **Connect** in Studio + bootstrap prints check, create the Roblox
-> **group** + "Tester" role, publish under the group (friends-only). Then Week 1.
+> **Status (Nov 2026):** Week 0 done — Studio connector verified, Rojo 7.7.1 via Rokit synced into Studio
+> (bootstrap prints OK), group **Arena Fighter Studio** with a "Tester" role (no testers yet), experience
+> **Arena Clash** published under the group (private) with 4 places: Lobby (start), Match, Training, Shapes Land.
+> Place IDs live only in `src/shared/PlaceIds.luau`. Next: Week 1.
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
@@ -23,8 +23,8 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 - **Netcode:** **rollback, relayed through the Roblox server** — the same design as the web game (every client
   runs the deterministic combat sim, only inputs travel; your own actions are instant), with the server relaying
   inputs and running the sim too as the referee (§5). Keeps Argentina ↔ Mexico as smooth as today.
-- **Structure:** a walk-around **lobby** (queue pads, training dummies, shop, gacha shrine, leaderboards) that
-  teleports players to **match servers**.
+- **Structure:** a walk-around **lobby** (queue pads, shop, gacha shrine, leaderboards) that teleports players to
+  **match servers**, a separate **Training** place (like the web game's Training mode) and later **Shapes Land**.
 - **First ~5 weeks:** lobby + 1v1 / 2v2 / FFA (with bots) + Training on **one arena (Shrine)** with **6 classes**
   (Kensei, Titan, Mage, Gunner, Fan, Miko) and their full Q / Z / R.
 - **How we work:** a new GitHub repo (`tbafge/arena-fighter-roblox`), code synced into Studio with **Rojo**, and
@@ -42,7 +42,7 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 | Aiming | Auto-aim for everyone via lock-on; optional manual hold-to-aim for placement skills |
 | Platforms | PC, mobile, console (same rules for all) |
 | Netcode | Rollback relayed through the Roblox server, server runs the sim as referee (§5) |
-| Structure | Lobby place + match servers (teleports) |
+| Structure | Lobby place + Match / Training / Shapes Land places (teleports); experience **Arena Clash** |
 | First classes | Kensei, Titan, Mage, Gunner, Fan, Miko |
 | Owner | A Roblox **group** (decided) |
 | Access | **Friends-only** (private, testers by invite / group role) until you decide it's ready to release |
@@ -267,7 +267,7 @@ Roblox-specific notes:
 **Lobby place (hub)**
 - Spawn plaza (shrine theme) where everyone walks around with their avatar.
 - **Queue pads:** 1v1, 2v2, FFA (stand on a pad → joins the queue; party members queue together).
-- **Training area:** dummies + the Combo Trials panel (trials 1–6 per class, same as the web game).
+- **Training portal** → the Training place (below).
 - **Class selection + class card** (stats bars, Q / Z / R descriptions, ? help).
 - **Leaderboards** (wins per mode; later Endless records).
 - Later: **gacha shrine** (walk-up wheel, other players see your pulls), **shop NPC**, Shapes Land portal.
@@ -280,6 +280,16 @@ Roblox-specific notes:
 - **Bots** fill empty seats (1v1 vs bot, 2v2 with bot partners, FFA with bot rivals). Bot logic is ported from
   `js/10-ai-bot.js` + per-class AI (including Z usage and FFA target spreading).
 - After the match: results screen (damage dealt / taken, best combo, ults) → coins → back to the lobby.
+
+**Training place** (owner's decision: separate, like the web game's Training mode)
+- Solo: you + the training dummy, always-full ult meter, the Combo Trials panel (trials 1–6 per class, same as
+  the web game), switch class / arena without going back to the lobby. No coins.
+- Same combat code as the Match place (shared modules), so trials test exactly what matches play.
+
+**Shapes Land place** (month 2+): the PvE stages + Endless with boons.
+
+**Place IDs:** one module, `src/shared/PlaceIds.luau` (universe + Lobby / Match / Training / Shapes Land); nothing
+else hard-codes them. Each place gets its own Rojo project sharing `src/shared` (set up in week 4).
 
 ---
 
@@ -404,7 +414,8 @@ Roblox-specific notes:
 - Done when: every Q / Z / R works and matches the web numbers in tests.
 
 **Week 4 — modes and structure**
-- Lobby (spawn, queue pads, training dummies, class picker + class card, leaderboard), teleport to match servers.
+- Lobby (spawn, queue pads, Training portal, class picker + class card, leaderboard), teleport to match servers
+  and to the Training place.
 - 1v1, 2v2, FFA with bots, round flow, time-out rule, results screen, coins, DataStore profiles.
 - Celestial Shrine arena (part-built, day / night).
 - Done when: four friends can queue from the lobby into a 2v2 / FFA and return.

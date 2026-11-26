@@ -13,9 +13,10 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
 2. **Roblox version (`tbafge/arena-fighter-roblox`, private)** — the long-term MAIN game (owner's decision). Plan:
    **PORTING_PLAN.md** (all decisions, architecture, week-by-week milestones). Worked on from the owner's Windows PC:
    Claude desktop app (Code tab) + Roblox Studio's built-in MCP server (`.mcp.json` in that repo) + Rojo 7.7.1 via
-   Rokit. Status: Week 0 setup done (connector verified, Rojo layout per plan §3, generated data copied, one local
-   commit `e44286f`, not pushed yet); next: Rojo Connect in Studio, Roblox group + "Tester" role, publish under the
-   group, then Week 1 (deterministic combat core).
+   Rokit. Status: Week 0 done (connector verified, Rojo synced, group **Arena Fighter Studio** + "Tester" role,
+   experience **Arena Clash** published private with Lobby / Match / Training / Shapes Land places, IDs in
+   `src/shared/PlaceIds.luau`). Training is its own place (owner's decision). Next: Week 1 (deterministic combat
+   core).
    - Shared numbers: `node tools/gen-roblox-data.js [outDir]` (after `python3 build.py`) writes `ClassData.luau` +
      `FrameData.luau` from this game's data into `roblox/generated/` (or the Roblox repo's `src/shared`).
      `CHECK=1` = verify only. A few frame numbers are copied by hand inside the tool (see its comments).
