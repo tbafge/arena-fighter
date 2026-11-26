@@ -7,7 +7,7 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 
 ## 0. TL;DR
 
-- **It is a rebuild, not a port.** Roblox = Luau + a 3D engine + server-authoritative networking. No code or art
+- **It is a rebuild, not a port.** Roblox = Luau + a 3D engine + client–server networking. No code or art
   carries over directly. What carries over completely: the **design** (rules, combo system, frame timings, every
   class's stats and Q / Z / R, trials, boons, modes) and all the **numbers**.
 - **Look:** 3D, using players' own **Roblox R15 avatars** as the fighters (no character art to rebuild).
@@ -15,9 +15,12 @@ as decisions change. The web game (this repo) stays the reference for rules and 
   (only you see yours) that doubles as a **cosmetic line**.
 - **Aim:** **auto-aim for everyone** through a **lock-on target** (the web game already has targets), with an
   optional hold-to-aim for placement skills.
+- **Netcode:** **rollback, relayed through the Roblox server** — the same design as the web game (every client
+  runs the deterministic combat sim, only inputs travel; your own actions are instant), with the server relaying
+  inputs and running the sim too as the referee (§5). Keeps Argentina ↔ Mexico as smooth as today.
 - **Structure:** a walk-around **lobby** (queue pads, training dummies, shop, gacha shrine, leaderboards) that
   teleports players to **match servers**.
-- **First month:** lobby + 1v1 / 2v2 / FFA (with bots) + Training on **one arena (Shrine)** with **6 classes**
+- **First ~5 weeks:** lobby + 1v1 / 2v2 / FFA (with bots) + Training on **one arena (Shrine)** with **6 classes**
   (Kensei, Titan, Mage, Gunner, Fan, Miko) and their full Q / Z / R.
 - **How we work:** a new GitHub repo (`tbafge/arena-fighter-roblox`), code synced into Studio with **Rojo**, and
   Claude running **on your computer** connected to **Roblox Studio through Roblox's official Studio MCP
@@ -33,6 +36,7 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 | Camera | Isometric 3D, zoom-to-fit; personal intro close-up per player at match start |
 | Aiming | Auto-aim for everyone via lock-on; optional manual hold-to-aim for placement skills |
 | Platforms | PC, mobile, console (same rules for all) |
+| Netcode | Rollback relayed through the Roblox server, server runs the sim as referee (§5) |
 | Structure | Lobby place + match servers (teleports) |
 | First classes | Kensei, Titan, Mage, Gunner, Fan, Miko |
 | Repo | New GitHub repo, separate from the web game |
@@ -51,7 +55,9 @@ as decisions change. The web game (this repo) stays the reference for rules and 
 | Weapons + weapon skins | **Rebuilt** as part-built 3D models (base weapons first, skins later) |
 | Arenas | **Rebuilt** as part-built 3D maps (Shrine first) |
 | Effects (slashes, trails, Gravity well, Smite pillar…) | **Rebuilt** with ParticleEmitters, Beams, Trails, Neon parts |
-| Rollback netcode + Cloudflare rooms | **Replaced** by Roblox servers (§5, §8) |
+| Rollback netcode | **Ported**: same design, inputs relayed by the Roblox server instead of WebRTC (§5) |
+| Deterministic sim (seeded RNG, deterministic maths, snapshots) | **Ported** (required for rollback, §4–§5) |
+| Cloudflare rooms / matchmaker | **Replaced** by the lobby + Roblox match servers (§8) |
 | Accounts (name + PIN, D1 database) | **Replaced** by Roblox accounts + DataStores (§12) |
 | Menus (title, setup, rooms) | **Replaced** by the lobby (§8) |
 | Spanish translation | **Ported** into a Roblox LocalizationTable (§11) |
@@ -118,26 +124,59 @@ same circle / arc / segment math as now. Roblox physics is **not** used for comb
 - **Time:** the web sim runs at 60 Hz in frames. Roblox `Heartbeat` is ~60 Hz; logic runs on a **fixed 60 Hz
   step** (accumulator) so frame data stays exact. Frames are kept in the code (readable, matches the web game).
 - **Benefit:** the rules can be ported almost line by line and tested against the web game with the same inputs.
+- **Determinism (required for rollback, §5):** the combat sim must give bit-identical results on every device
+  (Windows, Mac, iOS, Android, consoles, and the server). Rules, as in the web game:
+  - **seeded RNG** inside the sim (`simRand`), a separate RNG for visuals only (`fxRand`);
+  - **deterministic maths**: no engine trig / sqrt in the sim where platforms may differ — use the web game's
+    deterministic helpers (tables / polynomial approximations), quantise positions and angles each frame;
+  - **no Roblox physics, raycasts, os.clock or `task.wait` timing inside the sim**; collisions with walls / cover
+    are the sim's own maths (the web game already does this);
+  - the sim state is plain tables, so it can be **snapshotted and restored** (rollback) and **checksummed**
+    (desync detection);
+  - fixed iteration order everywhere (arrays, never `pairs()` over dictionaries inside the sim).
 
 ---
 
-## 5. Networking and combat authority
+## 5. Networking: rollback relayed through the server
 
-Roblox is client–server: the **server is the referee**. The rollback netcode is not ported.
+**Why:** the web game feels smooth between Argentina, Mexico and the US because of **rollback** (your own inputs
+apply instantly; the other players' inputs are predicted and corrected) and **direct connections**. A standard
+Roblox setup (the server decides every hit) would add a full round trip to the server — 150–200 ms from Argentina
+to a US server — to every action. So the Roblox version keeps rollback; the Roblox server takes the role of the
+Cloudflare relay (Roblox has no direct client-to-client connections).
 
-- **Movement:** each client moves its own fighter (instant feel); the server checks speed / teleport limits
-  (anti-cheat) and replicates positions to others.
-- **Actions:** the client sends **inputs** (pressed action + aim / target) to the server through a RemoteEvent.
-  The client plays its own animation and swing **immediately** (prediction).
-- **Hits:** decided **only on the server**, using the same frame windows as the web game. To be fair to players
-  with ping, the server checks hits against where targets were when the attacker swung (**lag compensation**,
-  rewinding positions by the attacker's ping, capped at ~150 ms).
-- **Hit reactions** (hitstun, launch, Chase, Dunk, wall splat) are server-driven; clients smooth them visually.
-- **Hit-stop and screen shake** are played locally on the clients involved (pure feel, never affects rules).
-- **Region:** Roblox matches players to nearby servers automatically. For the friend group (Argentina, Chile,
-  Mexico, Colombia…) expect ~60–150 ms; combos are designed with enough leniency (chain gates already 8–9 frames).
-- **What will feel different from the web version:** slightly less snappy confirms on high ping, and very tight
-  links (parry window 11 frames, Iaido timing) need a small server-side grace window.
+**How it works**
+- **Every client runs the full combat simulation** (§4) at a fixed 60 Hz, exactly like the web game
+  (`js/15-netplay.js` is the reference: input delay, prediction, snapshot / restore, re-simulate).
+- **Only inputs travel**: each frame's input record (move bits, held / pressed actions, aim / target) — a few
+  bytes — sent client → server (UnreliableRemoteEvent, batched with the last few frames for packet loss) →
+  server forwards to the other clients.
+- **Your own actions are instant** (local input applied on its frame + small input delay of 1–3 frames, tuned
+  by ping, like the web game). Other players' inputs are **predicted** (repeat last input) and, when the real ones
+  arrive late, the client **rolls back** to that frame and re-simulates — invisible in practice for small delays.
+- **Effective delay vs today:** one extra hop (player → server → player) instead of the direct line. With a US
+  server that is roughly +30–60 ms compared with today, and rollback hides most of it.
+- **The server also runs the simulation** with everyone's inputs (it is just another "client" that never
+  predicts — it waits for real inputs). It is the **referee**:
+  - every client sends a **checksum** of its sim state every second; a client that disagrees with the server is
+    corrected by a **state snapshot from the server** (desync recovery, and it stops modified clients);
+  - match results, damage stats, coins and rewards come **only from the server's** simulation;
+  - inputs are validated (rate, legal values) — a client cannot "teleport" or deal fake damage, because damage
+    only exists inside the shared sim.
+- **Slow devices / hidden window:** same protections as the web game (catch-up steps, stall window, the server
+  waits a bounded time for a player before marking their inputs as "neutral").
+- **Spectators** receive the input feed with a 1 s delay and run the sim locally (the web game's spectating, §8).
+- **Avatars and effects follow the sim** (§9): the sim decides positions and states; the client renders them.
+  Rendering is not part of the sim, so effects, particles and camera can use any Roblox features.
+- **Bots** are part of the sim (deterministic AI using the sim RNG), so they work identically on every client.
+
+**What this costs**
+- About **one extra week** in the plan (determinism discipline from day one, rollback session, server referee).
+- Everything in the sim must be written carefully (§4 rules). The web game's **twin-sim and rollback tests** are
+  ported to keep it honest (§15).
+
+**Server location:** Roblox places servers automatically; developers can't pick a region. With rollback, where the
+server is matters much less, because the delay is hidden instead of felt.
 
 ---
 
@@ -227,6 +266,9 @@ Roblox-specific notes:
 
 ## 9. Avatars and animation
 
+- **The sim drives the avatars:** avatars are anchored (no Roblox character physics in matches); every rendered
+  frame the client places each avatar at the sim's position / height / facing (interpolated between sim frames)
+  and poses it from the sim state.
 - Fighters are the players' **R15 avatars**. Avatar size varies a lot, so **hitboxes are fixed per class**
   (not per avatar), and avatars are **scaled to a standard height** in matches.
 - **Animation without uploads:** instead of authoring Animation assets (which must be uploaded and owned by the
@@ -300,8 +342,12 @@ Roblox-specific notes:
 - **Unit tests** for the pure rules (`CombatRules`, damage, meter, time-out verdict, frame windows) run in Studio
   through the MCP connector; the same cases as the web tools (`tools/ult-test.js`, `tools/z-skill-test.js`,
   `tools/z-trials-test.js`) become Luau tests.
+- **Determinism tests** (ported from `tools/twin-sim-test.js` and `tools/rollback-test.js`): two sims fed the same
+  inputs must match every frame; random rollbacks + re-simulation must reproduce the match exactly. Run on PC and
+  on a phone (Studio's device emulator + a real device playtest) to catch platform maths differences.
 - **Bot-vs-bot simulations** headless on the server (class balance sanity checks, like `tools/class-tournament.js`).
-- **Multiplayer:** Studio's local server with 2–4 test clients; Studio's network simulation for added latency.
+- **Multiplayer:** Studio's local server with 2–4 test clients; Studio's network simulation for added latency
+  (incoming replication lag) to test rollback at 100–250 ms.
 - **Real playtests** with the friend group every week (the only real test of feel).
 
 ---
@@ -315,26 +361,34 @@ Roblox-specific notes:
 **Week 1 — the combat core**
 - Fixed 60 Hz combat loop, state machine, movement, dash (i-frames), guard + parry, 4-hit chain, launch, Chase,
   Dunk, air combo, throw, combo break, hitstun / launch / wall splat, ult meter, procedural poses.
-- One class (Kensei) on a grey test arena, 1v1 vs a dummy and vs a second test client.
-- Done when: the web game's combo trials 1–3 can be performed in Roblox.
+- Built **deterministic from the start** (§4): sim RNG, deterministic maths, plain-table state, snapshot / restore,
+  checksum; avatars driven by the sim.
+- One class (Kensei) on a grey test arena, 1v1 vs a dummy (offline).
+- Done when: the web game's combo trials 1–3 can be performed in Roblox, and the twin-sim test passes.
 
-**Week 2 — the six classes**
+**Week 2 — rollback netcode**
+- Input records, UnreliableRemoteEvent relay through the server, input delay, prediction, rollback +
+  re-simulation, server-side referee sim, checksums + desync recovery, slow-client handling.
+- Done when: two test clients at 150–250 ms simulated latency play a smooth 1v1 with 0 desyncs, and the
+  rollback test passes.
+
+**Week 3 — the six classes**
 - Kensei, Titan, Miko, Mage, Gunner, Fan: stats, Q / Z / R with effects and part-built weapons.
 - Isometric camera + lock-on + auto-aim + manual hold-aim; PC + gamepad + touch controls.
 - Done when: every Q / Z / R works and matches the web numbers in tests.
 
-**Week 3 — modes and structure**
+**Week 4 — modes and structure**
 - Lobby (spawn, queue pads, training dummies, class picker + class card, leaderboard), teleport to match servers.
 - 1v1, 2v2, FFA with bots, round flow, time-out rule, results screen, coins, DataStore profiles.
 - Celestial Shrine arena (part-built, day / night).
 - Done when: four friends can queue from the lobby into a 2v2 / FFA and return.
 
-**Week 4 — polish and playtests**
+**Week 5 — polish and playtests**
 - HUD polish, mobile layout, personal intro cutscene + 2 starter intros, sounds, Spanish, combo trials 4–6 for
   the six classes, balance pass from playtests, performance pass on mobile.
 - Done when: a public (or friends-only) release is playable end to end.
 
-**Month 2+ (backlog, rough order)**
+**After week 5 (backlog, rough order)**
 Onmyo, Cleric, Whipper, Reaper · Grove / Beach / City / Wastelands arenas · Shapes Land + Endless boons ·
 gacha shrine + shop · weapon skins · victory poses + more intros · spectating · ranked / seasons.
 
@@ -344,13 +398,15 @@ gacha shrine + shop · weapon skins · victory poses + more intros · spectating
 
 | Risk | Mitigation |
 |---|---|
-| Combat feels laggy at 100+ ms | Client prediction, lag compensation, small grace windows; playtest early (week 1) |
+| Combat feels laggy at 100+ ms | Rollback (own inputs instant, others predicted); tune input delay by ping; playtest in week 2 |
+| Desyncs between devices (maths differs by platform) | Deterministic maths + quantisation (§4), checksums, server snapshot recovery, cross-device tests |
+| Rollback re-simulation too heavy on phones | Keep the sim lean (no rendering in it), cap the rollback window (as on the web), profile on a phone early |
 | Avatars of very different sizes | Fixed per-class hitboxes, standard match height |
 | Procedural poses look stiff | Start from the web pose tables; replace key moves with authored animations later |
 | Mobile performance | Low-detail effects setting (like the web Low graphics), part counts kept small |
-| Auto-aim makes some skills too easy | Per-skill auto-aim ranges; balance pass in week 4 |
+| Auto-aim makes some skills too easy | Per-skill auto-aim ranges; balance pass in week 5 |
 | Two games to maintain | Generate shared numbers from the web game (§19); decide which is the main game |
-| Exploiters (speed / teleport hacks) | Server authority on hits; server checks on movement |
+| Exploiters (modified clients) | Server runs the sim as referee: results, damage and rewards only from the server; input validation; desync = server snapshot wins |
 | Roblox policy (paid random items, text) | Coins-only gacha; Roblox text filtering |
 
 ---
