@@ -3,7 +3,14 @@
 > **Status (Nov 2026):** Week 0 done — Studio connector verified, Rojo 7.7.1 via Rokit synced into Studio
 > (bootstrap prints OK), group **Arena Fighter Studio** with a "Tester" role (no testers yet), experience
 > **Arena Clash** published under the group (private) with 4 places: Lobby (start), Match, Training, Shapes Land.
-> Place IDs live only in `src/shared/PlaceIds.luau`. Next: Week 1.
+> Place IDs live only in `src/shared/PlaceIds.luau`.
+> **Week 1 done** (Nov 2026): deterministic sim in Luau (`src/shared/Sim`: fdlibm maths + Mulberry32 RNG checked bit
+> for bit against this repo's code, input records, snapshots + checksum) with the shared melee kit (LMB 1-4,
+> Heavy Launch, guard / parry, Chase, air combo, Dunk, wall splat, throw, combo break, meter); twin-sim + rollback
+> tests pass (61 tests, run in Studio through the MCP connector); playable Training place: Kensei vs the dummy
+> with your R15 avatar posed by the sim, PC controls, iso camera, placeholder effects, combo trials 1-3 (4-6 locked
+> until Q / Z / R in week 3). Note: current avatar rigs use AnimationConstraint joints (not Motor6D); poses go
+> through `.Transform` on either. Next: Week 2 (rollback netcode).
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
