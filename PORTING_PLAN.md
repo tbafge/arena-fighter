@@ -10,7 +10,15 @@
 > tests pass (61 tests, run in Studio through the MCP connector); playable Training place: Kensei vs the dummy
 > with your R15 avatar posed by the sim, PC controls, iso camera, placeholder effects, combo trials 1-3 (4-6 locked
 > until Q / Z / R in week 3). Note: current avatar rigs use AnimationConstraint joints (not Motor6D); poses go
-> through `.Transform` on either. Next: Week 2 (rollback netcode).
+> through `.Transform` on either.
+> **Week 2 done** (Nov 2026): rollback netcode relayed through the server, as in §5. `src/shared/Net`: Rollback (port
+> of js/15-netplay.js on the Luau sim), Referee (server sim that never predicts; a player missing 1 s after the
+> others is decided for until they're back; checksum every 30 frames -> "fix" snapshot), Codec (8-byte-per-frame
+> buffer packets for UnreliableRemoteEvent, validated server-side, seat stamped by the server). Online 1v1 in the
+> Match place (Kensei mirror). Tests: two clients + referee on simulated networks (lan .. 500 ms / 12% loss,
+> hitching PC, 3 s freeze) all in sync; real 2-player Studio test at 246 ms round trip: 0 desyncs, max rollback 12,
+> "felt smooth" (owner). Studio's network simulator doesn't reach Clients-and-Servers windows: use the Studio-only
+> lag switch `src/shared/Net/DebugLag.luau` (keep 0 in commits). Next: Week 3 (the six classes' Q / Z / R).
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
