@@ -18,7 +18,22 @@
 > Match place (Kensei mirror). Tests: two clients + referee on simulated networks (lan .. 500 ms / 12% loss,
 > hitching PC, 3 s freeze) all in sync; real 2-player Studio test at 246 ms round trip: 0 desyncs, max rollback 12,
 > "felt smooth" (owner). Studio's network simulator doesn't reach Clients-and-Servers windows: use the Studio-only
-> lag switch `src/shared/Net/DebugLag.luau` (keep 0 in commits). Next: Week 3 (the six classes' Q / Z / R).
+> lag switch `src/shared/Net/DebugLag.luau` (keep 0 in commits).
+> **Week 3 done** (Nov 2026): the six classes' Q / Z / R (Kensei, Titan, Miko, Mage, Gunner, Fan), same numbers as
+> this repo, in `src/shared/Skills/<Class>.luau`, routed by `src/shared/Sim/ClassKit.luau` (Q / Z / R, free
+> recasts, ultimate meter + super flash, stagger armor). Also: sim projectiles in `state.projectiles` (hammer,
+> ricochet, shells, Fan throw / trail / vortex / mirror), the ranged Chase holds + Dunks (Mage star-bind, Gunner
+> gunfire, Fan whirlwind = orbLike, so Onmyo gets it too), sky Chase, combo trials 4-6 for the six classes (they
+> unlock from what ClassKit has), class switching in Training (keys 1-6). Lock-on auto-aim (§6) is client-only:
+> `src/client/Input/LockOn.luau` writes the target into the input record's aim point (Tab / pointing = switch target,
+> hold Alt = manual aim, auto Mage Blink = escape), so the sim and netcode are unchanged. Gamepad
+> (`Input/Gamepad.luau`) and touch (`Input/Touch.luau`: floating thumbstick, buttons around the right thumb, Q / Z /
+> R fire on release and aim by dragging, tap an enemy to target) feed the same record. 115 tests pass.
+> **Balance change (owner, Roblox only):** Mage ranges +40% — LMB / RMB meteors 280 -> 392 (Ascension 784), Launch
+> beam 345 -> 483 (`Combat.MAGE_METEOR_RANGE` / `MAGE_BEAM_RANGE`). The web game keeps 280 / 345.
+> Left for later: effects are still placeholder parts (real effects + per-class part-built weapons with the week 5
+> polish); gamepad untested with a real controller; on phones Training has no class / trial switch buttons yet and
+> prompts still name keys ("[SPACE]"); no cooldown rings on the touch buttons. Next: Week 4 (lobby, modes, Shrine).
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
@@ -274,6 +289,8 @@ Roblox-specific notes:
 - **Mirror Dance** "mirror image" = a translucent clone of your avatar (Roblox can clone the character model).
 - **Hammer Toss** throws the actual held weapon model and hides it in hand until it returns.
 - Remaining classes (Onmyo, Cleric, Whipper, Reaper) follow in month 2, one or two per week.
+- **Mage ranges are +40% on Roblox** (owner's balance call, Nov 2026): meteors 392 (web 280), Launch beam 483
+  (web 345). Other numbers match the web game.
 
 ---
 

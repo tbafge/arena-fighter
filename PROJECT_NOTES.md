@@ -17,8 +17,9 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
    experience **Arena Clash** published private with Lobby / Match / Training / Shapes Land places, IDs in
    `src/shared/PlaceIds.luau`). Training is its own place (owner's decision). Week 1 done (deterministic sim +
    shared melee kit + tests, playable Training: Kensei vs dummy, trials 1-3; see PORTING_PLAN.md status). Week 2 done
-   (rollback netcode relayed + refereed by the server, online 1v1 in the Match place, 0 desyncs at 246 ms). Next:
-   Week 3 (the six classes' Q / Z / R).
+   (rollback netcode relayed + refereed by the server, online 1v1 in the Match place, 0 desyncs at 246 ms). Week 3
+   done (the six classes' Q / Z / R + trials 4-6, lock-on auto-aim, gamepad + touch controls, 115 tests; Mage ranges
+   +40% on Roblox only, owner's call). Next: Week 4 (lobby, modes, Shrine).
    - Shared numbers: `node tools/gen-roblox-data.js [outDir]` (after `python3 build.py`) writes `ClassData.luau` +
      `FrameData.luau` from this game's data into `roblox/generated/` (or the Roblox repo's `src/shared`).
      `CHECK=1` = verify only. A few frame numbers are copied by hand inside the tool (see its comments).
