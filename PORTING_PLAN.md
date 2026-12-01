@@ -33,7 +33,22 @@
 > beam 345 -> 483 (`Combat.MAGE_METEOR_RANGE` / `MAGE_BEAM_RANGE`). The web game keeps 280 / 345.
 > Left for later: effects are still placeholder parts (real effects + per-class part-built weapons with the week 5
 > polish); gamepad untested with a real controller; on phones Training has no class / trial switch buttons yet and
-> prompts still name keys ("[SPACE]"); no cooldown rings on the touch buttons. Next: Week 4 (lobby, modes, Shrine).
+> prompts still name keys ("[SPACE]"); no cooldown rings on the touch buttons.
+> **Week 4 code done** (Dec 2026; the live "done when" test still needs the published places, see below):
+> rounds in the sim (`Sim/RoundFlow.luau`: 3-2-1, 99 s, first to 2, time-out = more damage dealt, 2v2 / FFA ends,
+> stats lines), bots in the sim (`Sim/Bots.luau`: js/10 AI + per-class Q / Z / R + FFA target spreading; rollback-safe),
+> the Match place for 1v1 / 2v2 / FFA (`server/Match/MatchServer`: seats from the lobby's teleport data, bots in empty
+> seats, referee results, coins 30 / 15, back to the lobby; `client/MatchClient` + `UI/MatchHud`: panels per
+> fighter, timer, round pips, banners, results screen), saved profiles (`server/Data`: session-locked ProfileStore,
+> coins / class / trial clears / wins per mode, OrderedDataStore leaderboards; in-memory fallback with a warning when
+> DataStores are off), the Lobby place (`server/Lobby`: queue pads + Matchmaker (fill with bots after 12 s; 2v2: the
+> first two people team up), reserved-server teleports, Training portal, leaderboard board; `client/LobbyClient`:
+> class picker), the Celestial Shrine arena with day / night (`server/Arena/ShrineBuilder`), Training on the Shrine
+> with a LOBBY button. Tested: 150 unit tests (incl. netcode with 3-4 seats + bots, session locking, matchmaker);
+> live in Studio: bot 1v1 / 2v2 / FFA, a 2-player 1v1 (0 desyncs), the lobby queue / picker / board. Studio can't
+> teleport between places, so lobby -> match -> lobby needs the published game. Owner to do: enable Studio Access to
+> API Services (DataStores), publish all three places from Studio (each needs the Rojo-synced scripts), then play
+> lobby -> match -> lobby with friends. Next: Week 5 (polish and playtests).
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.

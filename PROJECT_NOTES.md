@@ -19,7 +19,9 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
    shared melee kit + tests, playable Training: Kensei vs dummy, trials 1-3; see PORTING_PLAN.md status). Week 2 done
    (rollback netcode relayed + refereed by the server, online 1v1 in the Match place, 0 desyncs at 246 ms). Week 3
    done (the six classes' Q / Z / R + trials 4-6, lock-on auto-aim, gamepad + touch controls, 115 tests; Mage ranges
-   +40% on Roblox only, owner's call). Next: Week 4 (lobby, modes, Shrine).
+   +40% on Roblox only, owner's call). Week 4 code done (rounds, bots, 1v1 / 2v2 / FFA match place, saved profiles,
+   lobby with queue pads + class picker + leaderboard, Celestial Shrine day / night; 150 tests); its live test
+   (friends queue lobby -> match -> lobby) needs the published places. Next: Week 5 (polish and playtests).
    - Shared numbers: `node tools/gen-roblox-data.js [outDir]` (after `python3 build.py`) writes `ClassData.luau` +
      `FrameData.luau` from this game's data into `roblox/generated/` (or the Roblox repo's `src/shared`).
      `CHECK=1` = verify only. A few frame numbers are copied by hand inside the tool (see its comments).
