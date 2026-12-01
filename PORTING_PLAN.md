@@ -472,9 +472,21 @@ else hard-codes them. Each place gets its own Rojo project sharing `src/shared` 
   the six classes, balance pass from playtests, performance pass on mobile.
 - Done when: a public (or friends-only) release is playable end to end.
 
-**After week 5 (backlog, rough order)**
-Onmyo, Cleric, Whipper, Reaper · Grove / Beach / City / Wastelands arenas · Shapes Land + Endless boons ·
-gacha shrine + shop · weapon skins · victory poses + more intros · spectating · ranked / seasons.
+**After week 5: roadmap (owner's order, Dec 2026; replaces the old backlog list)**
+Art: no artist; all art is generated with Roblox's own AI tools (meshes, textures, materials, avatars, animations,
+scenes) plus part-built models and particles. Until phase 4, art stays placeholder.
+1. **Finish functionality:** settings panel (mute, low detail, language), mobile performance pass + low-detail
+   mode, a bot takes over a player who leaves mid-match; owner publishes Lobby / Match / Training and enables API
+   access; live test with friends (lobby -> match -> lobby, saving, teleports) and fixes; sounds uploaded (the 11
+   WAVs in assets/sfx, ids into SoundIds.luau); a real-controller check.
+2. **Balance pass** from those playtests.
+3. **Functional backlog, placeholder art:** Onmyo, Cleric, Whipper, Reaper · Shapes Land + Endless boons · shop +
+   gacha systems (coins get a use; placeholder items) · cross-server matchmaking (MemoryStore; needed for public) ·
+   spectating · ranked / seasons.
+4. **Visuals for everything at once** (all 10 classes): first trial each Roblox generator; then skill effects,
+   animation, bot avatars, weapon meshes, HUD art, lobby + arena dressing.
+5. **Art content:** weapon skins, victory poses, more intros, gacha items, more arenas (Grove / Beach / City /
+   Wastelands), built on phase 4's look and generator workflow.
 
 ---
 
