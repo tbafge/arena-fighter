@@ -49,6 +49,21 @@
 > teleport between places, so lobby -> match -> lobby needs the published game. Owner to do: enable Studio Access to
 > API Services (DataStores), publish all three places from Studio (each needs the Rojo-synced scripts), then play
 > lobby -> match -> lobby with friends. Next: Week 5 (polish and playtests).
+> **Week 5 done except sounds' upload** (Dec 2026): part-built weapons for the six, real hit effects (particles),
+> HUD polish + mobile layout (cooldown covers, device-aware prompts), Spanish for every on-screen text with EN / ES,
+> personal intro + versus card, the web game's sounds rendered to WAV (`assets/sfx`; ids still 0 until uploaded).
+> **Phase 1 (code part) done** (Dec 2026): a bot takes over a player who leaves mid-match (the referee hands the
+> seat to a bot from its next frame and sends everyone the leaver's last inputs; netplay test with a 2v2 leaver,
+> 0 desyncs); a settings panel (gear button in the Lobby bar, Training and matches: sound on / off, graphics
+> AUTO / HIGH / LOW, language EN / ES; saved on the profile: `muted`, `graphics`); low-detail mode (no shadows,
+> arena lights / ambient smoke off, ~1/3 of the particles, no streaks; AUTO = low on touch-only devices or when
+> Roblox's graphics slider is low). Still needs the owner: publish + API access, live test with friends, sounds
+> upload, a real-controller check.
+> **Phase 3, classes done** (Dec 2026): Onmyo, Cleric, Whipper and Reaper ported (Q / Z / R, bots, three trials each,
+> placeholder weapons + effects) -> **all 10 classes playable** (`src/shared/Playable.luau` is the one list: lobby
+> picker, Training keys 1-9 and 0, profile check, bot picks). The Cleric's basics are now the web game's holy ground
+> strikes (aim point, 2% self-heal). 185 tests pass. Next in phase 3: Shapes Land + Endless boons, shop + gacha
+> systems, cross-server matchmaking, spectating, ranked.
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
@@ -480,7 +495,7 @@ scenes) plus part-built models and particles. Until phase 4, art stays placehold
    access; live test with friends (lobby -> match -> lobby, saving, teleports) and fixes; sounds uploaded (the 11
    WAVs in assets/sfx, ids into SoundIds.luau); a real-controller check.
 2. **Balance pass** from those playtests.
-3. **Functional backlog, placeholder art:** Onmyo, Cleric, Whipper, Reaper · Shapes Land + Endless boons · shop +
+3. **Functional backlog, placeholder art:** ~~Onmyo, Cleric, Whipper, Reaper~~ (done) · Shapes Land + Endless boons · shop +
    gacha systems (coins get a use; placeholder items) · cross-server matchmaking (MemoryStore; needed for public) ·
    spectating · ranked / seasons.
 4. **Visuals for everything at once** (all 10 classes): first trial each Roblox generator; then skill effects,

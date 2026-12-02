@@ -21,7 +21,10 @@ Handoff notes so any new session (or person) can pick up the work. Read this fir
    done (the six classes' Q / Z / R + trials 4-6, lock-on auto-aim, gamepad + touch controls, 115 tests; Mage ranges
    +40% on Roblox only, owner's call). Week 4 code done (rounds, bots, 1v1 / 2v2 / FFA match place, saved profiles,
    lobby with queue pads + class picker + leaderboard, Celestial Shrine day / night; 150 tests); its live test
-   (friends queue lobby -> match -> lobby) needs the published places. Next: Week 5 (polish and playtests).
+   (friends queue lobby -> match -> lobby) needs the published places. Week 5 done (sounds not uploaded yet).
+   Phase 1 code done (leaver -> bot, settings panel, low-detail mode); phase 3: all 10 classes playable (185
+   tests). Waiting on the owner: publish + API access, live test, sounds upload, controller check. Roadmap and
+   details: PORTING_PLAN.md status + "After week 5: roadmap".
    - Shared numbers: `node tools/gen-roblox-data.js [outDir]` (after `python3 build.py`) writes `ClassData.luau` +
      `FrameData.luau` from this game's data into `roblox/generated/` (or the Roblox repo's `src/shared`).
      `CHECK=1` = verify only. A few frame numbers are copied by hand inside the tool (see its comments).
