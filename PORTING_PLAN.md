@@ -62,8 +62,14 @@
 > **Phase 3, classes done** (Dec 2026): Onmyo, Cleric, Whipper and Reaper ported (Q / Z / R, bots, three trials each,
 > placeholder weapons + effects) -> **all 10 classes playable** (`src/shared/Playable.luau` is the one list: lobby
 > picker, Training keys 1-9 and 0, profile check, bot picks). The Cleric's basics are now the web game's holy ground
-> strikes (aim point, 2% self-heal). 185 tests pass. Next in phase 3: Shapes Land + Endless boons, shop + gacha
-> systems, cross-server matchmaking, spectating, ranked.
+> strikes (aim point, 2% self-heal). 185 tests pass.
+> **Phase 3, Shapes Land done** (Dec 2026): the PvE mode in the sim (`Sim/Shapes.luau`: 5 stages x 3 waves of
+> cubes / circles + big ones, Endless rounds with a pick of 3 boons or cash out, golden triangle; boons hook into
+> stats / meter / cooldowns / damage) and its place (`client/ShapesClient` + `UI/ShapesHud` + `Rig/ShapeView`: stage
+> picker, HUD, boon cards, results; `server/Shapes/ShapesServer` + `PveCheck`: run token per start, claims checked
+> and capped before paying; profile `pveCleared` / `pveBestRound`); pink gate in the lobby. The arena is a square
+> for now (the web one is 12-sided). 195 tests. Next in phase 3: shop + gacha systems, cross-server matchmaking,
+> spectating, ranked.
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
@@ -495,7 +501,7 @@ scenes) plus part-built models and particles. Until phase 4, art stays placehold
    access; live test with friends (lobby -> match -> lobby, saving, teleports) and fixes; sounds uploaded (the 11
    WAVs in assets/sfx, ids into SoundIds.luau); a real-controller check.
 2. **Balance pass** from those playtests.
-3. **Functional backlog, placeholder art:** ~~Onmyo, Cleric, Whipper, Reaper~~ (done) · Shapes Land + Endless boons · shop +
+3. **Functional backlog, placeholder art:** ~~Onmyo, Cleric, Whipper, Reaper~~ (done) · ~~Shapes Land + Endless boons~~ (done) · shop +
    gacha systems (coins get a use; placeholder items) · cross-server matchmaking (MemoryStore; needed for public) ·
    spectating · ranked / seasons.
 4. **Visuals for everything at once** (all 10 classes): first trial each Roblox generator; then skill effects,
