@@ -68,8 +68,15 @@
 > stats / meter / cooldowns / damage) and its place (`client/ShapesClient` + `UI/ShapesHud` + `Rig/ShapeView`: stage
 > picker, HUD, boon cards, results; `server/Shapes/ShapesServer` + `PveCheck`: run token per start, claims checked
 > and capped before paying; profile `pveCleared` / `pveBestRound`); pink gate in the lobby. The arena is a square
-> for now (the web one is 12-sided). 195 tests. Next in phase 3: shop + gacha systems, cross-server matchmaking,
-> spectating, ranked.
+> for now (the web one is 12-sided). 195 tests.
+> **Phase 3 done** (Dec 2026): shop + Celestial Wheel (`shared/Catalog`, `server/Shop`; web economy; weapon styles
+> per class as recolours for now, titles + hit-spark colours as wheel prizes; puppets carry them so everyone sees
+> them), cross-server matchmaking (`Lobby/GlobalQueue` on MemoryStore: shared tickets, one leader per mode, local
+> fallback without MemoryStore), spectating (`Net/Replay` + `client/Spectate`: the referee's decided frames replayed
+> ~1 s behind live; lobby WATCH list; Studio switch `MatchSpectate`), ranked 1v1 (`shared/Ranked`: Elo, tiers,
+> 60-day seasons, rating-gap pairing, no bots, leaving = loss). Owner changes (Roblox only): Shrine 30% bigger,
+> walking 33% faster. 210 tests. Needs the published game to try for real: MemoryStore, teleports, DataStores.
+> Next: phase 4 (visuals), starting with a trial of Roblox's AI generators.
 
 Brief for building the Roblox version of the web game. Read it before starting any Roblox work, and keep it updated
 as decisions change. The web game (this repo) stays the reference for rules and numbers.
@@ -501,9 +508,9 @@ scenes) plus part-built models and particles. Until phase 4, art stays placehold
    access; live test with friends (lobby -> match -> lobby, saving, teleports) and fixes; sounds uploaded (the 11
    WAVs in assets/sfx, ids into SoundIds.luau); a real-controller check.
 2. **Balance pass** from those playtests.
-3. **Functional backlog, placeholder art:** ~~Onmyo, Cleric, Whipper, Reaper~~ (done) · ~~Shapes Land + Endless boons~~ (done) · shop +
+3. **Functional backlog, placeholder art:** ~~Onmyo, Cleric, Whipper, Reaper~~ (done) · ~~Shapes Land + Endless boons~~ (done) · ~~shop +
    gacha systems (coins get a use; placeholder items) · cross-server matchmaking (MemoryStore; needed for public) ·
-   spectating · ranked / seasons.
+   spectating · ranked / seasons~~ (all done, Dec 2026).
 4. **Visuals for everything at once** (all 10 classes): first trial each Roblox generator; then skill effects,
    animation, bot avatars, weapon meshes, HUD art, lobby + arena dressing.
 5. **Art content:** weapon skins, victory poses, more intros, gacha items, more arenas (Grove / Beach / City /
