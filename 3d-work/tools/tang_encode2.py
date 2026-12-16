@@ -3,7 +3,7 @@ import sys,json,base64,numpy as np
 src,atlas,out=sys.argv[1:4]
 d=np.load(src,allow_pickle=True)
 V,N,UV,T,C,R,cov=d['v'],d['n'],d['uv'],d['t'],d['code'],d['r'],d['covered']
-order_names=[r for r in ['head','neck','arm','Finger','Thumb','torso','robe','skirt2','leg'] if (R==r).any()]
+order_names=[r for r in ['head','neck','arm','Finger','Thumb','torso','coat','robe','skirt2','leg'] if (R==r).any()]
 assert set(np.unique(R))<=set(order_names),np.unique(R)
 order=np.concatenate([np.where(R==r)[0] for r in order_names])
 inv=np.empty(len(V),int);inv[order]=np.arange(len(V))

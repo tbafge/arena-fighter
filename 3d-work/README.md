@@ -4,14 +4,14 @@
 Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
 `js/` code or into `main`.
 
-**Open first:** `builds/Shrine-Combat-V25-test10.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
+**Open first:** `builds/Shrine-Combat-V25-test11.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
 
 **Owner status:**
-- 21 custom outfits are in the test build. The first 13 are approved as test builds.
+- 25 custom outfits are in the test build. The first 13 are approved as test builds.
 - The 8 newer Blender outfits (table in §3) were requested by the owner in batches.
   - Executive, Gothic, Hanfu and Street Crop: the owner reviewed Hanfu ("too wide", "stuff peeking through"); both points are fixed (`previews/hanfu_fix_slimmer_no_pokethrough.jpg`).
   - The "regular 4" (Academy, Asura Monk, Astral Valkyrie, Shrine Maiden) were just delivered and are waiting for the owner's review (`previews/regular4_before_after.jpg`).
-- Still procedural: the 4 gacha outfits (male 12 Storm Fist, male 13 Abyssal Dragon Sovereign, female 12 Seraph's Grace, female 13 Starfall Oracle). They are next if the owner asks.
+- The 4 gacha outfits (female 12 Seraph's Grace, female 13 Starfall Oracle, male 12 Storm Fist, male 13 Abyssal Dragon Sovereign) are now built in Blender (test 11). The owner asked for them to "feel premium". They were just delivered and are waiting for the owner's review (`previews/gacha_before_after.jpg`). See §4c.
 - Hair: the M9 pilot is kept, with the owner's two fixes (fringe less open in the middle, sides covered). A second round of seven leaf-built styles was rejected and scrapped ("the hairs weren't turning out good"); the owner moved the work to outfits. See §5.
 - The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
 - The owner asked for a "perfection scan" of all outfits from multiple angles, with everything off fixed. Done in test 10 (see "Perfection scan").
@@ -20,7 +20,7 @@ Astra was unavailable. Everything here patches the single-file V25 HTML. None of
 
 ## 1. Rebuild the test page
 
-Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test10.html` byte for byte.
+Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test11.html` byte for byte.
 
 ```bash
 python3 -I tools/tripo_patch2.py brawler glb2 out_j.html
@@ -29,7 +29,7 @@ python3 -I tools/hair_patch.py out_k.html leafout builds/new.html
 ```
 
 What each step does:
-- `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 21 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
+- `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 25 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
 - `weights_patch.py` adds per-vertex garment bone weights.
 - `hair_patch.py` adds hair styles from `leafout/` (only the M9 pilot for now).
 
@@ -88,9 +88,18 @@ Each outfit's key is gender/outfitId.
 | 1/3 | Astral Valkyrie | 18.9k |
 | 1/5 | Shrine Maiden Haori | 10.4k |
 
+**Gacha outfits, built in Blender (§4c):**
+
+| Key | Outfit | Verts |
+|---|---|---|
+| 1/12 | Seraph's Grace | 28.5k |
+| 1/13 | Starfall Oracle | 21.2k |
+| 0/12 | Storm Fist | 21.2k |
+| 0/13 | Abyssal Dragon Sovereign | 22.5k |
+
 Each new outfit follows its 2D design in `js/12c-torso-outfits.js`, `12d-arms-weapons.js`, `12b-legs.js`, `12p-outfit-upgrades.js` and `12zd-outfits-v2.js`. Their scripts are `tools/{executive,gothic,hanfu,streetcrop,academy,monk,valk,miko}_{blender,paint}.py`.
 
-All 21 can be recoloured, and each starts from its original palette (`CUSTOM_OUTFIT_PALETTES`). Trim is never
+All 25 can be recoloured, and each starts from its original palette (`CUSTOM_OUTFIT_PALETTES`). Trim is never
 part of a default palette, because it is shared with the weapon.
 
 ### Outfit record (`tripoOutfits[key]`)
@@ -181,6 +190,29 @@ Before and after: `previews/scan_fixes_before_after.jpg`.
 - The lavender tint in white shirts' shadows is the arena light.
 - The specks on the female Greatcoat's back belt are painted stitching.
 
+## 4c. Gacha outfits (test 11)
+
+The owner's brief was "Do the gacha outfit. Know that these must feel premium." Each one follows its 2D design
+(`js/12x-gacha-outfits.js`, `js/12xb-gacha-outfits-2.js`) and starts from its gacha preset palette. Before and
+after: `previews/gacha_before_after.jpg`.
+
+| Outfit | What's in the mesh |
+|---|---|
+| Seraph's Grace (1/12) | Halter bodice with gold piping, filigree and a heart gem; gold corset; ribbon bow with tails; long skirt under a short one with two rows of gold-tipped feathers; wings (glowing flight feathers, gold tips); halo; armlets with small wings; feathered cuffs; garter stockings; laced boots with ankle wings |
+| Starfall Oracle (1/13) | Crop halter with silver piping, star gems and a glowing crescent clasp; navel chain; mini skirt with stars; long sheer split overskirt; sash with crescent; armlets; flared detached sleeves; over-knee boots; star tiara above the hair |
+| Storm Fist (0/12) | Ridged bandage wrap on the bare chest; red scarf knotted at the back with two gold-edged swallowtail tails streaming behind (glowing lightning sigils, `coat` sway); glowing lightning-rune bands on the upper arms; forearm bandages; fingerless gloves with glowing knuckle studs; trousers bloused and gathered into bandaged ankles, gold lightning down each outer seam, gold cuff lines; glowing ankle rings; white-soled kung-fu shoes |
+| Abyssal Dragon Sovereign (0/13) | Open sleeveless dragon-scale coat with violet lapels, glowing runes, armhole piping and a flared standing collar; violet shirt; split coat tails with lining; sash with a gold dragon-head buckle; three gold-rimmed pauldron lames on the left shoulder with a gold dragon head; rune bracers; scale greaves and boots |
+
+**Engine facts that shaped them:**
+- When an outfit has a custom record, `dressModel()` is skipped, so the old procedural 3D extras (halo, wings) are gone. Everything has to be in the mesh.
+- `wardrobeFx()` still draws the 2D gacha backdrops in 3D mode: the M13 spectral dragon and aura rings, the F13 moon and constellation, and the M12 lightning bolts. Don't model those again (an early Starfall had a 3D moon that duplicated the backdrop).
+- Code 15 is `glowColor + 0.25`, unshaded. On a warm glow colour it turns pale gold and vanishes on skin, so Storm Fist uses code 11 (plain glow colour, shaded) for the arm and ankle runes and keeps 15 for the sigils on the red scarf.
+- Codes 14/5 (cel metal) read brown on vertical flat surfaces under the high camera. Large gold areas (Seraph's corset, Abyssal's buckle plate) are painted gold on a dye code instead.
+- With the view-space key light and the high camera, surfaces facing forward fall in the lavender shadow ramp. The Seraph wings use luminous flight feathers and up-facing coverts for that reason.
+- `tang_encode2.py` now accepts the `coat` region (sway from the coat bone), used for ribbon, scarf and coat tails.
+
+**Scripts:** `tools/{seraph,starfall,stormfist,abyssal}_{blender,paint}.py`, sharing `tools/premium_kit.py` (ray-cast `Surface` projection, `push_out_of`, `solid`, strip/grid faces, filigree scrolls, heart/star outlines, cabochon `gem`, single-sided `feather`, arm cross-sections, `shin_f`/`shin_m`). Build with `obuild.sh` like the other Blender outfits; each script's `PARTS` lists its codes.
+
 ## 5. Hair
 
 ### The pilot
@@ -236,7 +268,8 @@ The middle command runs in Blender's Python (see §7). `tools/hair_view.py` rend
 
 - Shared kits:
   - `garment_kit.py`: shells, fitted sleeves, lofts, UV, bake;
-  - `paint_kit.py`: paints the baked atlas.
+  - `paint_kit.py`: paints the baked atlas;
+  - `premium_kit.py`: extras for the gacha outfits (§4c).
 - Per outfit: `<name>_blender.py` (model + bake), then `<name>_paint.py` (atlas). Each script's usage line is in its header.
 - One-shot build: `tools/obuild.sh NAME BASE MORPH CODES PAL` runs the blender script, the paint and a 4-view beauty sheet (`NAME/sheet.png`).
   - Male: `brawler/base0.npz morph/buff.npz`.
