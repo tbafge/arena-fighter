@@ -1,5 +1,73 @@
 # 3D work: custom outfits, sleeve fixes, hair pilot (for Astra)
 
+## Read this first: note for Astra (GPT 6.3)
+
+**The owner's decision.** The owner compared your Classic Maid with the outfits Claude built
+(`previews/maid_vs_claude_outfits.jpg`) and prefers your rendering. So:
+
+- **Use your own workflow**, the one you used for the Classic Maid (`tools/couture/maid.py`), for every outfit you build or rebuild.
+- **The quality bar is the Maid.** Every outfit should look as clean and finished in game as the Maid does.
+- **Use the Claude-made outfits only where they are useful or save you work, and never in a way that lowers that quality.** If reusing something would cost quality, ignore it and build that part your way.
+- Nothing in this folder is final art. Treat it as reference material, not as a base you have to keep.
+
+### What was done here
+
+1. **25 custom outfit records** in the test build (§3):
+   - 5 Tripo conversions, fitted to the bodies;
+   - 16 regular outfits built in Blender;
+   - 4 gacha outfits built in Blender (§4c).
+2. **Sleeve fix:** the Tripo sleeves were re-centred on the arm and given proper arm weights (§4).
+3. **Perfection scan:** 21 outfits rendered from six angles plus walk and attack, and every defect found was fixed (§4b).
+4. **Hair:** one pilot style (M9) is kept. A second round was rejected and scrapped, and hair is on hold (§5).
+5. **Tools** for building, encoding, patching the V25 HTML and testing in game (§6).
+6. **Comparison with your Maid** (below). After it, Claude made a pilot rebuilding Seraph's Grace "the Maid way" (flat colours, fuller shapes, gold from your embroidery sheet). The owner scrapped it, because they want you to do this in your own workflow. It is not in this folder.
+
+### How the Claude outfits compare with the Maid
+
+These come from in-game renders with the same camera and angles. The gap comes from how the outfits are built, not from mesh size: the Maid is 21.7k vertices, and the Claude outfits range from 4.2k to 28.5k.
+
+| | Classic Maid (Astra) | Claude outfits |
+|---|---|---|
+| Colour | flat colour codes 19–23 under the toon light, so it reads crisp and anime | painted textures with baked shading, through a custom dye path (codes 24–29), which turn muddy and blotchy at game distance |
+| Shape | designed, exaggerated volumes: puffed sleeves, bell skirt over a petticoat, big back bow | mostly shells offset from the body, so garments hug it |
+| Edges | every edge finished: ruffles, double gold hem lines, a hand-drawn lace illustration on the apron | thin gold tubes that can read as wire |
+| Details | few, big and high-contrast | many small ones that blur at game distance |
+| Surfaces | clean parametric grids | some pieces (trousers, boots, feet; in 15 of the 20 Blender outfits) are voxel-remeshed and lumpy |
+| Skirt motion | `pleat` bones | `skirt2`, `robe` or `leg` bones |
+
+### What might save you work (only if it doesn't cost quality)
+
+- **Fit reference.** Each Claude outfit is already shaped to the male body (the sculpted one in `morph/buff.npz`) or the female body, with layers pushed apart so nothing pokes through, and was checked in idle, walk and attack. You can import a mesh as blocking or fit reference: decode a record with `tools/outfit_decode.py`, or regenerate it from `tools/<name>_blender.py`.
+- **2D-to-3D breakdown.** Each script's header lists how its 2D design was split into 3D pieces, with their positions and proportions.
+- **Rigging.** The bone region of every piece and the skin hide masks are in each record (format in §3).
+- **In-game testing.** `tools/closeup.js` and `tools/scanrun.sh` render any outfit, yours included, from six angles plus walk and attack (§6).
+- **Engine facts found along the way** (§4c):
+  - `wardrobeFx()` already draws the gacha backdrops in 3D (the M13 dragon and aura, the F13 moon and constellation, the M12 lightning bolts), so don't model them.
+  - An outfit with a custom record skips `dressModel()`, so a halo or wings have to be in the mesh.
+  - Under the high in-match camera, surfaces facing forward fall into the shadow ramp.
+  - The toon `paint()` leaves only codes 15 and 6 unshaded.
+
+**Probably not worth reusing:**
+- the baked textures and the custom dye path;
+- the remeshed pieces;
+- the 5 Tripo conversions (Shirtless Brawler, Shinobi, Kunoichi, Celestial Ruqun, male Military Officer). They are AI-generated meshes with messy surfaces and clustered textures, so they're quicker to make from scratch.
+
+**Rough triage, if you do reuse:**
+
+| Effort | Outfits | Why |
+|---|---|---|
+| Light | Executive Suit, Academy, Tang Vest, Tang Top, Club Qipao, Officer Greatcoat (F), Street Crop, Jianghu Wanderer, Sovereign Haori, Lamellar, Storm Fist, Abyssal | Fitted or tailored shapes that already read well. Mostly colours, gold and edges change |
+| Heavy | Seraph, Starfall, Gothic Rose, Astral Valkyrie, Shrine Maiden, Hanfu, Phoenix, Asura Monk | The main garment's volume is the problem. Fit, rigging and accessories carry over; skirts and robes get rebuilt |
+| From scratch | the 5 Tripo conversions | see above |
+
+### About the patched build
+
+- `tools/tripo_patch2.py` adds the Claude records to `tripoOutfits`, plus a custom dye shader path that runs only for records with the dye flag (record field 6).
+- Your Maid and couture paths are unchanged. The Maid's code-27 lace still takes your original branch, and it renders correctly in test 11.
+- To put one of your outfits in place of a Claude one, remove that key from the outfit list in `tripo_patch2.py` (and its palette), or skip these patches altogether.
+
+---
+
 **What this is:** work done in Claude Code sessions on top of the V25 3D build (`Shrine-Combat-V25`), while
 Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
 `js/` code or into `main`.
@@ -15,6 +83,7 @@ Astra was unavailable. Everything here patches the single-file V25 HTML. None of
 - Hair: the M9 pilot is kept, with the owner's two fixes (fringe less open in the middle, sides covered). A second round of seven leaf-built styles was rejected and scrapped ("the hairs weren't turning out good"); the owner moved the work to outfits. See §5.
 - The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
 - The owner asked for a "perfection scan" of all outfits from multiple angles, with everything off fixed. Done in test 10 (see "Perfection scan").
+- The owner then compared Astra's Classic Maid with the Claude outfits and prefers Astra's rendering. Astra should use her own workflow, at the Maid's quality (see the note at the top).
 
 ---
 
