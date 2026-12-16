@@ -6,6 +6,10 @@ game plays**: same combat feel, same frame timings, same rollback multiplayer, s
 visuals improve.
 **State of the game at handoff:** v1.14, live. Everything described here exists and works today.
 
+> **Update (branch `astra-3d-outfits-hair`):** 13 custom 3D outfits, sleeve fixes and a VRoid-style hair pilot
+> were built on top of V25 while you were away. Start with **`3d-work/README.md`**: it has the latest test build,
+> the data formats, the rebuild commands and what is still to do.
+
 Read this whole document before touching code. Section 3 (the simulation contract) and section 4 (netcode) are the
 parts that, if broken, break the game for everyone online.
 

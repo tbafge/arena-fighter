@@ -1,0 +1,214 @@
+# 3D work: custom outfits, sleeve fixes, hair pilot (for Astra)
+
+**What this is:** work done in Claude Code sessions on top of the V25 3D build (`Shrine-Combat-V25`), while
+Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
+`js/` code or into `main`.
+
+**Open first:** `builds/Shrine-Combat-V25-test6.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
+
+**Owner status:**
+- The 13 outfits are approved as test builds.
+- The hair pilot was "try one pilot". The owner asked for two fixes (fringe less open in the middle, sides covered), both done. The other nine hairstyles are not built yet.
+- The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
+
+---
+
+## 1. Rebuild the test page
+
+Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test6.html` byte for byte.
+
+```bash
+python3 -I tools/tripo_patch2.py brawler glb2 out_j.html
+python3 -I tools/weights_patch.py out_j.html glb2/garment_weights.json out_k.html
+python3 -I tools/hair_patch.py out_k.html leafout builds/new.html
+```
+
+What each step does:
+- `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 13 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
+- `weights_patch.py` adds per-vertex garment bone weights.
+- `hair_patch.py` adds hair styles from `leafout/` (only the M9 pilot for now).
+
+## 2. Folder map
+
+| Path | Contents |
+|---|---|
+| `brawler/V25.html` | the V25 build as uploaded (base for every patch) |
+| `brawler/base0.npz`, `base1.npz` | VRoid section of the male / female body: `p` positions, `n` normals, `m` material, `reg` region, `faces` |
+| `glb/` | outfits as first converted: `*.json` records, Tripo source `*.glb`, `buffMorph.b64` |
+| `glb2/` | same outfits after the sleeve fix (used by the builds) + `garment_weights.json` |
+| `dye/` | dye maps (`*_dye.png`) and original palettes (`*_dye.json`) for the Tripo outfits |
+| `morph/buff.npz` | sculpted male body (Brawler / bare-arm outfits) |
+| `leafout/` | hair styles in game format (pilot `M9_Mullet_Wolf_Fade.json`) |
+| `tools/` | all scripts (see §6); `tools/scrapped_hair_v1/` = first hair attempt, rejected by the owner |
+| `previews/` | before/after sheets and scans referenced below |
+
+## 3. The outfits
+
+Each outfit's key is gender/outfitId.
+
+**Tripo conversions:**
+
+| Key | Outfit | Verts |
+|---|---|---|
+| 0/1 | Shirtless Brawler | 4.2k |
+| 0/4 | Shinobi | 11.9k |
+| 1/4 | Kunoichi Battle Suit | 9.4k |
+| 1/9 | Celestial Ruqun | 7.9k |
+| 0/10 | Military Officer (male) | 7.5k |
+
+**Built in Blender:**
+
+| Key | Outfit | Verts |
+|---|---|---|
+| 0/11 | Tang Vest | 13.3k |
+| 0/5 | Sovereign Haori | 11.2k |
+| 0/8 | Lamellar General | 13.6k |
+| 0/9 | Jianghu Wanderer | 9.8k |
+| 1/2 | Club Qipao | 13.2k |
+| 1/8 | Phoenix Armor | 12.8k |
+| 1/11 | Tang Top | 7.9k |
+| 1/10 | Officer Greatcoat (female) | 13.1k |
+
+All 13 can be recoloured, and each starts from its original palette (`CUSTOM_OUTFIT_PALETTES`). Trim is never
+part of a default palette, because it is shared with the weapon.
+
+### Outfit record (`tripoOutfits[key]`)
+
+The record is `[panels, end, b64, jpg, mask, morph, dye, dyeMapPng]`:
+
+- **`panels`:** `[[region, count, embroidered?], ...]`.
+- **`b64`:** 14-byte vertices, followed by Uint16 indices from byte `end`. Each vertex is:
+  - position int16×3 (/160);
+  - normal int8×3 (/126);
+  - surface code uint8;
+  - UV uint16×2 (/65535).
+- **`mask`:** one bit per VRoid vertex (little-endian bit order); 1 hides that skin under the garment. It is applied only to `m===7` body vertices.
+- **`morph`:** 1 = use the sculpted male body (`buffMorph`, int16 position + int8 normal per VRoid vertex).
+- **`dye`:** 1 = the texture is a dye map, used with surface codes 24–29.
+
+### Surface codes added
+
+| Code | Meaning |
+|---|---|
+| 24 | outfit colour (custom dye path; the baked texture acts as relief) |
+| 25 | accent colour |
+| 26 | pants colour |
+| 27 | shoes colour |
+| 29 | lining colour |
+| 28 | raw Tripo texture, optionally with a dye map |
+
+- **Custom dye path (24–27, 29):** gold in the texture becomes trim colour, and value > 0.82 stays raw.
+- **Tripo dye map (code 28):** R = channel × 40 (0 raw, 1 outfit, 2 accent, 3 pants, 4 shoes, 5 trim, 6 lining); G = that channel's mean luminance. The map uses nearest filtering.
+
+### Bind regions added (`bindPose`)
+
+- **`robe`:** long hems lag behind the leading/trailing thigh.
+- **`skirt2`:** tight skirts average both thighs.
+- **`hairback`:** see §5.
+
+### Coordinates and bones
+
+- Coordinates: x right, y up (neck base 0, soles −132), z forward. h = −y.
+- Bones:
+  - pelvis 0, spine 1, chest 2 (h24), head 3;
+  - each arm starts at bone 12 (x > 0) or 4: shoulder, then +1 elbow, then +2 wrist; S = 14.8 male / 12 female;
+  - each leg starts at the same base: +5 thigh, +6 knee, +7 ankle;
+  - 20 coat, 21/26 front/back pleat, 22/23 skirt sides.
+
+## 4. Sleeve fix
+
+The owner reported this from a screenshot: the Military Officer's free arm jutted out at the elbow and the gloved hand bent outward.
+
+**Cause:** the Tripo sleeves sat inward of the body's arm along the forearm (Officer 2–5 units, Shinobi and Kunoichi 1–2.5), so the hand came out beside the cuff. A few coat panels were also labelled `arm` and swung with it.
+
+**Fix:**
+- `tools/sleeve_fix.py glb glb2` re-centres the Officer, Shinobi and Kunoichi sleeves on the body arm, keeping them 0.35 outside the skin.
+- Their original hide masks are kept: these sleeves always cover the upper arm, and a hand is hidden only under the outfit's own glove.
+- `tools/weight_transfer.py glb2` writes `glb2/garment_weights.json`. For the five Tripo outfits, every arm vertex copies the blended two-bone weights of the body vertices under it, and coat panels lying on the torso go back to torso weights.
+- In the game (`weights_patch.py`), `tripoWeights[key]` holds uint8 triples (boneA, boneB, w × 255), with 255 meaning "keep the default". These override the `joints` attribute right after `bindPose`.
+
+**Left alone on purpose:**
+- **Brawler:** its wraps were already refit to the sculpted forearms (`brawler_mask.py`), and re-centring made them bulky.
+- **Blender-built outfits:** all within about 1 unit of the arm.
+
+**Checked:** all 13 outfits at game distance in idle front, three-quarter, walk and attack (see `previews/scan_*.jpg` and `previews/sleeve_fix_before_after.jpg`).
+
+**Notes:** the Ruqun's wide sleeves belling out is by design, and the lilac patches on the Kunoichi's upper arms are her texture (that skin is hidden).
+
+## 5. Hair
+
+### The pilot
+
+**M9 Modern Mullet Wolf-Fade** (male, hair slot 9 → style id 107; ~21.9k verts; VRoid styles are 9.6k–24k).
+
+Method (from taking the VRoid meshes apart; see `previews/vroid_hair_construction.jpg`):
+- Every lock is a long, thin, slightly curved sheet: narrow at the crown, widest about halfway down, ending in a long point that flicks away from the head.
+- All locks fan out from one crown whorl, heavily overlapped, standing about 3–4 units off the scalp.
+- There are three layers plus a centre-fringe group, a side layer down to the jaw, sideburns, and a dark scalp layer underneath.
+- Blender bakes ambient occlusion into the per-vertex tones, so locks lying under other locks shade darker.
+
+Build it:
+
+```bash
+mkdir -p leaf
+python3 tools/leaf_m9.py leaf/m9.npz brawler/base0.npz
+bvenv/bin/python tools/leaf_bake.py leaf/m9.npz brawler/base0.npz leaf/m9_ao.npy
+python3 tools/leaf_export.py leaf/m9.npz leaf/m9_ao.npy leafout/M9_Mullet_Wolf_Fade.json
+```
+
+The middle command runs in Blender's Python (see §7). `tools/hair_view.py` renders any hair npz in Blender with each lock in its own colour, next to the body, from five angles; it's the quickest way to compare with VRoid.
+
+### Format extension (`hair_patch.py`)
+
+- A style is `[split, b64(10-byte records + Uint16 indices), b64(int8 tones), b64(uint8 material per vertex)?, [[region, count], ...]?]`.
+- Each 10-byte record is position int16×3 (/160), normal int8×3 (/126) and flow uint8 (/127 = sway amount).
+- The last two fields are optional; old VRoid styles still decode unchanged.
+- Materials let accessories use 5 (gold → trim colour), 11 (glow colour), 12 (pearl) or 15 (crystal).
+- The new bind region `hairback` blends head → chest → spine → hips by height, for long hair.
+- New styles are added with `Object.assign(couture[1][g], {...})` and mapped from hair slots in `cuts`.
+
+### Still to do
+
+- The owner's random picks:
+  - male slots 1 (High Warrior Tail), 2 (Wuxia Half-Up Crown), 7 (Tousled Street Flow), 8 (Slicked Protagonist Flow);
+  - female slots 1 (High Ribbon Ponytail), 4 (Empress Waist-Silk), 5 (Double Odango Buns), 8 (Celestial Fairy Loops), 9 (Asymmetric Cyber-Pixie).
+- The design notes for each are in the 2D hair code. Build them the leaf way. Do not reuse `tools/scrapped_hair_v1/`: narrow ridged tubes placed by hand read as a helmet.
+- **Physics:** hair only has the existing sway. `hairSway` is one damped spring per fighter, driven by speed; the vertex shader moves `flow`-weighted vertices backward and adds a slow wave. A direction-aware spring was proposed (trail opposite to movement, swing on turns, bounce on landings and hits). It's visual only, so it's netcode-safe. Not built; the owner hasn't decided.
+
+## 6. Tools
+
+### Tripo pipeline
+
+- `tripo_convert2.py GLBDIR name.glb m|f out.json`
+  - fits the mesh to the body: MLS from UV-matched references, proportion and depth centring, geodesic segmentation, arm alignment, collision push, GWN coverage.
+- `tripo_dyemap.py`: k-means clusters assigned to colour channels.
+- `brawler_mask.py`: Brawler wraps and pants refit plus mask.
+- `body_morph.py`: the sculpted male body.
+
+### Blender-built outfits
+
+- Shared kits:
+  - `garment_kit.py`: shells, fitted sleeves, lofts, UV, bake;
+  - `paint_kit.py`: paints the baked atlas.
+- Per outfit: `<name>_blender.py` (model + bake), then `<name>_paint.py` (atlas). Each script's usage line is in its header.
+- Encoders: `tang_encode2.py` (garment + atlas → record; set `d[5] = 0` for female outfits); `outfit_decode.py` decodes a record back.
+
+### Fixes
+
+`sleeve_fix.py`, `weight_transfer.py`, `weights_patch.py`.
+
+### Hair
+
+`hair_kit.py` (head shell, cap grid, primitives), `leafhair.py`, `leaf_m9.py`, `leaf_bake.py`, `leaf_export.py`, `hair_view.py`, `hair_extract.py` (dumps the VRoid styles), `hair_patch.py`.
+
+### Testing
+
+`node tools/closeup.js /abs/path/build.html outprefix g/o[/hairId] ...`
+- Environment variables: `ZOOM` (12 for heads, 7 for full body), `CY`, `SHOTS=front,q34,side,back,q34b,sideL`, `NOACT=1` (skip walk/attack), `DSF`, `COLORS='{"hairColor":"#..."}'`, `PAL=1`, `NIGHT=1`.
+- Sheets: `grid.py`, `rawtile.py`, `sheet5.py`.
+
+## 7. Environment notes
+
+- **Blender:** `pip install bpy==5.0.1` into a Python 3.11 venv (the scripts call it `bvenv/bin/python`), plus numpy, scipy and pillow. Rendering and baking use Cycles on CPU; Workbench needs a GPU/EGL.
+- **Tests:** the closeup renders use the in-match camera, which looks down from above. Eye-level views (like the Forge) were checked for hair in Blender only.
+- **Repo:** owner rules from `HANDOFF_3D.md` still apply. Push to `main` only on the owner's "push", and show before/after.
