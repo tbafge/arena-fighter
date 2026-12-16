@@ -11,7 +11,7 @@ def rep(a, b):
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 outfits = {}
 for key, name in [('0/1', 'Shirtless_Brawler'), ('0/4', 'Shinobi'), ('1/4', 'Kunoichi_Battle_Suit'),
-                  ('1/9', 'Celestial_Ruqun'), ('0/10', 'Military_Officer'), ('0/11', 'Tang_Vest'), ('0/5', 'Sovereign_Haori'), ('1/2', 'Club_Qipao'), ('1/8', 'Phoenix_Armor'), ('0/8', 'Lamellar_General'), ('0/9', 'Jianghu_Wanderer'), ('1/11', 'Tang_Top'), ('1/10', 'Officer_Greatcoat_F')]:
+                  ('1/9', 'Celestial_Ruqun'), ('0/10', 'Military_Officer'), ('0/11', 'Tang_Vest'), ('0/5', 'Sovereign_Haori'), ('1/2', 'Club_Qipao'), ('1/8', 'Phoenix_Armor'), ('0/8', 'Lamellar_General'), ('0/9', 'Jianghu_Wanderer'), ('1/11', 'Tang_Top'), ('1/10', 'Officer_Greatcoat_F'), ('0/6', 'Executive_Suit'), ('1/7', 'Gothic_Rose_Corset'), ('0/3', 'Hanfu_Robe'), ('1/0', 'Street_Crop_Jacket'), ('0/2', 'Academy_Unbuttoned'), ('0/7', 'Asura_Monk_Garb'), ('1/3', 'Astral_Valkyrie'), ('1/5', 'Shrine_Maiden_Haori')]:
     outfits[key] = json.load(open(G + '/' + name + '.json'))
     import os, base64 as _b
     dp = G + '/../dye/' + name + '_dye.png'
@@ -33,6 +33,14 @@ pal['MALE/8'] = {'outfitColor': '#3a3f4a', 'secondaryColor': '#8a1c22', 'legwear
 pal['MALE/9'] = {'outfitColor': '#4a5240', 'secondaryColor': '#a33a2a', 'legwearColor': '#2b2a26', 'footwearColor': '#1e1b18', 'underShirtColor': '#d9cdb4'}
 pal['FEMALE/11'] = {'outfitColor': '#1f6f6a', 'secondaryColor': '#d23c4a', 'legwearColor': '#1c1a24', 'footwearColor': '#121018'}
 pal['FEMALE/10'] = {'outfitColor': '#1d2540', 'secondaryColor': '#8a1c22', 'legwearColor': '#d8d2c4', 'footwearColor': '#0f0e12', 'underShirtColor': '#f4f2ee'}
+pal['MALE/6'] = {'underShirtColor': '#f4f4f6', 'legwearColor': '#1f2633', 'footwearColor': '#16121c'}
+pal['FEMALE/7'] = {'outfitColor': '#1a1420', 'secondaryColor': '#5c1426', 'legwearColor': '#141018', 'footwearColor': '#120f16', 'underShirtColor': '#efe9ef'}
+pal['MALE/3'] = {'outfitColor': '#2a3a5c', 'secondaryColor': '#8a1c22', 'legwearColor': '#2b2630', 'footwearColor': '#1e1a22', 'underShirtColor': '#ece6d6'}
+pal['FEMALE/0'] = {'outfitColor': '#7a2d3a', 'secondaryColor': '#2c3e66', 'legwearColor': '#f0eef2', 'footwearColor': '#22202a', 'underShirtColor': '#1c1a22'}
+pal['MALE/2'] = {'outfitColor': '#1f2a48', 'underShirtColor': '#c8bca0', 'legwearColor': '#3a3e48', 'footwearColor': '#3b231e'}
+pal['MALE/7'] = {'outfitColor': '#9a3a1c', 'secondaryColor': '#2a2230', 'underShirtColor': '#d6c7a0', 'legwearColor': '#ece6d6', 'footwearColor': '#a3824f'}
+pal['FEMALE/3'] = {'outfitColor': '#1e2a5a', 'secondaryColor': '#2f4f9e', 'underShirtColor': '#d7dde8', 'legwearColor': '#141a30', 'footwearColor': '#1b2240'}
+pal['FEMALE/5'] = {'outfitColor': '#f4f1ea', 'secondaryColor': '#b3202a', 'underShirtColor': '#efe7da', 'legwearColor': '#f6f4ef', 'footwearColor': '#b3202a'}
 pal['MALE/11'] = {'outfitColor': '#24365c', 'secondaryColor': '#b52430', 'legwearColor': '#16141f', 'footwearColor': '#121018'}
 L = s.split('\n'); i = [k for k, l in enumerate(L) if l.startswith('const maidOutfit=')][0]
 L.insert(i + 1, '// Custom 3D garments (Tripo fits + Blender builds): key is gender/outfit.\n'

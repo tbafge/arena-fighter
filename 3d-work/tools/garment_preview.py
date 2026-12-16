@@ -43,7 +43,8 @@ skin.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.
 mb = bpy.data.meshes.new('Body'); mb.from_pydata(m['p'].tolist(), [], F[fm].tolist()); mb.update(); mb.materials.append(skin)
 for p in mb.polygons: p.use_smooth = True
 bo = bpy.data.objects.new('Body', mb); sc.collection.objects.link(bo); bo.parent = root
-cam = bpy.data.cameras.new('C'); cam.type = 'ORTHO'; cam.ortho_scale = 160
+ZOOM = float(os.environ.get('ZOOM', 1)); CY = float(os.environ.get('CY', 62))
+cam = bpy.data.cameras.new('C'); cam.type = 'ORTHO'; cam.ortho_scale = 160 / ZOOM
 co = bpy.data.objects.new('C', cam); sc.collection.objects.link(co); sc.camera = co
 for e, rot in ((3.2, (0.85, 0.15, 0.55)), (1.1, (1.2, 0, -2.4))):
     l = bpy.data.lights.new('L', 'SUN'); l.energy = e; lo = bpy.data.objects.new('L', l); sc.collection.objects.link(lo); lo.rotation_euler = rot
@@ -51,5 +52,5 @@ w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; w.node_tree.node
 sc.render.engine = 'CYCLES'; sc.cycles.samples = 32; sc.render.resolution_x, sc.render.resolution_y = 560, 900
 stem, ext = os.path.splitext(OUT)
 for i, yaw in enumerate((0, 35, 90, 180)):
-    a = math.radians(yaw); co.location = (300 * math.sin(a), -300 * math.cos(a), -62); co.rotation_euler = (math.pi / 2, 0, a)
+    a = math.radians(yaw); co.location = (300 * math.sin(a), -300 * math.cos(a), -CY); co.rotation_euler = (math.pi / 2, 0, a)
     sc.render.filepath = f'{stem}-{i}{ext}'; bpy.ops.render.render(write_still=True)

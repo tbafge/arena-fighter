@@ -4,18 +4,22 @@
 Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
 `js/` code or into `main`.
 
-**Open first:** `builds/Shrine-Combat-V25-test6.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
+**Open first:** `builds/Shrine-Combat-V25-test9.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
 
 **Owner status:**
-- The 13 outfits are approved as test builds.
-- The hair pilot was "try one pilot". The owner asked for two fixes (fringe less open in the middle, sides covered), both done. The other nine hairstyles are not built yet.
+- 21 custom outfits are in the test build. The first 13 are approved as test builds.
+- The 8 newer Blender outfits (table in §3) were requested by the owner in batches.
+  - Executive, Gothic, Hanfu and Street Crop: the owner reviewed Hanfu ("too wide", "stuff peeking through"); both points are fixed (`previews/hanfu_fix_slimmer_no_pokethrough.jpg`).
+  - The "regular 4" (Academy, Asura Monk, Astral Valkyrie, Shrine Maiden) were just delivered and are waiting for the owner's review (`previews/regular4_before_after.jpg`).
+- Still procedural: the 4 gacha outfits (male 12 Storm Fist, male 13 Abyssal Dragon Sovereign, female 12 Seraph's Grace, female 13 Starfall Oracle). They are next if the owner asks.
+- Hair: the M9 pilot is kept, with the owner's two fixes (fringe less open in the middle, sides covered). A second round of seven leaf-built styles was rejected and scrapped ("the hairs weren't turning out good"); the owner moved the work to outfits. See §5.
 - The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
 
 ---
 
 ## 1. Rebuild the test page
 
-Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test6.html` byte for byte.
+Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test9.html` byte for byte.
 
 ```bash
 python3 -I tools/tripo_patch2.py brawler glb2 out_j.html
@@ -24,7 +28,7 @@ python3 -I tools/hair_patch.py out_k.html leafout builds/new.html
 ```
 
 What each step does:
-- `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 13 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
+- `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 21 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
 - `weights_patch.py` adds per-vertex garment bone weights.
 - `hair_patch.py` adds hair styles from `leafout/` (only the M9 pilot for now).
 
@@ -68,8 +72,18 @@ Each outfit's key is gender/outfitId.
 | 1/8 | Phoenix Armor | 12.8k |
 | 1/11 | Tang Top | 7.9k |
 | 1/10 | Officer Greatcoat (female) | 13.1k |
+| 0/6 | Executive Tailored Suit | 8.0k |
+| 1/7 | Gothic Rose Corset | 18.0k |
+| 0/3 | Immortal Hanfu Robe | 10.0k |
+| 1/0 | Street Crop Jacket | 9.7k |
+| 0/2 | Academy Unbuttoned | 12.4k |
+| 0/7 | Asura Monk Garb | 20.9k |
+| 1/3 | Astral Valkyrie | 18.9k |
+| 1/5 | Shrine Maiden Haori | 10.4k |
 
-All 13 can be recoloured, and each starts from its original palette (`CUSTOM_OUTFIT_PALETTES`). Trim is never
+Each new outfit follows its 2D design in `js/12c-torso-outfits.js`, `12d-arms-weapons.js`, `12b-legs.js`, `12p-outfit-upgrades.js` and `12zd-outfits-v2.js`. Their scripts are `tools/{executive,gothic,hanfu,streetcrop,academy,monk,valk,miko}_{blender,paint}.py`.
+
+All 21 can be recoloured, and each starts from its original palette (`CUSTOM_OUTFIT_PALETTES`). Trim is never
 part of a default palette, because it is shared with the weapon.
 
 ### Outfit record (`tripoOutfits[key]`)
@@ -131,7 +145,7 @@ The owner reported this from a screenshot: the Military Officer's free arm jutte
 - **Brawler:** its wraps were already refit to the sculpted forearms (`brawler_mask.py`), and re-centring made them bulky.
 - **Blender-built outfits:** all within about 1 unit of the arm.
 
-**Checked:** all 13 outfits at game distance in idle front, three-quarter, walk and attack (see `previews/scan_*.jpg` and `previews/sleeve_fix_before_after.jpg`).
+**Checked:** all 13 outfits of that time at game distance in idle front, three-quarter, walk and attack (see `previews/scan_*.jpg` and `previews/sleeve_fix_before_after.jpg`).
 
 **Notes:** the Ruqun's wide sleeves belling out is by design, and the lilac patches on the Kunoichi's upper arms are her texture (that skin is hidden).
 
@@ -167,9 +181,10 @@ The middle command runs in Blender's Python (see §7). `tools/hair_view.py` rend
 - The new bind region `hairback` blends head → chest → spine → hips by height, for long hair.
 - New styles are added with `Object.assign(couture[1][g], {...})` and mapped from hair slots in `cuts`.
 
-### Still to do
+### Status
 
-- The owner's random picks:
+- The owner rejected the second round (leaf styles for M1, M7, M8, F1, …) and they are not in the repo. Hair is on hold; do not resume it without the owner asking.
+- The owner's original picks, for when hair resumes:
   - male slots 1 (High Warrior Tail), 2 (Wuxia Half-Up Crown), 7 (Tousled Street Flow), 8 (Slicked Protagonist Flow);
   - female slots 1 (High Ribbon Ponytail), 4 (Empress Waist-Silk), 5 (Double Odango Buns), 8 (Celestial Fairy Loops), 9 (Asymmetric Cyber-Pixie).
 - The design notes for each are in the 2D hair code. Build them the leaf way. Do not reuse `tools/scrapped_hair_v1/`: narrow ridged tubes placed by hand read as a helmet.
@@ -191,15 +206,29 @@ The middle command runs in Blender's Python (see §7). `tools/hair_view.py` rend
   - `garment_kit.py`: shells, fitted sleeves, lofts, UV, bake;
   - `paint_kit.py`: paints the baked atlas.
 - Per outfit: `<name>_blender.py` (model + bake), then `<name>_paint.py` (atlas). Each script's usage line is in its header.
+- One-shot build: `tools/obuild.sh NAME BASE MORPH CODES PAL` runs the blender script, the paint and a 4-view beauty sheet (`NAME/sheet.png`).
+  - Male: `brawler/base0.npz morph/buff.npz`.
+  - Female: pass `brawler/base1.npz` twice; the female scripts take `BASE OUTDIR`.
+  - `CODES` maps part → surface code and `PAL` maps code → hex, both JSON, as in each script's `PARTS`.
+- Close-ups: `tools/ozoom.sh NAME BASE MORPH CODES PAL ZOOM CY` writes `NAME/zoomsheet.png`; `garment_preview.py` also reads `ZOOM` and `CY` from the environment.
+- Lessons from the newer outfits:
+  - Push an outer layer out of an inner one (`push_out_of`) only where the inner layer exists underneath. Restrict it by region and by distance: a front-only vest once threw a blazer's back sideways.
+  - For bands along an edge (lapels, collars, trims), project a clean outline onto the garment with BVH ray casts. Don't offset along a jagged boundary loop.
+  - Measure arms with cross-sections perpendicular to the arm axis (SVD of the arm vertices), not horizontal slices; slices make A-pose sleeves puffy.
+  - Wide or draped sleeves balloon when the arm rises. Keep the drop and the flare moderate.
+  - Skirts and culottes:
+    - use `skirt2` below the hips (the encoder doesn't accept plain `skirt`);
+    - or use split per-leg lofts bound to `leg`, which follow each thigh.
+  - Code 28 on Blender outfits is the raw texture, because they carry no dye map. Use it for straw, wood and paper. Gold-looking raw colours under codes 24–29 would otherwise be read as trim.
 - Encoders: `tang_encode2.py` (garment + atlas → record; set `d[5] = 0` for female outfits); `outfit_decode.py` decodes a record back.
 
 ### Fixes
 
-`sleeve_fix.py`, `weight_transfer.py`, `weights_patch.py`.
+`sleeve_fix.py`, `sleeve_check.py`, `weight_transfer.py`, `weights_patch.py`.
 
 ### Hair
 
-`hair_kit.py` (head shell, cap grid, primitives), `leafhair.py`, `leaf_m9.py`, `leaf_bake.py`, `leaf_export.py`, `hair_view.py`, `hair_extract.py` (dumps the VRoid styles), `hair_patch.py`.
+`hair_kit.py` (head shell, cap grid, primitives), `leafhair.py`, `leaf_m9.py`, `hairbuild.sh`, `leaf_bake.py`, `leaf_export.py`, `hair_view.py`, `hair_extract.py` (dumps the VRoid styles), `hair_patch.py`.
 
 ### Testing
 

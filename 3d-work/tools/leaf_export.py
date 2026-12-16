@@ -11,6 +11,9 @@ tone = (-0.3 + 0.52 * np.clip(ao, 0, 1) ** 0.7
         - 0.05 * (layer == 0) + 0.03 * (layer == 2)
         - 0.06 * (1 - t) ** 2 + 0.04 * top
         + per[lock.astype(int) + 1])
+# the scalp layer (lock -1, hair material) reads as short dark hair where it shows
+scalp = (lock < 0) & (mat == 4) & (layer == 0)   # braids etc. absorbed as layer 3 keep normal shading
+tone = np.where(scalp, -0.29 + 0.12 * np.clip(ao, 0, 1), tone)
 tone = np.clip(tone, -0.3, 0.3)
 mat = mat.astype(int)
 reg = np.where(V[:, 1] < -1.0, 'hairback', 'head')
