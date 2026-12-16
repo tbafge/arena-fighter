@@ -178,7 +178,7 @@ for s in (-1, 1):
     hole = bv[max(side_loops, key=len)]
     t_end = arm_t(s, 28.0)
     ts = np.linspace(arm_t(s, 17.0), t_end, 5)
-    rings, d = arm_rings(s, ts, 0.75, 0.35, hole)
+    rings, d = arm_rings(s, ts, 0.45, 0.2, hole)
     sv2, sf2 = ring_loft(rings, closed_ends=False)
     obs = link('Sleeve', sv2, sf2); so = obs.modifiers.new('solid', 'SOLIDIFY'); so.thickness = 0.4; so.offset = 1
     slv, slt = evaluate(obs); slv = body_push(slv, 0.6); add(slv, slt, 11, 'arm')

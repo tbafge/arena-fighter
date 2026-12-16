@@ -90,13 +90,20 @@ for rr in (gor[0], gor[-1]):
 
 # ================================================= shoulder lames (3 rows) ==
 for s in (-1, 1):
-    for i, (dh, width, lift) in enumerate(((8.0, 7.2, 2.0), (11.5, 7.0, 2.6), (15.0, 6.6, 3.2))):
+    # project onto the arm (and shoulder top) only: the whole-body nearest point put the
+    # front/back edges of the lowest lame on the chest and folded them out into a slab
+    sel = np.where(((REG == 'arm') | ((REG == 'neck') & (np.abs(BP[:, 0]) > 9.0))) & (np.sign(BP[:, 0]) == s))[0]
+    akd = kdtree.KDTree(len(sel))
+    for j_, ii in enumerate(sel):
+        akd.insert(Vector(BP[ii]), j_)
+    akd.balance()
+    for i, (dh, width, lift) in enumerate(((8.0, 6.6, 1.4), (11.5, 6.0, 1.7), (15.0, 5.4, 2.0))):   # hug the arm (wide, high lames stabbed the chest in stance)
         rows = []
         for u in np.linspace(0, 1, 4):
             hh = dh + u * 4.6; row = []
             for q in np.linspace(-1, 1, 6):
                 p = np.array([s * (14.6 + u * 2.2 + i * 0.9), -hh, q * width * 0.5])
-                _, k, _ = gk.body_kd.find(Vector(p))
+                _, j_, _ = akd.find(Vector(p)); k = sel[j_]
                 d = np.dot(p - BP[k], BN[k]); p = p + BN[k] * (lift - d)
                 row.append(p)
             rows.append(np.array(row))
@@ -116,7 +123,7 @@ pv, pt = tube(np.vstack([front, front[:1]]), 0.34, 4); add(pv, pt, 2, 'torso')
 pv, pt = tube(np.vstack([(front - mc) * 0.62 + mc + [0, 0, 0.05], ((front - mc) * 0.62 + mc)[:1]]), 0.16, 3); add(pv, pt, 2, 'torso')
 
 
-def strap(points, width=1.5, lift=0.35, part=5, region='torso'):
+def strap(points, width=1.5, lift=0.9, part=5, region='torso'):   # lift clears the scale layer (was 0.35: straps showed as broken dashes)
     pts = smooth_path(np.array([on_shell(p, lift) for p in points]), 2)
     rows = []
     for i in range(len(pts)):

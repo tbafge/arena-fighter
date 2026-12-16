@@ -108,7 +108,7 @@ for s in (-1, 1):
     hole = kv[max(side_loops, key=len)]
     N = 24
     rings = []
-    for k_, (hh, extra, drop) in enumerate(((15.5, 1.2, 0.0), (21.0, 1.8, 1.2), (28.0, 2.6, 3.0), (35.0, 3.4, 5.2), (41.5, 4.1, 7.2), (44.5, 4.3, 7.8))):
+    for k_, (hh, extra, drop) in enumerate(((15.5, 1.1, 0.0), (21.0, 1.5, 0.8), (28.0, 2.0, 1.8), (35.0, 2.5, 3.0), (41.5, 2.9, 4.2), (44.5, 3.0, 4.6))):
         cc, r, d, u, w = arm_section(s, hh, extra)
         a = np.linspace(-np.pi, np.pi, N, endpoint=False)
         ring = cc + r * (np.outer(np.cos(a), u) + np.outer(np.sin(a), w))

@@ -4,7 +4,7 @@
 Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
 `js/` code or into `main`.
 
-**Open first:** `builds/Shrine-Combat-V25-test9.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
+**Open first:** `builds/Shrine-Combat-V25-test10.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
 
 **Owner status:**
 - 21 custom outfits are in the test build. The first 13 are approved as test builds.
@@ -14,12 +14,13 @@ Astra was unavailable. Everything here patches the single-file V25 HTML. None of
 - Still procedural: the 4 gacha outfits (male 12 Storm Fist, male 13 Abyssal Dragon Sovereign, female 12 Seraph's Grace, female 13 Starfall Oracle). They are next if the owner asks.
 - Hair: the M9 pilot is kept, with the owner's two fixes (fringe less open in the middle, sides covered). A second round of seven leaf-built styles was rejected and scrapped ("the hairs weren't turning out good"); the owner moved the work to outfits. See §5.
 - The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
+- The owner asked for a "perfection scan" of all outfits from multiple angles, with everything off fixed. Done in test 10 (see "Perfection scan").
 
 ---
 
 ## 1. Rebuild the test page
 
-Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test9.html` byte for byte.
+Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test10.html` byte for byte.
 
 ```bash
 python3 -I tools/tripo_patch2.py brawler glb2 out_j.html
@@ -31,6 +32,12 @@ What each step does:
 - `tripo_patch2.py` takes `brawler/V25.html` (the untouched V25 upload) and adds the 21 outfits, dye maps, sculpted body, default palettes and shader/bind changes.
 - `weights_patch.py` adds per-vertex garment bone weights.
 - `hair_patch.py` adds hair styles from `leafout/` (only the M9 pilot for now).
+
+The records in `glb2/` already include the post-fixes from `tools/scanfix.py` (§4b). `glb2/scanfix_applied.json` logs which steps were applied, so running it again changes nothing.
+
+If you regenerate one of those records (from its Blender script or the Tripo converter):
+1. Remove its tags from the log.
+2. Re-run `python3 tools/scanfix.py glb2 dye`.
 
 ## 2. Folder map
 
@@ -149,6 +156,31 @@ The owner reported this from a screenshot: the Military Officer's free arm jutte
 
 **Notes:** the Ruqun's wide sleeves belling out is by design, and the lilac patches on the Kunoichi's upper arms are her texture (that skin is hidden).
 
+## 4b. Perfection scan (test 10)
+
+I scanned all 21 custom outfits in game. Each got six angles (`front,q34,side,sideL,q34b,back`) plus walk and attack, using `tools/scanrun.sh BUILD OUTDIR keys...`.
+
+**Fixes:**
+
+| Outfit | Defect | Fix |
+|---|---|---|
+| Lamellar General | Shoulder lames were projected onto the nearest body point, so their front and back edges landed on the chest and folded out as dark slabs. Leather straps sank under the scales (broken dashes). | Lames projected onto the arm only, lower lift, narrower. Straps lifted 0.9. |
+| Tang Vest | Trouser waistband poked through the lower back above the sash when the spine bends. | `scanfix.push_inside` (trousers 0.6 under the vest). |
+| Tang Top | Trousers poked through the tunic around the sash. | Same as Tang Vest. |
+| Celestial Ruqun | k-means split one pale-teal fabric's painted shading into outfit, lining, accent and raw dye channels, giving hard-edged blotches. Noisy Tripo normals fragmented the toon shadow. | `scanfix.merge_dye` (only the two darkest teal clusters stay accent) plus `smooth_normals` ×4. |
+| Kunoichi | Nape skin poked over the back of the high collar. | `scanfix.hide_poking` (mask bits for 5 vertices). |
+| Academy Unbuttoned | Puffy upper sleeves. | Sleeve margin 0.45, flare 0.2. |
+| Astral Valkyrie | Skirt ballooned front-to-back. | rz margin ×0.6, smaller flare, narrower tassets. |
+| Shrine Maiden Haori | Wide sleeve balled up when the arm rose. | Less drop and flare. |
+
+Before and after: `previews/scan_fixes_before_after.jpg`.
+
+**Checked and left as designed:**
+- The Ruqun's floating shawl loop in front of the hips is part of the source model.
+- The Kunoichi's bare left arm and the Phoenix's bare shoulders under the feather guards are both 2D designs.
+- The lavender tint in white shirts' shadows is the arena light.
+- The specks on the female Greatcoat's back belt are painted stitching.
+
 ## 5. Hair
 
 ### The pilot
@@ -226,6 +258,10 @@ The middle command runs in Blender's Python (see §7). `tools/hair_view.py` rend
 
 `sleeve_fix.py`, `sleeve_check.py`, `weight_transfer.py`, `weights_patch.py`.
 
+`scanfix.py glb2 dye` holds the record-level post-fixes from the scan; its steps are `push_inside`, `merge_dye`, `smooth_normals` and `hide_poking`.
+
+`rebuild_one.sh NAME RECORD m|f` runs a Blender outfit's script, then its paint, then encodes into `glb2/` and `glb/` (for female outfits it clears the morph flag).
+
 ### Hair
 
 `hair_kit.py` (head shell, cap grid, primitives), `leafhair.py`, `leaf_m9.py`, `hairbuild.sh`, `leaf_bake.py`, `leaf_export.py`, `hair_view.py`, `hair_extract.py` (dumps the VRoid styles), `hair_patch.py`.
@@ -234,6 +270,10 @@ The middle command runs in Blender's Python (see §7). `tools/hair_view.py` rend
 
 `node tools/closeup.js /abs/path/build.html outprefix g/o[/hairId] ...`
 - Environment variables: `ZOOM` (12 for heads, 7 for full body), `CY`, `SHOTS=front,q34,side,back,q34b,sideL`, `NOACT=1` (skip walk/attack), `DSF`, `COLORS='{"hairColor":"#..."}'`, `PAL=1`, `NIGHT=1`.
+- `scanrun.sh BUILD OUTDIR keys...` renders six angles plus walk and attack per outfit into a 4×2 sheet.
+  - Run it one build at a time. Software WebGL times out when renders run in parallel.
+- Close-ups: `ZOOM=12–24` with `CY≈100–116` frames the torso.
+- To tell which layer pokes through, recolour with `COLORS` (e.g. `legwearColor` set to blue).
 - Sheets: `grid.py`, `rawtile.py`, `sheet5.py`.
 
 ## 7. Environment notes

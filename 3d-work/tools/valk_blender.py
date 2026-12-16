@@ -78,14 +78,14 @@ add(tv_, tt_, 6, 'leg')
 # ===================================================== battle skirt ==
 body = (REG == 'torso') | (REG == 'leg')
 HS = [30.6, 32.6, 35.5, 39.0, 42.5, 46.0, 49.5, 53.0]
-MG = [0.75, 0.9, 1.25, 1.6, 2.1, 2.7, 3.3, 3.9]
+MG = [0.75, 0.9, 1.15, 1.4, 1.7, 2.0, 2.3, 2.6]
 rings, prx, prz = [], 0, 0
 a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
 SK = []
 for k, (hh, mg) in enumerate(zip(HS, MG)):
     q = BP[body & (np.abs(BH - hh) < 1.2)]
     cz = (q[:, 2].min() + q[:, 2].max()) / 2 + 0.2
-    rx = max(np.abs(q[:, 0]).max() + mg, prx); rz = max((q[:, 2].max() - q[:, 2].min()) / 2 + mg, prz)
+    rx = max(np.abs(q[:, 0]).max() + mg, prx); rz = max((q[:, 2].max() - q[:, 2].min()) / 2 + mg * 0.6, prz)   # shallow front-to-back
     prx, prz = rx, rz
     pl = 1 + 0.035 * np.cos(18 * a) * np.clip((hh - 33) / 14, 0, 1)
     SK.append((hh, cz, rx, rz))
@@ -139,7 +139,7 @@ def sk_at(hh, aa, lift):
 
 # silver side tassets: two overlapping lames per hip
 for s in (-1, 1):
-    for (h0, h1, lift, span) in ((31.0, 41.0, 0.75, 0.5), (38.0, 48.5, 1.25, 0.56)):
+    for (h0, h1, lift, span) in ((31.0, 41.0, 0.75, 0.4), (38.0, 48.5, 1.25, 0.45)):
         hs_ = np.linspace(h0, h1, 8)
         grid = []
         for hh in hs_:
