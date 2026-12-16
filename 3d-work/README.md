@@ -68,11 +68,107 @@ These come from in-game renders with the same camera and angles. The gap comes f
 
 ---
 
+## This branch (`astra-customize`): new Customize screen and Guide (test 12)
+
+**Open first:** `builds/Shrine-Combat-V25-test12.html`. Click **Open Forge** in the V25 launcher, or use the title menu (**Customize**, **Guide**).
+It's test 11 (the Claude outfit models, so the screen can be judged with the new models) plus the patch below.
+The patch itself doesn't depend on those models: it also applies to the untouched V25.
+
+### What the owner asked for
+
+1. **Customize, remade from the owner's sketch:**
+   - left side: a big **CUSTOMIZE** title, icon tabs, a divider and a grid of cards;
+   - right side: the fighter **bigger, not spinning but rotatable**, with **zoom + / −** and a **pose button** (standing / sitting / special poses).
+2. **The class description and the controls leave Customize.** They go into a new menu button, "maybe more detailed": the **Guide**.
+3. **Try-on.** Shop items you don't own can be previewed in Customize like the gacha ones.
+   - While something unowned is on, **DONE becomes BUY** (shop) **or PULL** (gacha) and takes you to where you get it.
+   - The item is never usable until you own it.
+
+### Files
+
+| Path | Contents |
+|---|---|
+| `customize/customize.js` | the screen, stage, poses and bench, try-on, Guide, Spanish strings |
+| `customize/customize.css` | Customize + Guide styles (scoped to `#forgeOverlay.cz` / `#guideScreen`) |
+| `tools/customize_patch.py` | `IN.html OUT.html [customize-dir]`: injects the two files and adds the hooks below |
+
+The patch adds six small hooks to V25. Nothing touches the simulation.
+
+| Hook | What it does |
+|---|---|
+| `turntableAngle += 0.008` | becomes `czSpinStep()`: no spin while the new Customize is open; drag plus inertia instead (the Shop turntable still spins) |
+| `renderArenaAndScene` | the Forge branch first calls `czDrawStage(ctx, W, H)` |
+| 3D layer `draw()` | calls `czSceneHook(T, scene, slots, view)` before `effects.finish`: adds the bench mesh, sharing the fighter's transform |
+| `drawCharacterPreview` model | `hideItem` while sitting |
+| `drawCharacterPreview` draw | `layer.draw(...)` gets `bench` |
+| preview tile height | clamped to the canvas (big zooms used to render a tile taller than the screen every frame) |
+
+Everything else wraps the game's own functions: `updateFighterConfig`, `renderForgeUI`, `_applyForgeSection`, `openForge`, `forgeDone`, `forgeBack`, `selectForgeTab`, `randomizeCurrentFighter`, `gachaPick`, `closeGacha`, `hideAllScreens`, `idlePoseFor`.
+So shop locks, presets, gacha effects, account name lock and translations keep working.
+
+### How it works
+
+- **Cards.** Outfits and hairstyles show 3D thumbnails rendered with `drawCharacterPreview`:
+  - outfits full body, hairstyles head and shoulders, both in your current colours;
+  - cached by look and rendered one per frame.
+  - Class cards show their role.
+- **Stage and zoom.**
+  - Four zoom levels: full body, three-quarter, upper body, face.
+  - Framing uses the *visible* model height: the 3D scene squashes height by `Z_SCALE` 0.85, so men are about 146 units tall and women about 138, not 169.
+  - The mouse wheel zooms over the stage; over the panel it still scrolls the list.
+- **Poses.**
+  - **Standing** is the equipped idle.
+  - **Sitting** is a rig sample that the 3D leg IK solves into thighs level and shins upright (`bobY` 61.5 → drop 32; hips −1.57, knees 1.07), hands on the thighs, weapon hidden. It sits on a small wooden trestle bench (vertex colours, in body space, seat at y −93.5).
+  - **Special poses** are the gender's idle poses (🎰 if not owned; preview only).
+  - **Action poses** are the old test poses: stride, attack, parry, hurt, ultimate.
+  - Sitting is 3D only.
+- **Try-on.**
+  - Clicking an unowned outfit, hairstyle, weapon style, gacha outfit, gacha weapon or gacha effect previews it on the stage. The config is never changed, and other changes (colours...) keep the preview on.
+  - The card gets a 👁 badge, a bar shows "Preview · name", and ✕ stops it.
+  - DONE becomes 🛒 **BUY · price** (`openShop(item, 'FORGE')`) or 🎰 **PULL** (`openGacha('FORGE')` on the outfit or weapon wheel). `closeGacha` now returns to Customize when it came from there.
+  - Back in Customize: equipped if you got it (the Shop already equips on purchase), otherwise the preview is back.
+  - Back, switching fighter or Randomize drop the preview. Bots don't use it: they can already wear shop items, and gacha items are player-only.
+- **Guide** (title menu → 📖 Guide).
+  - **Classes:** all 10, each with:
+    - stat bars with what each stat means;
+    - basic attacks, Q / Z / R with cooldowns;
+    - weapon styles;
+    - a 3D portrait;
+    - "Use this class" (opens Customize with it);
+    - all soul perks.
+  - **Controls:** grouped, with the real numbers from the code:
+    - guard ~0.5s, and a hit in its first 0.2s is parried;
+    - dash invincible 0.3s, 0.8s cooldown;
+    - combo break only while being comboed, 12s cooldown;
+    - throw only grabs a guarding or parrying enemy;
+    - Launch → Chase → Dunk / Air Finisher;
+    - system keys.
+- **Spanish.** Every new string has a rioplatense entry. They're added to `_esExact` / `_esLower` at load, because those maps are built once from `ES`. The idle-pose names, untranslated in the base game, were added too.
+### Tests
+
+The tests drive the V25 launcher ("Open Forge"), use software WebGL and save screenshots.
+
+```bash
+node tools/customize_shots.js /abs/build.html OUTDIR [fighter,outfit,hair,colors,zoom,posemenu,sit,sitrot,sitgal,female,guide,keys,title,es]
+node tools/customize_tryon_test.js /abs/build.html OUTDIR
+```
+
+- `es` also lists any text left untranslated. What's left is the same in both languages: names, keys, "Presets".
+- The try-on test prints each step's state: config vs stage, DONE label, preview bar. It walks preview → BUY → Shop → bought → back equipped, PULL → wheel → back with the preview, gacha weapon, ✕, a locked effect, a locked hairstyle, then Back.
+
+**Known limits:**
+- 2D mode (V key) wasn't tested with the new screen.
+- The Tripo Celestial Ruqun drapes messily when sitting.
+
+**Previews:** `previews/customize_before_after.jpg`, `previews/customize_features.jpg`, `previews/guide_screens.jpg`, `previews/tryon_flow.jpg`.
+
+---
+
 **What this is:** work done in Claude Code sessions on top of the V25 3D build (`Shrine-Combat-V25`), while
 Astra was unavailable. Everything here patches the single-file V25 HTML. None of it is merged into the game's
 `js/` code or into `main`.
 
-**Open first:** `builds/Shrine-Combat-V25-test11.html`. It's self-contained, so open it in a browser and pick the outfits below in the Forge.
+**Open first:** `builds/Shrine-Combat-V25-test12.html` on this branch (test 11 + the new Customize and Guide). It's self-contained, so open it in a browser and pick the outfits below in the Forge.
 
 **Owner status:**
 - 25 custom outfits are in the test build. The first 13 are approved as test builds.
@@ -84,17 +180,19 @@ Astra was unavailable. Everything here patches the single-file V25 HTML. None of
 - The owner asked for the Officer's arm to be fixed and for all other outfits to be checked for the same problem. Done (see "Sleeve fix").
 - The owner asked for a "perfection scan" of all outfits from multiple angles, with everything off fixed. Done in test 10 (see "Perfection scan").
 - The owner then compared Astra's Classic Maid with the Claude outfits and prefers Astra's rendering. Astra should use her own workflow, at the Maid's quality (see the note at the top).
+- The owner sketched a new Customize screen, asked for a Guide and a try-on with BUY / PULL. That's this branch (test 12, see the section at the top); waiting for the owner's review.
 
 ---
 
 ## 1. Rebuild the test page
 
-Run from `3d-work/`. This reproduces `builds/Shrine-Combat-V25-test11.html` byte for byte.
+Run from `3d-work/`. The first three steps give test 11; the fourth adds the new Customize and Guide. Together they reproduce `builds/Shrine-Combat-V25-test12.html` byte for byte.
 
 ```bash
 python3 -I tools/tripo_patch2.py brawler glb2 out_j.html
 python3 -I tools/weights_patch.py out_j.html glb2/garment_weights.json out_k.html
-python3 -I tools/hair_patch.py out_k.html leafout builds/new.html
+python3 -I tools/hair_patch.py out_k.html leafout out_l.html
+python3 -I tools/customize_patch.py out_l.html builds/new.html
 ```
 
 What each step does:
